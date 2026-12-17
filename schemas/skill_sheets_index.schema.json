@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/skill_sheets_index.schema.json",
+  "title": "Skill Sheets Index Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skill_sheets"],
+  "properties": {
+    "skill_sheets": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet_id",
+          "canonical_name",
+          "track",
+          "sheet_ref",
+          "primary_playbook_ref",
+          "focus_code"
+        ],
+        "properties": {
+          "sheet_id": {
+            "type": "string",
+            "pattern": "^SKILL_SHEET_[A-Z][A-Z0-9_]*$"
+          },
+          "canonical_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "track": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "sheet_ref": {
+            "type": "string",
+            "pattern": "^\\./spells/skill_sheets/SKILL_SHEET_[A-Z][A-Z0-9_]*\\.md$"
+          },
+          "primary_playbook_ref": {
+            "type": "string",
+            "pattern": "^\\./spells/playbooks/.+\\.md$"
+          },
+          "focus_code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]*-\\d{3}$"
+          }
+        }
+      }
+    }
+  }
+}

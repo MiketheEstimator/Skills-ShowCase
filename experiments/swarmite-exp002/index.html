@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory</title>
+  <meta name="description" content="Interactive research observatory and 5-node cost-budget simulator for Swarmite Experiment 002 exact Bayesian adaptive causal discovery across 122 queued experiments." />
+  <meta property="og:title" content="SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory" />
+  <meta property="og:description" content="Explore 122 queued experiments, matched cost-budget benchmarks, S-series diagnostic trajectories, and an interactive 5-node exact DAG simulator." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --paper: #f7f4ee;
+      --surface: #fffdf9;
+      --surface-alt: #efeae0;
+      --surface-inset: #f4efe6;
+      --ink: #16202a;
+      --ink-muted: #4a5565;
+      --rule: #d6cfc2;
+      --rule-strong: #b7ae9e;
+      --accent: #0c6255;
+      --accent-ink: #08483e;
+      --accent-soft: #e2f1ed;
+      --warn: #8f530e;
+      --warn-soft: #fbf0dc;
+      --danger: #a43620;
+      --danger-soft: #fae8e4;
+      --info: #254a70;
+      --info-soft: #e5eef7;
+      --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(22, 32, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(22, 32, 42, 0.07);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1100px 420px at 8% -5%, rgba(12, 98, 85, 0.07), transparent 60%),
+        radial-gradient(900px 380px at 95% 4%, rgba(164, 54, 32, 0.05), transparent 55%),
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 16px;
+      font-weight: 600;
+      z-index: 200;
+      border-radius: 0 0 8px 0;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .source-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .hero {
+      padding: 18px 0 28px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .lead {
+      max-width: 78ch;
+      color: var(--ink-muted);
+      font-size: 16px;
+      margin: 0 0 22px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .kpi-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    section.panel-section {
+      margin-bottom: 30px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      color: var(--ink-muted);
+      font-size: 14px;
+      margin: 4px 0 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .equal-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .two-col > *,
+    .equal-col > *,
+    .atlas-grid > *,
+    .atlas-row > *,
+    .meta-row > * {
+      min-width: 0;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .callout-note {
+      background: var(--surface-inset);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .callout-note strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tablist {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: var(--surface-inset);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-width: 100%;
+    }
+
+    .field label,
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    select, input[type="number"], input[type="search"], input[type="text"] {
+      font: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 36px;
+      max-width: 100%;
+    }
+
+    .btn {
+      appearance: none;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-ink);
+      border-color: var(--accent-ink);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      width: fit-content;
+    }
+
+    .badge-supported {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .badge-diagnostic {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-falsified {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-blocked {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .badge-active {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .svg-frame {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      background: var(--surface-inset);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface-inset);
+      border: 1px solid var(--rule);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .mini-stat .k {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .mini-stat .v {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .budget-meter {
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      margin: 6px 0 4px;
+    }
+
+    .budget-meter > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.22s ease;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 3px;
+      display: inline-block;
+    }
+
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .atlas-list {
+      max-height: 540px;
+      overflow-y: auto;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--surface);
+      width: 100%;
+    }
+
+    .atlas-row {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      background: transparent;
+      padding: 11px 14px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      color: inherit;
+      font: inherit;
+      transition: background-color 0.12s ease;
+    }
+
+    .atlas-row:last-child {
+      border-bottom: 0;
+    }
+
+    .atlas-row:hover {
+      background: var(--surface-inset);
+    }
+
+    .atlas-row[aria-current="true"] {
+      background: var(--accent-soft);
+    }
+
+    .atlas-id {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 100px;
+    }
+
+    .atlas-title {
+      font-size: 13.5px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .inspector {
+      position: sticky;
+      top: 66px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .meta-key {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .code-block {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      background: var(--surface-inset);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      max-height: 260px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .findings-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .finding-item {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 13.5px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .finding-head {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      margin-bottom: 4px;
+    }
+
+    .sr-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 8px 0 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      padding-top: 20px;
+      margin-top: 36px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border: 1px solid var(--rule-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip, .sim-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .two-col, .equal-col, .atlas-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .inspector {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        padding: 18px 14px 48px;
+      }
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .kpi-strip, .sim-metrics {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .atlas-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+      .atlas-title {
+        white-space: normal;
+      }
+      .meta-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <nav class="topbar" aria-label="Primary sections">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Swarmite EXP-002 Observatory</span>
+      </div>
+      <div class="nav-links">
+        <a href="#overview">Lineage</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#simulator">5-Node Lab</a>
+        <a href="#atlas">Queue Atlas</a>
+        <a href="#findings">Findings</a>
+      </div>
+      <div class="source-status" id="dataSourceBadge" aria-live="polite">Snapshot: 122 experiments</div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">Exact Bayesian Adaptive Causal Discovery • Cost-Matched Protocol</p>
+      <h1>SWARMITE EXP-002</h1>
+      <p class="lead">
+        Interactive research atlas and exact 5-node causal discovery lab tracking 122 sequential experiments across
+        29,281 DAG hypotheses under a strict matched cost budget of 15.0, preserving both verified gains and falsified hypotheses.
+      </p>
+
+      <div class="kpi-strip" role="region" aria-label="Experiment 002 key metrics">
+        <div class="kpi-card">
+          <div class="kpi-label">Queued Experiments</div>
+          <div class="kpi-value" id="kpiTotal">122</div>
+          <div class="kpi-note" id="kpiBreakdown">E–N, R1–R29, and S1–S74</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Exact DAG Hypothesis Space</div>
+          <div class="kpi-value">29,281</div>
+          <div class="kpi-note">Exact posterior over all 5-node DAGs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Matched Cost Budget</div>
+          <div class="kpi-value">15.0</div>
+          <div class="kpi-note">Normalized evidence per cost unit</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Established Findings</div>
+          <div class="kpi-value" id="kpiFindings">71</div>
+          <div class="kpi-note">Held-out &amp; diagnostic ledger entries</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section id="overview" class="panel-section" aria-labelledby="overviewHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="overviewHeading">Scientific Lineage &amp; Outcome Trajectory</h2>
+            <p class="section-sub">Click any epoch bar to filter the Queue Atlas by research phase.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Disposition Breakdown by Research Epoch</h3>
+            <div class="svg-frame" id="epochChartWrap"></div>
+            <div class="legend-row" aria-label="Chart legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#0c6255"></span>Supported / Transfer</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#8f530e"></span>Diagnostic</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#a43620"></span>Falsified / Failed Gate</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#254a70"></span>Blocked / Active</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Core Methodological Corrections</h3>
+            <div class="callout-note" style="margin-bottom:12px">
+              <strong>Equal-Budget Correction (EXP-002 README)</strong>
+              Comparing information gain per unit cost with a fixed step count let expensive policies buy extra evidence. Fixing total cost budget at 15.0 removed confounding between spend and accuracy.
+            </div>
+            <div class="callout-note" style="border-left-color:var(--warn); margin-bottom:12px">
+              <strong>Falsification Discipline (S10–S73)</strong>
+              Calibration retuning attempts (S70–S72) degraded held-out coverage error (-31.7% to -315.8%) and were falsified rather than tuned post-hoc, motivating observable transition acquisition in S74.
+            </div>
+            <div class="callout-note" style="border-left-color:var(--info)">
+              <strong>Reproducibility Guardrails</strong>
+              Experiments J4, S16, and R15 flagged non-poolable historical runs as <code>BLOCKED_EXECUTION_REPRODUCIBILITY</code> before launching clean deterministic recoveries (S16R, R15R).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="benchmarks" class="panel-section" aria-labelledby="benchmarksHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="benchmarksHeading">Empirical Benchmarks &amp; Calibration Diagnostics</h2>
+            <p class="section-sub">Switch views using tabs or Left/Right arrow keys.</p>
+          </div>
+          <div class="tablist" role="tablist" aria-label="Benchmark views">
+            <button class="tab-btn" role="tab" id="tab-exact" aria-selected="true" aria-controls="panel-exact">24-World Exact Bayes</button>
+            <button class="tab-btn" role="tab" id="tab-milestones" aria-selected="false" aria-controls="panel-milestones" tabindex="-1">S-Series Milestones</button>
+            <button class="tab-btn" role="tab" id="tab-calibration" aria-selected="false" aria-controls="panel-calibration" tabindex="-1">Calibration &amp; S69–S73</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="panel-exact" role="tabpanel" aria-labelledby="tab-exact">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+              <div class="pill-row" role="group" aria-label="Exact Bayes metric">
+                <button class="chip-btn metric-toggle" data-metric="f1" aria-pressed="true">Edge F1</button>
+                <button class="chip-btn metric-toggle" data-metric="infoCost" aria-pressed="false">Info / Cost</button>
+                <button class="chip-btn metric-toggle" data-metric="map" aria-pressed="false">Exact MAP %</button>
+              </div>
+              <span class="sr-status">Source: 24 held-out hard worlds (README.md baseline table)</span>
+            </div>
+            <div class="equal-col">
+              <div class="svg-frame" id="exactBayesChart"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Policy</th>
+                      <th class="num">Edge F1</th>
+                      <th class="num">Info / Cost</th>
+                      <th class="num">Exact MAP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="exactBayesRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-milestones" role="tabpanel" aria-labelledby="tab-milestones" hidden>
+            <p class="section-sub" style="margin:0 0 14px">
+              Supported structural inference advances (S8, S9, S15, S16R, S23, S24): negative edge error delta indicates fewer structural errors than baseline control.
+            </p>
+            <div class="equal-col">
+              <div class="svg-frame" id="milestoneChart"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Status</th>
+                      <th class="num">Mean Edge Delta</th>
+                      <th class="num">Wins / N</th>
+                    </tr>
+                  </thead>
+                  <tbody id="milestoneRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-calibration" role="tabpanel" aria-labelledby="tab-calibration" hidden>
+            <p class="section-sub" style="margin:0 0 14px">
+              Predictive calibration diagnostics across linear and heteroskedastic regimes (S69–S73): nominal 80% and 95% coverage targets vs empirical calibration attempts.
+            </p>
+            <div class="equal-col">
+              <div class="svg-frame" id="calibrationChart"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Experiment</th>
+                      <th>Regime</th>
+                      <th class="num">Raw Cov80</th>
+                      <th class="num">Calibrated Cov80</th>
+                      <th class="num">Rel. Error Imp.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="calibrationRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="simulator" class="panel-section" aria-labelledby="simHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="simHeading">Interactive 5-Node Cost-Budget Causal Lab</h2>
+            <p class="section-sub">Seeded 5-node DAG experiment simulator enforcing the matched cost-budget constraint.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="controls-bar">
+            <div class="field">
+              <label for="simPolicy">Designer Policy</label>
+              <select id="simPolicy">
+                <option value="infogain">INFOGAIN (EIG / Cost)</option>
+                <option value="linucb">LinUCB (Contextual Meta-Policy)</option>
+                <option value="weaktie">WEAKTIE (Borderline Margin)</option>
+                <option value="cheapest">CHEAPEST (Low-Cost First)</option>
+                <option value="random">RANDOM (Uniform Control)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="simRegime">World Noise Regime</label>
+              <select id="simRegime">
+                <option value="linear">Linear Gaussian</option>
+                <option value="heteroskedastic">Heteroskedastic Heavy-Tail</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="simSeed">Deterministic Seed</label>
+              <input id="simSeed" type="number" min="1" max="999999" value="2026" style="width:110px" />
+            </div>
+            <div class="field">
+              <label for="simBudget">Cost Budget</label>
+              <input id="simBudget" type="number" min="6" max="25" step="0.5" value="15" style="width:95px" />
+            </div>
+            <button class="btn btn-primary" id="simRunBtn" type="button">Run Full Episode</button>
+            <button class="btn" id="simStepBtn" type="button">Step +1 Intervention</button>
+            <button class="btn" id="simResetBtn" type="button">Reset World</button>
+            <button class="btn" id="simDownloadBtn" type="button">Export Trace JSON</button>
+          </div>
+
+          <div class="sim-metrics" aria-live="polite">
+            <div class="mini-stat">
+              <div class="k">Edge F1</div>
+              <div class="v" id="simF1">0.000</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">Info / Cost</div>
+              <div class="v" id="simInfoCost">0.000</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">Edge Accuracy</div>
+              <div class="v" id="simAcc">0.0%</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">Cost Spent</div>
+              <div class="v" id="simSpent">0.0 / 15.0</div>
+              <div class="budget-meter" aria-hidden="true"><span id="simBudgetBar" style="width:0%"></span></div>
+            </div>
+          </div>
+
+          <div class="equal-col">
+            <div>
+              <h3>5-Node Causal DAG Recovery Topology</h3>
+              <div class="svg-frame" id="simDagSvg"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:#0c6255"></span>Recovered True Edge</span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:3px dashed #a43620"></span>Missed True Edge</span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top:3px dotted #8f530e"></span>False Positive Belief</span>
+              </div>
+            </div>
+            <div>
+              <h3>Edge F1 &amp; Posterior Entropy over Cost Spent</h3>
+              <div class="svg-frame" id="simTraceSvg"></div>
+              <p class="sr-status" id="simStatusLine" aria-live="polite">World initialized at seed 2026. Click Run Full Episode or Step +1 Intervention.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="atlas" class="panel-section" aria-labelledby="atlasHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="atlasHeading">Experiment Queue Atlas</h2>
+            <p class="section-sub">Inspect protocols, runners, lineage dependencies, and recorded outcomes. Press <span class="kbd">/</span> to search or <span class="kbd">Esc</span> to reset.</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="field" style="flex:1;min-width:220px">
+            <label for="atlasSearch">Search ID, Title, or Rationale</label>
+            <input id="atlasSearch" type="search" placeholder="Search e.g. S23, S74, calibration, mixture, S16R..." />
+          </div>
+          <div class="field">
+            <span class="field-label" id="epochGroupLabel">Epoch</span>
+            <div class="pill-row" role="group" aria-labelledby="epochGroupLabel">
+              <button class="chip-btn epoch-filter" data-epoch="all" aria-pressed="true">All</button>
+              <button class="chip-btn epoch-filter" data-epoch="EN" aria-pressed="false">E–N</button>
+              <button class="chip-btn epoch-filter" data-epoch="R" aria-pressed="false">R1–R29</button>
+              <button class="chip-btn epoch-filter" data-epoch="S" aria-pressed="false">S1–S74</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="statusGroupLabel">Disposition</span>
+            <div class="pill-row" role="group" aria-labelledby="statusGroupLabel">
+              <button class="chip-btn status-filter" data-status="all" aria-pressed="true">All</button>
+              <button class="chip-btn status-filter" data-status="supported" aria-pressed="false">Supported</button>
+              <button class="chip-btn status-filter" data-status="diagnostic" aria-pressed="false">Diagnostic</button>
+              <button class="chip-btn status-filter" data-status="falsified" aria-pressed="false">Falsified</button>
+              <button class="chip-btn status-filter" data-status="blocked" aria-pressed="false">Blocked</button>
+              <button class="chip-btn status-filter" data-status="active" aria-pressed="false">Active</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="sr-status" id="atlasCountStatus" aria-live="polite" style="margin:0 0 10px">Showing 122 of 122 experiments.</p>
+
+        <div class="atlas-grid">
+          <div class="atlas-list" id="atlasList" role="region" aria-label="Filtered experiment entries"></div>
+
+          <aside class="inspector" id="atlasInspector" aria-label="Selected experiment details">
+            <div id="inspectorBody">
+              <p class="eyebrow" style="margin-bottom:4px">Experiment Inspector</p>
+              <h3>Select an experiment</h3>
+              <p class="section-sub">Choose any entry from the queue list to inspect its dependencies, runner script, protocol document, and quantitative summary.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="findings" class="panel-section" aria-labelledby="findingsHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="findingsHeading">Established Findings Ledger</h2>
+            <p class="section-sub" id="findingsSubtitle">Latest verified findings persisted in the experiment queue.</p>
+          </div>
+        </div>
+        <div class="findings-list" id="findingsList"></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>SWARMITE Experiment 002 Observatory • Deterministic 5-Node Causal Discovery Showcase</span>
+      <span>Ground truth remains isolated inside the simulator evaluator under matched cost budgets.</span>
+    </footer>
+  </div>
+
+  <script id="queue-fallback" type="application/json">{"version":"10.8","mode":"endless_improvement","status":"ACTIVE","queue_count":122,"findings_count":71,"established_findings":["S60 disposition PREDICTIVE_STATE_ALIGNED. Best counterfactual predictive-state AUC for frozen anchor parent-ranking errors 0.652229387561323; bootstrap95 [0.607182554094821, 0.6933916075546676]; best feature cv_competitor_advantage; mean CV states 3.2296875.","S61 disposition FALSIFIED_TARGETING_AT_TRAINING. paired edge difference 0.012820018042227464; error-localization AUC 0.6561103771015925; competitor useful fraction on anchor-error nodes 0.29277566539923955; promoted large harms candidate/control 0/0.","S62 disposition POSTERIOR_DISAGREEMENT_ALIGNED. best posterior-disagreement AUC 0.695745061409436; bootstrap95 [0.6571494758783214, 0.7371545607808339]; best feature competitor_mean_mass; competitor usefulness on anchor-error nodes 0.5935251798561151; exact-truth nomination 0.4028776978417266.","S63 disposition FALSIFIED_CORRECTION_GEOMETRY_AT_TRAINING. paired edge difference 0.002843099932126928; AUC 0.7125447591145834; competitor usefulness 0.60546875; promoted harms candidate/control 1/1.","S64 disposition FALSIFIED_PROJECTION_GEOMETRY_AT_TRAINING. paired edge difference 0.02564153260106894; AUC 0.7108021390374332; proposal usefulness 0.5686274509803921; IPF residual 0.01046516765930532; harms candidate/control 0/0.","S65 disposition FALSIFIED_ACTION_GEOMETRY_AT_TRAINING. paired action-edge difference 0.140625; AUC 0.7186628143647177; proposal usefulness 0.6415770609318996; action-change fraction 0.25; harms candidate/control 2/0.","S66 disposition ALLOCATION_SIGNAL_FALSIFIED. positive acquisition-value AUC 0.5450620615218564; Spearman 0.11592870404957047; evidence/EIG mean value-per-cost 0.06819125610406981/0.07862152696859487; paired difference -0.010430270864525054; evidence-beats-EIG fraction 0.328125.","S67 disposition RESPONSE_DISAGREEMENT_FALSIFIED. positive acquisition-value AUC 0.5230826345213138; Spearman 0.20115388770480397; disagreement/EIG mean value-per-cost 0.056451730245156276/0.04317759674970712; paired difference 0.013274133495449158; disagreement-beats-EIG fraction 0.4140625.","S68 disposition BRANCH_VOI_FALSIFIED. positive acquisition-value AUC 0.5232663989290496; Spearman 0.15174248167109786; candidate/EIG mean value-per-cost 0.059504553419725874/0.04622881937637953; paired difference 0.013275734043346345; candidate-beats-EIG fraction 0.390625.","S69 disposition PREDICTIVE_MISCALIBRATION_SUPPORTED. Predictive intervention-response calibration by regime: {'linear': {'n_response_cells': 2560, 'mean_standardized_residual': -0.006772905635903747, 'rms_standardized_residual': 1.0599041811871397, 'coverage80': 0.7546875, 'coverage95': 0.900390625}, 'heteroskedastic': {'n_response_cells': 2560, 'mean_standardized_residual': 0.022766061408813272, 'rms_standardized_residual': 0.6997770505823854, 'coverage80': 0.905859375, 'coverage95': 0.977734375}}.","S70 disposition RESPONSE_CALIBRATION_FALSIFIED. Held-out calibration: {'linear': {'raw': {'mean': -0.00340779803276193, 'rms': 1.0483747101584382, 'coverage80': 0.786328125, 'coverage95': 0.934375}, 'calibrated': {'mean': 0.0011569964963933476, 'rms': 1.214731894372649, 'coverage80': 0.71484375, 'coverage95': 0.8953125}}, 'heteroskedastic': {'raw': {'mean': -0.002256112586164241, 'rms': 0.7014113811742843, 'coverage80': 0.925390625, 'coverage95': 0.98984375}, 'calibrated': {'mean': 0.0012396982104340634, 'rms': 0.8060548082584313, 'coverage80': 0.8875, 'coverage95': 0.97890625}}}; coverage-error summary: {'raw_mean': 0.09726562500000002, 'calibrated_mean': 0.128125, 'relative_improvement': -0.31726907630522044}.","S71 disposition RESPONSE_STATE_CALIBRATION_FALSIFIED. Held-out calibration: {'linear': {'raw': {'mean': -0.007553812154990252, 'rms': 1.0482071901786238, 'coverage80': 0.783984375, 'coverage95': 0.943359375}, 'calibrated': {'mean': -0.03549845802401659, 'rms': 1.9813873616903053, 'coverage80': 0.48125, 'coverage95': 0.67421875}}, 'heteroskedastic': {'raw': {'mean': 0.0001336232761186898, 'rms': 0.6977648233463519, 'coverage80': 0.93359375, 'coverage95': 0.988671875}, 'calibrated': {'mean': 0.027533787367992408, 'rms': 1.3804204653369783, 'coverage80': 0.6765625, 'coverage95': 0.857421875}}}; coverage-error summary: {'raw_mean': 0.09746093750000001, 'calibrated_mean': 0.4052734375, 'relative_improvement': -3.1583166332665327}.","S72 disposition CONFORMAL_RESPONSE_SETS_FALSIFIED. Held-out response sets: {'linear': {'raw': {'coverage80': 0.797265625, 'coverage95': 0.939453125, 'width80': 2.9592379860858165, 'width95': 4.525763949222212}, 'conformal': {'coverage80': 0.72734375, 'coverage95': 0.915234375, 'width80': 2.4985217769702097, 'width95': 4.031873659497579}}, 'heteroskedastic': {'raw': {'coverage80': 0.933984375, 'coverage95': 0.987109375, 'width80': 2.8473257759354915, 'width95': 4.354608993602691}, 'conformal': {'coverage80': 0.90078125, 'coverage95': 0.9796875, 'width80': 2.4379564599888255, 'width95': 3.9332185058605518}}}; coverage-error summary: {'raw_mean': 0.09218749999999998, 'conformal_mean': 0.11894531250000001, 'relative_improvement': -0.29025423728813604}; 95% width ratio: 0.8969321690249177.","S73 disposition SET_VALUED_ACQUISITION_FALSIFIED. Set-valued structural-family acquisition diagnostic: {'n_worlds': 128, 'finite': True, 'positive_value_auc': 0.5316538009733177, 'spearman_score_vs_value': 0.20688903964609293, 'candidate_mean_value_per_cost': 0.06988051535640832, 'eig_mean_value_per_cost': 0.04125127412538969, 'paired_mean_difference': 0.02862924123101864, 'candidate_beats_eig_fraction': 0.3828125, 'by_regime': {'linear': {'n': 64, 'candidate_mean_value_per_cost': 0.05780444029654221, 'eig_mean_value_per_cost': 0.032659251344856505, 'paired_difference': 0.02514518895168572}, 'heteroskedastic': {'n': 64, 'candidate_mean_value_per_cost': 0.08195659041627446, 'eig_mean_value_per_cost': 0.04984329690592289, 'paired_difference': 0.03211329351035156}}}."],"queue":[{"id":"EXP-002E","status":"COMPLETE_UNRESOLVED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002E2","status":"COMPLETE_UNRESOLVED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002F","status":"COMPLETE_FALSIFIED_FOR_UNCONDITIONAL_DEPTH","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002K","status":"COMPLETE_FALSIFIED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002L","status":"COMPLETE_FALSIFIED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002M","status":"COMPLETE_PROMISING_UNRESOLVED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002M2","status":"COMPLETE_SUPPORTED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002H","status":"COMPLETE_NO_SIMPLE_ROLE_PRUNING","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002N","status":"COMPLETE_PROMISING_UNRESOLVED","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002N2","status":"COMPLETE_PROMISING_WITH_RESOLVED_MAP_GAIN","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002N3","status":"COMPLETE_FAILED_NONINFERIORITY_PASSED_COMPUTE","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002N4","status":"COMPLETE_FAILED_PREREGISTERED_CRITERIA","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002G","status":"SUPERSEDED_BY_BREADTH_FIRST","priority":null,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002I","status":"COMPLETE_PROMISING_UNRESOLVED","priority":60,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002J","status":"COMPLETE_TRANSFER_NOT_SUPPORTED","priority":59,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002J2","status":"COMPLETE_ABSOLUTE_RECOVERY_SUPPORTED_BREADTH_UNRESOLVED","priority":95,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002J2B","status":"COMPLETE_FALSIFIED","priority":94,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002J3","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":58,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002J4","status":"BLOCKED_EXECUTION_REPRODUCIBILITY","priority":57,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R","status":"COMPLETE_FAILED_RECONSTRUCTION","priority":100,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R2","status":"COMPLETE_REPRODUCIBLE_BASELINE_UNRESOLVED","priority":99,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R3","status":"COMPLETE_UNRESOLVED_NULL","priority":98,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R4","status":"COMPLETE_FALSIFIED_SIMPLE_REDUNDANCY","priority":97,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R5","status":"COMPLETE_SUPPORTED_SCREEN","priority":96,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R6","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":95,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R7","status":"COMPLETE_UNRESOLVED_HETEROGENEOUS","priority":94,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R8","status":"COMPLETE_FALSIFIED","priority":93,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R9","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":92,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R10","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":91,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R11","status":"COMPLETE_FALSIFIED_DOMINANT_MISCALIBRATION","priority":90,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R12","status":"COMPLETE_FALSIFIED_PREREGISTERED_CRITERIA","priority":89,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R13","status":"COMPLETE_FALSIFIED_PREREGISTERED_CRITERIA","priority":88,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R14","status":"COMPLETE_EXPLORATORY_DIAGNOSTIC","priority":87,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R15","status":"BLOCKED_EXECUTION_REPRODUCIBILITY","priority":86,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R15R","status":"COMPLETE_FALSIFIED_PREREGISTERED_CRITERIA","priority":85,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R16","status":"COMPLETE_EXPLORATORY_HETEROGENEOUS","priority":84,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R17","status":"COMPLETE_FALSIFIED_ON_VALIDATION","priority":83,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R18","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":82,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R19","status":"COMPLETE_FALSIFIED_ON_CONFIRMATION","priority":81,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R20","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":80,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R21","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":79,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R22","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":78,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R23","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":77,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R24","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":76,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R25","status":"BLOCKED_EXECUTABLE_NAMESPACE_COLLISION","priority":75,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002R26","status":"BLOCKED_EXECUTABLE_NAMESPACE_COLLISION","priority":74,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S1","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":73,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S2","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":72,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S3","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":71,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S4","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":70,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S5","status":"COMPLETE_PROMISING_FAILED_HARM_GUARDRAIL","priority":69,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S6","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":68,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S7","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":67,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S8","status":"COMPLETE_SUPPORTED","priority":66,"title":"Dual-posterior planning/inference separation","depends_on":[],"protocol":"","runner":"","result_artifact":"experiments/swarmite-exp002/EXP-002S8_CONFIRMATION_RESULT.json"},{"id":"EXP-002S9","status":"COMPLETE_TRANSFER_SUPPORTED","priority":65,"title":"Dual-posterior transfer under effect-size shift","depends_on":[],"protocol":"","runner":"","result_artifact":"experiments/swarmite-exp002/EXP-002S9_CONFIRMATION_RESULT.json"},{"id":"EXP-002S10","status":"COMPLETE_FAILED_CALIBRATION_GUARDRAIL","priority":64,"title":"Dual-posterior transfer under nonlinear mechanism shift","depends_on":[],"protocol":"experiments/swarmite-exp002/EXP-002S10_NONLINEAR_SHIFT_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s10_nonlinear.py","result_artifact":"experiments/swarmite-exp002/EXP-002S10_CONFIRMATION_RESULT.json"},{"id":"EXP-002S11","status":"COMPLETE_EXPLORATORY_FALSIFIED","priority":63,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S12","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":62,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S13","status":"COMPLETE_FALSIFIED_ON_VALIDATION","priority":61,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S14","status":"COMPLETE_FALSIFIED_ON_CONFIRMATION","priority":60,"title":"","depends_on":[],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S15","status":"COMPLETE_SUPPORTED","priority":59,"title":"Disagreement-aware structural abstention","depends_on":[],"protocol":"experiments/swarmite-exp002/EXP-002S15_DISAGREEMENT_ABSTENTION_PROTOCOL.md","runner":"","result_artifact":"experiments/swarmite-exp002/EXP-002S15_CONFIRMATION_RESULT.json","result_summary":{"bootstrap95_edge_delta_promoted":[-0.6894341831998766,-0.4747555408964214],"mean_edge_delta_promoted":-0.587468317898605,"coverage":0.9375,"mean_brier_delta_promoted":0.0015025365323461184,"large_harms_promoted":1,"n_total":48,"wins_promoted":42,"n_promoted":45}},{"id":"EXP-002S16","status":"BLOCKED_EXECUTION_REPRODUCIBILITY","priority":58,"title":"Fixed S15 gate under noise-distribution shift","depends_on":["EXP-002S15"],"protocol":"experiments/swarmite-exp002/EXP-002S16_NOISE_SHIFT_TRANSFER_PROTOCOL.md","runner":"","result_artifact":""},{"id":"EXP-002S16R","status":"COMPLETE_TRANSFER_SUPPORTED","priority":58,"title":"Fresh reproducible noise-shift transfer recovery","depends_on":["EXP-002S16"],"protocol":"experiments/swarmite-exp002/EXP-002S16R_FRESH_NOISE_SHIFT_RECOVERY_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s16_noise.py","result_artifact":"experiments/swarmite-exp002/EXP-002S16R_CONFIRMATION_RESULT.json","result_summary":{"bootstrap95_edge_delta_promoted":[-0.5906397237592401,-0.2817521666908412],"mean_edge_delta_promoted":-0.4390078344436161,"coverage":0.875,"mean_brier_delta_promoted":0.001411316011641378,"large_harms_promoted":0,"n_total":24,"wins_promoted":19,"n_promoted":21}},{"id":"EXP-002S17","status":"COMPLETE_FALSIFIED_CALIBRATION_GUARDRAIL","priority":57,"title":"Fixed gate under compound nonlinear plus heavy-tail shift","depends_on":["EXP-002S16R"],"protocol":"experiments/swarmite-exp002/EXP-002S17_COMPOUND_SHIFT_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s17_compound.py","result_artifact":"experiments/swarmite-exp002/EXP-002S17_CONFIRMATION_RESULT.json","result_summary":{"bootstrap95_edge_delta_promoted":[-0.5026771763094974,-0.20729711518300498],"mean_edge_delta_promoted":-0.35814649546090704,"coverage":0.875,"mean_brier_delta_promoted":0.008845546139137588,"large_harms_promoted":0,"n_total":24,"wins_promoted":17,"n_promoted":21}},{"id":"EXP-002S18","status":"COMPLETE_FALSIFIED_ON_VALIDATION","priority":56.5,"title":"Multi-signal model-shift abstention gate","depends_on":["EXP-002S17"],"protocol":"experiments/swarmite-exp002/EXP-002S18_MULTI_SIGNAL_SHIFT_GATE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s18_features.py","result_artifact":"","result_summary":{"mean_edge_delta_promoted":-0.4945525110551383,"coverage":1.0,"mean_brier_delta_promoted":0.006280984978303656,"large_harms_promoted":0,"n_total":24,"wins_promoted":22,"n_promoted":24}},{"id":"EXP-002S19","status":"COMPLETE_FALSIFIED_ON_CONFIRMATION","priority":56.25,"title":"Posterior-predictive residual shift gate","depends_on":["EXP-002S18"],"protocol":"experiments/swarmite-exp002/EXP-002S19_POSTERIOR_PREDICTIVE_SHIFT_GATE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s19_ppc_gate.py","result_artifact":"experiments/swarmite-exp002/EXP-002S19_CONFIRMATION_RESULT.json","result_summary":{"mean_edge_delta_promoted":-0.5105030481592401,"coverage":0.4791666666666667,"bootstrap95_edge_delta":[-0.6123756297557961,-0.40652305468339517],"mean_brier_delta_promoted":-0.003682621693491696,"large_harms_promoted":0,"n_total":48,"wins_promoted":22,"n_promoted":23}},{"id":"EXP-002J5","status":"PENDING","priority":56,"title":"","depends_on":["EXP-002J4"],"protocol":"","runner":"","result_artifact":""},{"id":"EXP-002S20","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":56.0,"title":"Explicit model-class uncertainty / mixture terminal inference","depends_on":["EXP-002S19"],"protocol":"experiments/swarmite-exp002/EXP-002S20_MODEL_CLASS_MIXTURE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s20_mixture.py","result_artifact":"","rationale":"Residual-aware abstention failed; replace hand-engineered thresholding with explicit uncertainty over linear/nonlinear/noise model classes.","result_summary":{"n":12}},{"id":"EXP-002S21","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":55.75,"title":"Model-class mixture evidence-dominance diagnostic","depends_on":["EXP-002S20"],"protocol":"experiments/swarmite-exp002/EXP-002S21_EVIDENCE_DOMINANCE_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s21_diagnostic.py","result_artifact":"experiments/swarmite-exp002/EXP-002S21_RESULT.json","rationale":"S20 did not promote; diagnose model-class evidence domination and shared likelihood misspecification before adding any new model class.","result_summary":{"selected_class_best_rate":0.041666666666666664,"disposition":"EVIDENCE_DOMINANCE_FAILURE","n":24}},{"id":"EXP-002S22","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":55.5,"title":"Robust model-class posterior aggregation","depends_on":["EXP-002S21"],"protocol":"experiments/swarmite-exp002/EXP-002S22_ROBUST_MODEL_AGGREGATION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s22_robust_pool.py","result_artifact":"","rationale":"Evidence ranking selects the wrong represented class; test robust aggregation on separated training and evaluation worlds.","result_summary":{}},{"id":"EXP-002S23","status":"COMPLETE_SUPPORTED","priority":55.25,"title":"Heavy-tail nonlinear structural likelihood class","depends_on":["EXP-002S22"],"protocol":"experiments/swarmite-exp002/EXP-002S23_HEAVY_TAIL_NONLINEAR_LIKELIHOOD_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s23_robust_likelihood.py","result_artifact":"experiments/swarmite-exp002/EXP-002S23_CONFIRMATION_RESULT.json","rationale":"No evidence temperature could rescue the represented class set on training; add a materially different heavy-tail nonlinear likelihood class.","result_summary":{"large_harms":1,"wins":33,"mean_brier_delta":-0.056813778320873594,"bootstrap95_edge_delta":[-2.1500444470377946,-1.2319621000779883],"mean_edge_delta":-1.6801529962786748,"mean_brier_delta_vs_s5":-0.06984928366231817,"n":36,"mean_edge_delta_vs_s5":-1.3751503052762557}},{"id":"EXP-002S24","status":"COMPLETE_TRANSFER_SUPPORTED","priority":55.0,"title":"Robust likelihood transfer beyond matched t3 shift","depends_on":["EXP-002S23"],"protocol":"experiments/swarmite-exp002/EXP-002S24_ROBUST_LIKELIHOOD_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s24_transfer.py","result_artifact":"experiments/swarmite-exp002/EXP-002S24_CONFIRMATION_RESULT.json","rationale":"S23 supported the robust nonlinear likelihood on the compound benchmark; test frozen inference under unseen tail thickness and mechanism shape.","result_summary":{"large_harms":1,"wins":34,"mean_brier_delta":-0.013769612098471006,"bootstrap95_edge_delta":[-1.0578432895826728,-0.562513399356853],"mean_edge_delta":-0.7945985787743243,"mean_brier_delta_vs_s5":-0.022817692936767643,"n":36,"mean_edge_delta_vs_s5":-0.267835356667068}},{"id":"EXP-002S25","status":"COMPLETE_TRANSFER_NOT_SUPPORTED","priority":54.75,"title":"Heterogeneous mechanism/noise transfer","depends_on":["EXP-002S24"],"protocol":"experiments/swarmite-exp002/EXP-002S25_HETEROGENEOUS_SHIFT_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s25_heterogeneous.py","result_artifact":"","rationale":"S24 transferred without retuning; test the frozen S23 inference across per-world heterogeneous mechanism families and tail thicknesses.","result_summary":{"by_regime":{"linear_gaussian":{"n":4,"mean_edge_delta":0.5979370031976948,"mean_brier_delta":0.04562491480274012,"wins":2,"large_harms":2},"tanh_t3":{"n":4,"mean_edge_delta":0.19130195286110396,"mean_brier_delta":0.03788891951837746,"wins":2,"large_harms":1},"softsign_t5":{"n":4,"mean_edge_delta":-1.3665704821500193,"mean_brier_delta":-0.03826035207380773,"wins":4,"large_harms":0},"arctan_laplace":{"n":4,"mean_edge_delta":-0.9534880072722726,"mean_brier_delta":-0.027802755882914015,"wins":3,"large_harms":0}},"large_harms":3,"wins":11,"mean_brier_delta":0.00436268159109896,"mean_edge_delta":-0.38270488334087327,"n":16}},{"id":"EXP-002S26","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":54.5,"title":"Heterogeneous transfer regime diagnostic","depends_on":["EXP-002S25"],"protocol":"experiments/swarmite-exp002/EXP-002S26_REGIME_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s26_regime_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S26_RESULT.json","rationale":"S25 failed heterogeneous transfer; isolate the failing regime and mechanism before changing the supported S23/S24 inference.","result_summary":{"by_regime":{"linear_gaussian":{"n":24,"mean_edge_delta":0.46724847462110924,"bootstrap95_edge_delta":[0.0030583125442800725,1.0235608966020917],"mean_brier_delta":0.03421141280116189,"wins":11,"large_harms":8,"mean_D_robust":1.781654629804332,"mean_PPC_tail":1.8435727782948332,"mean_PPC_nonlinear":0.03651753763254375,"label":"ROBUST_HARMFUL"},"tanh_t3":{"n":24,"mean_edge_delta":-1.403086350928566,"bootstrap95_edge_delta":[-1.6862811949438392,-1.126307499723751],"mean_brier_delta":-0.04254718678323413,"wins":24,"large_harms":0,"mean_D_robust":2.127356168072683,"mean_PPC_tail":23.645574609291515,"mean_PPC_nonlinear":0.04101741110289822,"label":"ROBUST_SUPPORTED"},"softsign_t5":{"n":24,"mean_edge_delta":-0.6534882283710082,"bootstrap95_edge_delta":[-0.9055320235927904,-0.3974737714373573],"mean_brier_delta":-0.010285186910988153,"wins":19,"large_harms":0,"mean_D_robust":1.8173884852976763,"mean_PPC_tail":8.681577615578961,"mean_PPC_nonlinear":0.025895539621671283,"label":"ROBUST_SUPPORTED"},"arctan_laplace":{"n":24,"mean_edge_delta":-0.7220026798696368,"bootstrap95_edge_delta":[-0.9900661639325027,-0.4615177817741896],"mean_brier_delta":-0.01385288963519475,"wins":21,"large_harms":0,"mean_D_robust":1.9087749454916787,"mean_PPC_tail":6.9032219324415784,"mean_PPC_nonlinear":0.04877647664684781,"label":"ROBUST_SUPPORTED"}},"n":96}},{"id":"EXP-002S27","status":"COMPLETE_FALSIFIED_ON_CONFIRMATION","priority":54.25,"title":"Observable baseline-versus-robust science selector","depends_on":["EXP-002S26"],"protocol":"experiments/swarmite-exp002/EXP-002S27_OBSERVABLE_SELECTOR_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s27_selector.py","result_artifact":"experiments/swarmite-exp002/EXP-002S27_CONFIRMATION_RESULT.json","rationale":"S26 supports robust inference on shifted regimes but harms in-distribution linear-Gaussian worlds; learn an observable selector on separate worlds, with no truth inputs at deployment.","result_summary":{"by_regime":{"linear_gaussian":{"n":24,"mean_edge_delta":0.0,"bootstrap95_edge_delta":[0.0,0.0],"mean_brier_delta":0.0,"robust_selected":0,"large_harms":0},"tanh_t3":{"n":24,"mean_edge_delta":-0.557615131196253,"bootstrap95_edge_delta":[-0.8748581248045908,-0.2763900858741995],"mean_brier_delta":-0.01576897904206701,"robust_selected":12,"large_harms":0},"softsign_t5":{"n":24,"mean_edge_delta":-0.14814275834686155,"bootstrap95_edge_delta":[-0.4027810798641452,0.1138183290116294],"mean_brier_delta":-0.0021630318934444423,"robust_selected":9,"large_harms":1},"arctan_laplace":{"n":24,"mean_edge_delta":-0.3964856631411244,"bootstrap95_edge_delta":[-0.7016051167950242,-0.12937890574537086],"mean_brier_delta":-0.010130637734882247,"robust_selected":11,"large_harms":0}},"large_harms":1,"wins":25,"mean_brier_delta":-0.007015662167598424,"coverage":1.0,"bootstrap95_edge_delta":[-0.4094254684489801,-0.15035647134837937],"mean_edge_delta":-0.27556088817105967,"n":96}},{"id":"EXP-002S28","status":"COMPLETE_DIAGNOSTIC_FALSIFIED","priority":54.0,"title":"Selector error representation diagnostic","depends_on":["EXP-002S27"],"protocol":"experiments/swarmite-exp002/EXP-002S28_SELECTOR_REPRESENTATION_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s28_selector_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S28_RESULT.json","rationale":"S27 prospectively falsified the frozen one-dimensional PPC-tail selector; diagnose false robust/baseline selections using preregistered multivariate observable features before any new selector is trained.","result_summary":{"n":96}},{"id":"EXP-002S29","status":"COMPLETE_DIAGNOSTIC_FALSIFIED","priority":53.75,"title":"Direct predictive model-adequacy score diagnostic","depends_on":["EXP-002S28"],"protocol":"experiments/swarmite-exp002/EXP-002S29_DIRECT_MODEL_ADEQUACY_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s29_adequacy.py","result_artifact":"experiments/swarmite-exp002/EXP-002S29_RESULT.json","rationale":"S28 did not show enough incremental selector information in posterior disagreement plus residual summaries; test a materially different observable model-adequacy representation rather than tuning classifiers or thresholds.","result_summary":{"by_regime":{"linear_gaussian":{"n":24,"median_ADEQ":-26.75393495358722,"mean_ADEQ":-27.201614536298525,"beneficial":9,"zero_rule_fp":0,"zero_rule_fn":9},"tanh_t3":{"n":24,"median_ADEQ":22.290173697397975,"mean_ADEQ":25.624064769586578,"beneficial":23,"zero_rule_fp":1,"zero_rule_fn":1},"softsign_t5":{"n":24,"median_ADEQ":-5.830719211129974,"mean_ADEQ":-6.787431880370552,"beneficial":18,"zero_rule_fp":1,"zero_rule_fn":13},"arctan_laplace":{"n":24,"median_ADEQ":8.763053945788357,"mean_ADEQ":7.69830946345327,"beneficial":18,"zero_rule_fp":4,"zero_rule_fn":6}},"n":96}},{"id":"EXP-002S30","status":"COMPLETE_SUPPORTED","priority":53.5,"title":"Continuous posterior-combination utility screen","depends_on":["EXP-002S29"],"protocol":"experiments/swarmite-exp002/EXP-002S30_CONTINUOUS_COMBINATION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s30_mix.py","result_artifact":"experiments/swarmite-exp002/EXP-002S30_CONFIRMATION_RESULT.json","rationale":"S29 found per-world hard model selection insufficient even with direct predictive adequacy; replace hard selection with decision-theoretic continuous combination of baseline and robust terminal posteriors.","result_summary":{"by_regime":{"linear_gaussian":{"n":24,"mean_edge_delta":0.009582240712505513,"bootstrap95_edge_delta":[-0.004607466122255724,0.027281794659707766],"mean_brier_delta":0.00022065439767739322,"large_harms":0,"mean_alpha":0.022866228357077426},"tanh_t3":{"n":24,"mean_edge_delta":-1.695312823100078,"bootstrap95_edge_delta":[-2.239803662156467,-1.1979063230839615],"mean_brier_delta":-0.052910926463086615,"large_harms":1,"mean_alpha":0.9259974616207609},"softsign_t5":{"n":24,"mean_edge_delta":-0.32184025214321416,"bootstrap95_edge_delta":[-0.56697267719985,-0.10905536751796535],"mean_brier_delta":-0.004267233656227411,"large_harms":2,"mean_alpha":0.5621886029192806},"arctan_laplace":{"n":24,"mean_edge_delta":-0.8527206492294339,"bootstrap95_edge_delta":[-1.203970491559929,-0.5150786059979449],"mean_brier_delta":-0.022469464868604277,"large_harms":1,"mean_alpha":0.7101736343717714}},"large_harms":4,"wins":77,"mean_brier_delta":-0.019856742647560224,"bootstrap95_edge_delta":[-0.9292696471619044,-0.5206940834588978],"mean_edge_delta":-0.715072870940055,"n":96}},{"id":"EXP-002S31","status":"COMPLETE_FALSIFIED_ON_TRANSFER","priority":53.25,"title":"Continuous science-posterior combination transfer stress","depends_on":["EXP-002S30"],"protocol":"experiments/swarmite-exp002/EXP-002S31_CONTINUOUS_COMBINATION_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s31_transfer.py","result_artifact":"experiments/swarmite-exp002/EXP-002S31_CONFIRMATION_RESULT.json","rationale":"S30 supported ADEQ-weighted posterior combination; test the frozen mixing rule on unseen mechanism/noise families before promotion to reference architecture.","result_summary":{"by_regime":{"linear_gaussian_anchor":{"n":24,"mean_edge_delta":0.009555862120886544,"bootstrap95_edge_delta":[0.0002001982129168821,0.027214390263671638],"mean_brier_delta":0.0013170273455432356,"large_harms":0,"mean_alpha":0.03567827300674586,"mean_ADEQ":-34.17635589940658},"sin_gaussian":{"n":24,"mean_edge_delta":0.033219014053473495,"bootstrap95_edge_delta":[-0.011836550772212854,0.08623652037288895],"mean_brier_delta":0.0016857193655805715,"large_harms":0,"mean_alpha":0.11911492521288014,"mean_ADEQ":-20.283207501086014},"asinh_t7":{"n":24,"mean_edge_delta":-0.22351210088594944,"bootstrap95_edge_delta":[-0.5002638239315709,0.024730389508662128],"mean_brier_delta":-0.005982685659872332,"large_harms":1,"mean_alpha":0.35839955376408783,"mean_ADEQ":-4.810039412384147},"leakyrelu_contaminated":{"n":24,"mean_edge_delta":-0.6513051661143359,"bootstrap95_edge_delta":[-0.9303825959819241,-0.3874261307995629],"mean_brier_delta":-0.02120420987216533,"large_harms":1,"mean_alpha":0.6194485229473473,"mean_ADEQ":7.617422128879038}},"large_harms":2,"wins":47,"mean_brier_delta":-0.006046037205228464,"bootstrap95_edge_delta":[-0.32388028667061497,-0.10387745514922234],"mean_edge_delta":-0.2080105977064813,"n":96}},{"id":"EXP-002S32","status":"COMPLETE_DIAGNOSTIC_UNRESOLVED","priority":53.0,"title":"Unseen-regime model-set insufficiency diagnostic","depends_on":["EXP-002S31"],"protocol":"experiments/swarmite-exp002/EXP-002S32_MODEL_SET_INSUFFICIENCY_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s32_modelset_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S32_RESULT.json","rationale":"S31 exposed a transfer boundary for the baseline+S23 model set; isolate the failing unseen mechanism/noise family before expanding terminal model classes.","result_summary":{"disposition":"MECHANISM_NOISE_INTERACTION_OR_MIXED_GAP","n":120}},{"id":"EXP-002S33","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":52.75,"title":"Mechanism-noise interaction model-class expansion screen","depends_on":["EXP-002S32"],"protocol":"experiments/swarmite-exp002/EXP-002S33_INTERACTION_MODEL_CLASS_EXPANSION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s33_expand.py","result_artifact":"","rationale":"S32 found a mixed interaction boundary rather than a single mechanism/noise defect; test a small preregistered expanded terminal model set before changing weighting rules.","result_summary":{"n":36}},{"id":"EXP-002S34","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":52.5,"title":"Expanded-class weight attribution diagnostic","depends_on":["EXP-002S33"],"protocol":"experiments/swarmite-exp002/EXP-002S34_EXPANDED_CLASS_WEIGHT_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s34_weight_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S34_RESULT.json","rationale":"S33 expanded the represented mechanism\u00d7noise classes but failed promotion; diagnose whether predictive weighting, class dilution, or residual model-set insufficiency caused failure before changing temperature or adding classes.","result_summary":{"disposition":"PREDICTIVE_WEIGHT_MISALIGNMENT","n":36}},{"id":"EXP-002S35","status":"COMPLETE_FALSIFIED_ON_VALIDATION","priority":52.25,"title":"Structural-utility stacking without predictive-score weights","depends_on":["EXP-002S34"],"protocol":"experiments/swarmite-exp002/EXP-002S35_STRUCTURAL_UTILITY_STACKING_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s35_stack.py","result_artifact":"","rationale":"S34 shows represented useful classes exist but predictive CV scores misrank structural utility; test a materially different training-only stacking objective based on terminal structural surrogate, with held-out validation and no truth at deployment.","result_summary":{"n":36}},{"id":"EXP-002S36","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":52.0,"title":"Global stacking transfer-failure diagnostic","depends_on":["EXP-002S35"],"protocol":"experiments/swarmite-exp002/EXP-002S36_GLOBAL_STACK_FAILURE_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s36_stack_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S36_RESULT.json","rationale":"Training-optimized global structural weights failed fresh validation; diagnose training-distribution instability versus irreducible per-world heterogeneity before any adaptive stacking.","result_summary":{"disposition":"MODEL_SET_INSUFFICIENCY"}},{"id":"EXP-002S37","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":51.75,"title":"Missing terminal class localization","depends_on":["EXP-002S36"],"protocol":"experiments/swarmite-exp002/EXP-002S37_S30_ANCHOR_LOCALIZATION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s37_anchor_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S37_RESULT.json","rationale":"S36 shows even oracle use of represented classes is insufficient in some regimes; localize the missing mechanism/noise family before adding a new class.","result_summary":{"disposition":"ANCHOR_ONLY_SAFE"}},{"id":"EXP-002S38","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":51.5,"title":"Specialist residual-value diagnostic over S30 anchor","depends_on":["EXP-002S37"],"protocol":"experiments/swarmite-exp002/EXP-002S38_SPECIALIST_RESIDUAL_VALUE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s38_residual_diag.py","result_artifact":"experiments/swarmite-exp002/EXP-002S38_RESULT.json","rationale":"S37 shows S30 is the only robust global anchor; quantify where specialist posteriors add residual structural value over S30 before attempting conditional residual corrections.","result_summary":{"disposition":"HETEROGENEOUS_RESIDUAL_VALUE"}},{"id":"EXP-002S39","status":"COMPLETE_SUPPORTED","priority":51.25,"title":"Credal science posterior from specialist disagreement","depends_on":["EXP-002S38"],"protocol":"experiments/swarmite-exp002/EXP-002S39_CREDAL_DISAGREEMENT_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s39_credal.py","result_artifact":"experiments/swarmite-exp002/EXP-002S39_RESULT.json","rationale":"S38 shows substantial but heterogeneous specialist value with no independently safe specialist; preserve S30 as point estimate and test whether specialist disagreement improves uncertainty calibration/abstention rather than shifting the point posterior.","result_summary":{"disposition":"CREDAL_ABSTENTION_SUPPORTED"}},{"id":"EXP-002S40","status":"COMPLETE_TRANSFER_SUPPORTED","priority":51.0,"title":"Credal abstention transfer under unseen heteroskedastic mechanism shift","depends_on":["EXP-002S39"],"protocol":"experiments/swarmite-exp002/EXP-002S40_HETEROSKEDASTIC_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s40_hetero.py","result_artifact":"experiments/swarmite-exp002/EXP-002S40_RESULT.json","rationale":"S39 supported specialist disagreement as uncertainty while preserving S30 point inference; freeze the gate and test transfer under a new heteroskedastic nonlinear world family before architectural promotion.","result_summary":{"disposition":"HETEROSKEDASTIC_TRANSFER_SUPPORTED"}},{"id":"EXP-002S41","status":"COMPLETE_FALSIFIED_FALSIFIED_AT_SCREEN","priority":50.75,"title":"Frozen credal gate under graph-density shift","depends_on":["EXP-002S40"],"protocol":"experiments/swarmite-exp002/EXP-002S41_GRAPH_DENSITY_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s41_density.py","result_artifact":"experiments/swarmite-exp002/EXP-002S41_RESULT.json","rationale":"S40 supported heteroskedastic transfer without retuning; test whether the frozen S39 uncertainty layer survives sparse/dense topology shift before architectural promotion.","result_summary":{"disposition":"FALSIFIED_AT_SCREEN"}},{"id":"EXP-002S42","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":50.5,"title":"Topology-aware world-class uncertainty over science posteriors","depends_on":["EXP-002S41"],"protocol":"experiments/swarmite-exp002/EXP-002S42_TOPOLOGY_WORLDCLASS_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s42_worldclass.py","result_artifact":"experiments/swarmite-exp002/EXP-002S42_RESULT.json","rationale":"The frozen scalar credal-width gate failed topology shift; replace scalar disagreement with explicit topology/world-class uncertainty while retaining S30 as anchor.","result_summary":{"disposition":"TOPOLOGY_WORLDCLASS_SUPPORTED"}},{"id":"EXP-002S43","status":"COMPLETE_SUPPORTED","priority":50.25,"title":"Class-aware uncertainty decision over S30 anchor","depends_on":["EXP-002S42"],"protocol":"experiments/swarmite-exp002/EXP-002S43_CLASS_AWARE_DECISION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s43_classaware.py","result_artifact":"experiments/swarmite-exp002/EXP-002S43_RESULT.json","rationale":"S42 established an explicit observable topology-class posterior that outperforms scalar credal width for density identification; test a preregistered class-aware uncertainty decision while keeping S30 as point anchor.","result_summary":{"disposition":"CLASS_AWARE_DECISION_SUPPORTED"}},{"id":"EXP-002S44","status":"COMPLETE_FALSIFIED_ON_CONFIRMATION","priority":50.0,"title":"Joint class-aware decision transfer under topology plus heteroskedastic shift","depends_on":["EXP-002S43"],"protocol":"experiments/swarmite-exp002/EXP-002S44_JOINT_TOPOLOGY_HETERO_TRANSFER_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s44_joint_shift.py","result_artifact":"experiments/swarmite-exp002/EXP-002S44_RESULT.json","rationale":"S43 supported explicit topology-class utility propagation; test the frozen class-aware decision under combined topology and heteroskedastic observation shift before reference promotion.","result_summary":{"disposition":"FALSIFIED_ON_CONFIRMATION"}},{"id":"EXP-002S45","status":"COMPLETE_FALSIFIED_ON_VALIDATION","priority":49.75,"title":"Joint topology-mechanism-noise latent class decision","depends_on":["EXP-002S44"],"protocol":"experiments/swarmite-exp002/EXP-002S45_JOINT_LATENT_CLASS_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s45_joint_latent.py","result_artifact":"","rationale":"S44 falsified topology-only utility propagation under compound shift; replace the topology-only class posterior with an explicit joint latent class over topology \u00d7 nonlinear mechanism/noise rather than retuning scalar thresholds or S43 parameters."},{"id":"EXP-002S46","status":"COMPLETE_SUPPORTED","priority":49.5,"title":"Continuous observable harm-risk prediction for terminal S30","depends_on":["EXP-002S45"],"protocol":"experiments/swarmite-exp002/EXP-002S46_CONTINUOUS_RISK_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s46_continuous_risk.py","result_artifact":"experiments/swarmite-exp002/EXP-002S46_CONFIRMATION_RESULT.json","rationale":"S45 falsified the hand-specified six-class ontology; replace discrete world classes with a continuous preregistered risk model over observable topology evidence, mechanism predictive scores, credal width, and posterior diagnostics, trained only on fresh training worlds.","result_summary":{"n":120}},{"id":"EXP-002S47","status":"COMPLETE_FALSIFIED_AT_SCREEN","priority":49.25,"title":"Reference breadth confirmation of continuous-risk S30 architecture","depends_on":["EXP-002S46"],"protocol":"experiments/swarmite-exp002/EXP-002S47_REFERENCE_BREADTH_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s47_breadth.py","result_artifact":"","rationale":"S46 supported continuous observable risk adjudication around S30; broaden to mixed linear, nonlinear, heavy-tail, heteroskedastic, effect-size, and topology shifts with frozen coefficients and rule before reference promotion."},{"id":"EXP-002S48","status":"COMPLETE_FALSIFIED_ON_VALIDATION","priority":49.0,"title":"Regime-localized robustness repair for S46 architecture","depends_on":["EXP-002S47"],"protocol":"experiments/swarmite-exp002/EXP-002S48_HETEROSKEDASTIC_REPAIR_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s48_hetero_repair.py","result_artifact":"","rationale":"S47 identified breadth-transfer failure; isolate the unsupported regime(s) from prospective breadth results and introduce a materially targeted robustness mechanism rather than globally refitting the successful S46 risk model."},{"id":"EXP-002S49","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":48.75,"title":"Explicit heteroskedastic terminal likelihood specialist","depends_on":["EXP-002S48"],"protocol":"experiments/swarmite-exp002/EXP-002S49_HETEROSKEDASTIC_LIKELIHOOD_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s49_hetero_likelihood.py","result_artifact":"","rationale":"The localized observable variance gate did not prospectively repair breadth transfer; add a materially different heteroskedastic terminal likelihood specialist while preserving baseline-only planning and S30 as anchor."},{"id":"EXP-002S50","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":48.5,"title":"Explicit world-model mixture terminal inference","depends_on":["EXP-002S49"],"protocol":"experiments/swarmite-exp002/EXP-002S50_WORLD_MODEL_MIXTURE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s50_world_model_mixture.py","result_artifact":"","rationale":"S49 falsified fitted-magnitude heteroskedastic family evidence. Redirect to explicit model-class uncertainty that mixes distinct terminal world models rather than another variance threshold or likelihood tweak."},{"id":"EXP-002S51","status":"COMPLETE_DIAGNOSTIC_ADJUDICATION_DOMINANT","priority":48.25,"title":"Residual-process representation diagnostic","depends_on":["EXP-002S50"],"protocol":"experiments/swarmite-exp002/EXP-002S51_RESIDUAL_PROCESS_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s51_residual_diagnostic.py","result_artifact":"experiments/swarmite-exp002/EXP-002S51_DIAGNOSTIC_RESULT.json","rationale":"S50 falsified bounded evidence-weighted S30/P_HET averaging. Diagnose whether the heteroskedastic breadth problem is posterior point-estimate failure or adjudication failure before changing representation to a latent residual-process model.","result_summary":{"by_regime":{"linear":{"n":48,"mean_s30_edge_delta_vs_baseline":0.0025810076383945787,"mean_phet_edge_delta_vs_baseline":0.7786206769696579,"specialist_win_rate":0.20833333333333334,"mean_specialist_gain_over_s30":-0.7760396693312633,"mean_oracle_two_posterior_headroom":0.0890743930178745,"oracle_headroom_bootstrap95":[0.019442115600562825,0.2060700942497079],"s30_large_harm_rate":0.0,"s46_promoted_large_harm_rate_all":0.0,"s46_promoted_large_harm_rate_among_promoted":0.0,"promotion_coverage":0.8125,"qhet_auc_for_specialist_win":0.5526315789473685,"qhet_rank_corr_with_specialist_gain":-0.10225792444637428,"mean_qhet":0.4302905385768912},"heteroskedastic":{"n":48,"mean_s30_edge_delta_vs_baseline":-0.7605414105917029,"mean_phet_edge_delta_vs_baseline":-0.14592102998113146,"specialist_win_rate":0.22916666666666666,"mean_specialist_gain_over_s30":-0.6146203806105713,"mean_oracle_two_posterior_headroom":0.13259397541494677,"oracle_headroom_bootstrap95":[0.04402237771386583,0.24754094497894613],"s30_large_harm_rate":0.020833333333333332,"s46_promoted_large_harm_rate_all":0.020833333333333332,"s46_promoted_large_harm_rate_among_promoted":0.023255813953488372,"promotion_coverage":0.8958333333333334,"qhet_auc_for_specialist_win":0.3783783783783784,"qhet_rank_corr_with_specialist_gain":-0.1950716456795484,"mean_qhet":0.4716896216005038}}}},{"id":"EXP-002S52","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":48.0,"title":"Latent residual-state adjudication model","depends_on":["EXP-002S51"],"protocol":"experiments/swarmite-exp002/EXP-002S52_LATENT_RESIDUAL_STATE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s52_latent_residual_state.py","result_artifact":"","rationale":"S51 found specialist headroom but weak observable discrimination. Replace scalar variance evidence with a richer latent residual-state representation while retaining S30 as anchor."},{"id":"EXP-002S53","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":47.75,"title":"Calibrated residual-state terminal model averaging","depends_on":["EXP-002S52"],"protocol":"experiments/swarmite-exp002/EXP-002S53_CALIBRATED_RESIDUAL_MODEL_AVERAGING_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s53_calibrated_average.py","result_artifact":"","rationale":"S52 latent features discriminated specialist wins on training but hard thresholds selected no specialist worlds. Replace brittle hard selection with bounded continuous terminal-only averaging driven by the frozen S52 observable latent predictions."},{"id":"EXP-002S54","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":47.5,"title":"Nodewise residual-process posterior composition","depends_on":["EXP-002S53"],"protocol":"experiments/swarmite-exp002/EXP-002S54_NODEWISE_RESIDUAL_COMPOSITION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s54_nodewise_residual_composition.py","result_artifact":"","rationale":"S53 falsified continuous graph-level soft averaging despite useful S52 latent discrimination. Change representation granularity: infer residual-process adequacy nodewise and compose terminal structure locally rather than retuning graph-level caps or temperatures."},{"id":"EXP-002S55","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":47.25,"title":"Explicit residual-process class posterior","depends_on":["EXP-002S54"],"protocol":"experiments/swarmite-exp002/EXP-002S55_RESIDUAL_PROCESS_CLASS_POSTERIOR_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s55_residual_process_class_posterior.py","result_artifact":"","rationale":"S54 retained nodewise specialist discrimination but local Bernoulli composition did not deliver structural gain. Replace deterministic local mixing with explicit posterior uncertainty over residual-process classes; do not retune S54 weights."},{"id":"EXP-002S56","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":47.0,"title":"Continuous residual-process likelihood family","depends_on":["EXP-002S55"],"protocol":"experiments/swarmite-exp002/EXP-002S56_CONTINUOUS_VARIANCE_PROCESS_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s56_continuous_variance_process.py","result_artifact":"","rationale":"S55 retained observable class discrimination but explicit binary residual-class marginalization did not qualify. Replace the binary A/H residual class with a continuous variance-process likelihood; do not retune S55 class probabilities."},{"id":"EXP-002S57","status":"RUNNING","priority":46.0,"title":"Robust continuous residual-process likelihood","depends_on":["EXP-002S56"],"protocol":"experiments/swarmite-exp002/EXP-002S57_ROBUST_CONTINUOUS_RESIDUAL_PROCESS_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s57_robust_continuous_residual_process.py","result_artifact":"","rationale":"S56 produced nontrivial continuous variance-process evidence but did not qualify structurally. Replace Gaussian residual likelihood with a robust heavy-tailed residual process while preserving continuous variance marginalization; do not retune the gamma grid."},{"id":"EXP-002S58","status":"COMPLETE_FALSIFIED_AT_TRAINING","priority":45.0,"title":"Intervention-conditional residual-process likelihood","depends_on":["EXP-002S57"],"protocol":"experiments/swarmite-exp002/EXP-002S58_INTERVENTION_CONDITIONAL_RESIDUAL_PROCESS_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s58_intervention_conditional_residual_process.py","result_artifact":"","rationale":"S57 retained nontrivial robust variance evidence but did not qualify structurally. Abandon fitted-magnitude slope as the primary residual representation and model residual scale by intervention/noise state; do not retune S56/S57 likelihood grids."},{"id":"EXP-002S59","status":"COMPLETE_DIAGNOSTIC_FALSIFIED","priority":44.0,"title":"Residual-state evidence decomposition diagnostic","depends_on":["EXP-002S58"],"protocol":"experiments/swarmite-exp002/EXP-002S59_RESIDUAL_STATE_EVIDENCE_DECOMPOSITION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s59_residual_state_evidence_decomposition.py","result_artifact":"experiments/swarmite-exp002/EXP-002S59_DIAGNOSTIC_RESULT.json","rationale":"S58 produced nontrivial intervention-context evidence but did not qualify. Diagnose whether residual-state evidence is correlated with true parent-set ranking errors before introducing another likelihood family.","result_summary":{"by_regime":{"linear":{"n_nodes":320,"n_anchor_rank_errors":157,"anchor_rank_error_rate":0.490625,"feature_auc":{"mean_abs_adjustment":0.43245672306670313,"std_adjustment":0.5392130045719198,"range_adjustment":0.5533586026337384,"fraction_abs_adjustment_ge_002":0.5021296549568207},"feature_severity_correlation":{"mean_abs_adjustment":-0.0014099456976960868,"std_adjustment":0.11217445251565526,"range_adjustment":0.13631663760690418,"fraction_abs_adjustment_ge_002":0.030274649207387986},"best_auc":0.5533586026337384,"best_feature":"range_adjustment","best_auc_bootstrap95":[0.49852682869521364,0.6173562275135775],"mean_correction_delta_error_nodes":-0.031333691271130275,"correction_delta_error_nodes_bootstrap95":[-0.15935213062820208,0.08986527518821474],"fraction_positive_correction_error_nodes":0.4840764331210191,"fraction_repaired_error_nodes":0.025477707006369428},"heteroskedastic":{"n_nodes":320,"n_anchor_rank_errors":121,"anchor_rank_error_rate":0.378125,"feature_auc":{"mean_abs_adjustment":0.5458283151293658,"std_adjustment":0.5949997923501806,"range_adjustment":0.599069728809336,"fraction_abs_adjustment_ge_002":0.5303584035881889},"feature_severity_correlation":{"mean_abs_adjustment":0.058491047534501274,"std_adjustment":0.15685779545067885,"range_adjustment":0.16644384011881896,"fraction_abs_adjustment_ge_002":0.07096016726706436},"best_auc":0.599069728809336,"best_feature":"range_adjustment","best_auc_bootstrap95":[0.5485888667897693,0.6611086805376274],"mean_correction_delta_error_nodes":-0.07427078538642186,"correction_delta_error_nodes_bootstrap95":[-0.2059964179293432,0.05439979798237508],"fraction_positive_correction_error_nodes":0.4793388429752066,"fraction_repaired_error_nodes":0.06611570247933884}},"best_auc":0.5833002106602011,"best_feature":"range_adjustment"}},{"id":"EXP-002S60","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":43.0,"title":"Counterfactual predictive residual-state representation diagnostic","depends_on":["EXP-002S59"],"protocol":"experiments/swarmite-exp002/EXP-002S60_COUNTERFACTUAL_PREDICTIVE_RESIDUAL_STATE_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s60_counterfactual_predictive_residual_state.py","result_artifact":"experiments/swarmite-exp002/EXP-002S60_DIAGNOSTIC_RESULT.json","rationale":"S59 falsified the S56-S58 residual-state evidence family as a locator of structural ranking errors. Change representation upstream to intervention-conditioned predictive residual behavior rather than retuning residual likelihood scores.","result_summary":{"by_regime":{"linear":{"n_nodes":320,"n_anchor_rank_errors":155,"anchor_rank_error_rate":0.484375,"feature_auc":{"selected_cv_mean_loss":0.5736070381231672,"selected_cv_std_loss":0.4993939393939394,"selected_cv_worst_loss":0.5290322580645161,"cv_rank_volatility":0.500078201368524,"cv_competitor_advantage":0.666158357771261,"state_loss_range":0.49188660801564027},"feature_severity_correlation":{"selected_cv_mean_loss":0.19918761195839166,"selected_cv_std_loss":0.1178562417913275,"selected_cv_worst_loss":0.13488196565987132,"cv_rank_volatility":-0.044835254087844854,"cv_competitor_advantage":0.29412201533913995,"state_loss_range":0.09471392777380229},"best_auc":0.666158357771261,"best_feature":"cv_competitor_advantage","mean_cv_states":3.196875},"heteroskedastic":{"n_nodes":320,"n_anchor_rank_errors":129,"anchor_rank_error_rate":0.403125,"feature_auc":{"selected_cv_mean_loss":0.5869556394334186,"selected_cv_std_loss":0.5306830634360161,"selected_cv_worst_loss":0.5578960185072446,"cv_rank_volatility":0.5117293721336094,"cv_competitor_advantage":0.6321482203011486,"state_loss_range":0.5393684808636714},"feature_severity_correlation":{"selected_cv_mean_loss":0.10164807360290379,"selected_cv_std_loss":0.03196488664350354,"selected_cv_worst_loss":0.06811508913976502,"cv_rank_volatility":0.033314930296609355,"cv_competitor_advantage":0.20297489061668067,"state_loss_range":0.04038937112475615},"best_auc":0.6321482203011486,"best_feature":"cv_competitor_advantage","mean_cv_states":3.2625}},"best_auc":0.652229387561323,"best_feature":"cv_competitor_advantage"}},{"id":"EXP-002S61","status":"COMPLETE_FALSIFIED_TARGETING_AT_TRAINING","priority":42.5,"title":"Bounded predictive-state targeted structural correction","depends_on":["EXP-002S60"],"protocol":"experiments/swarmite-exp002/EXP-002S61_BOUNDED_PREDICTIVE_STATE_STRUCTURAL_CORRECTION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s61_bounded_predictive_state_structural_correction.py","result_artifact":"","rationale":"S60 found intervention-state counterfactual predictive behavior reliably localizes frozen anchor family-ranking errors. Prospectively fit a bounded targeted correction or abstention using only frozen S60 features, with independent training, validation, and confirmation panels against S46/S30.","result_summary":{"by_regime":{"linear":{"n":64,"coverage":0.84375,"control_hybrid_mean_edge_delta":-0.009078492132117606,"candidate_hybrid_mean_edge_delta":-0.0008185736483190056,"paired_mean_edge_difference":0.0082599184837986},"heteroskedastic":{"n":64,"coverage":0.921875,"control_hybrid_mean_edge_delta":-0.7741162338040601,"candidate_hybrid_mean_edge_delta":-0.7567361162034036,"paired_mean_edge_difference":0.01738011760065633}},"error_localization_auc":0.6561103771015925,"paired_mean_edge_difference":0.012820018042227464,"coverage":0.8828125}},{"id":"EXP-002S62","status":"COMPLETE_DIAGNOSTIC_SUPPORTED","priority":42.4,"title":"Posterior-disagreement counterfactual parent proposal diagnostic","depends_on":["EXP-002S61"],"protocol":"experiments/swarmite-exp002/EXP-002S62_POSTERIOR_DISAGREEMENT_PARENT_PROPOSAL_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s62_posterior_disagreement_parent_proposal.py","result_artifact":"experiments/swarmite-exp002/EXP-002S62_DIAGNOSTIC_RESULT.json","rationale":"S61 falsified the predictive-state targeting/proposal mechanism. Replace mean held-out-loss competitor nomination with intervention-conditioned posterior family disagreement; do not tune S61 activation or tilt strength.","result_summary":{"by_regime":{"linear":{"n_nodes":320,"n_anchor_rank_errors":161,"anchor_rank_error_rate":0.503125,"feature_auc":{"mean_js":0.6112348138599164,"max_js":0.5876792062189929,"anchor_mass_drop":0.5248642525098637,"competitor_mean_mass":0.6911598109301145,"competitor_vote_share":0.592327825305676,"switch_rate":0.6168990976210008,"margin_erosion":0.39876557678034297,"mean_entropy":0.6722918864018126},"best_auc":0.6911598109301145,"best_feature":"competitor_mean_mass","competitor_useful_fraction_on_error_nodes":0.5217391304347826,"competitor_exact_truth_fraction_on_error_nodes":0.35403726708074534,"mean_refits":3.196875},"heteroskedastic":{"n_nodes":320,"n_anchor_rank_errors":117,"anchor_rank_error_rate":0.365625,"feature_auc":{"mean_js":0.6507515473032714,"max_js":0.645320197044335,"anchor_mass_drop":0.4846111742663467,"competitor_mean_mass":0.6937392109805903,"competitor_vote_share":0.628478800892594,"switch_rate":0.6484779588227864,"margin_erosion":0.3697528525114732,"mean_entropy":0.7369373921098059},"best_auc":0.7369373921098059,"best_feature":"mean_entropy","competitor_useful_fraction_on_error_nodes":0.6923076923076923,"competitor_exact_truth_fraction_on_error_nodes":0.4700854700854701,"mean_refits":3.265625}},"best_auc":0.695745061409436,"best_feature":"competitor_mean_mass"}},{"id":"EXP-002S63","status":"COMPLETE_FALSIFIED_CORRECTION_GEOMETRY_AT_TRAINING","priority":42.3,"title":"Posterior-mass counterfactual parent-family repair","depends_on":["EXP-002S62"],"protocol":"experiments/swarmite-exp002/EXP-002S63_POSTERIOR_MASS_PARENT_REPAIR_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s63_posterior_mass_parent_repair.py","result_artifact":"","rationale":"S62 supported both error localization and parent-family proposal. Prospectively test a bounded correction using S62 posterior-mass proposals, with fresh train/validation/confirmation panels and frozen S46/S30 controls.","result_summary":{"by_regime":{"linear":{"n":64,"coverage":0.859375,"control_hybrid_mean_edge_delta":0.009200113912708592,"candidate_hybrid_mean_edge_delta":0.011998647471421408,"paired_mean_edge_difference":0.0027985335587128153},"heteroskedastic":{"n":64,"coverage":0.921875,"control_hybrid_mean_edge_delta":-0.8796123411748451,"candidate_hybrid_mean_edge_delta":-0.8767246748693042,"paired_mean_edge_difference":0.002887666305541041}},"error_localization_auc":0.7125447591145834,"paired_mean_edge_difference":0.002843099932126928,"coverage":0.890625}},{"id":"EXP-002S64","status":"COMPLETE_FALSIFIED_PROJECTION_GEOMETRY_AT_TRAINING","priority":42.2,"title":"Constrained local posterior projection repair","depends_on":["EXP-002S63"],"protocol":"experiments/swarmite-exp002/EXP-002S64_CONSTRAINED_LOCAL_POSTERIOR_PROJECTION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s64_constrained_local_posterior_projection.py","result_artifact":"","rationale":"S63 retained supported localization/proposal but falsified exponential tilt geometry. Preserve S62 evidence and replace tilt with a constrained local posterior projection/replacement; do not tune lambda.","result_summary":{"by_regime":{"linear":{"n":64,"coverage":0.890625,"control_hybrid_mean_edge_delta":-0.012278397049263153,"candidate_hybrid_mean_edge_delta":0.024370198846806045,"paired_mean_edge_difference":0.0366485958960692},"heteroskedastic":{"n":64,"coverage":0.921875,"control_hybrid_mean_edge_delta":-0.7723710988986995,"candidate_hybrid_mean_edge_delta":-0.7577366295926308,"paired_mean_edge_difference":0.01463446930606868}},"error_localization_auc":0.7108021390374332,"paired_mean_edge_difference":0.02564153260106894,"coverage":0.90625}},{"id":"EXP-002S65","status":"COMPLETE_FALSIFIED_ACTION_GEOMETRY_AT_TRAINING","priority":42.1,"title":"Decision-theoretic local structural action diagnostic","depends_on":["EXP-002S64"],"protocol":"experiments/swarmite-exp002/EXP-002S65_DECISION_THEORETIC_LOCAL_STRUCTURAL_ACTION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s65_decision_theoretic_local_structural_action.py","result_artifact":"","rationale":"S64 retained S62 evidence but falsified global posterior projection geometry. Change the action layer to decision-theoretic local edge/parent-family actions under posterior uncertainty rather than retuning rho or IPF.","result_summary":{"by_regime":{"linear":{"n":64,"coverage":0.71875,"control_mean_action_edge_error":0.796875,"candidate_mean_action_edge_error":0.90625,"paired_mean_action_edge_difference":0.109375,"action_change_fraction":0.140625},"heteroskedastic":{"n":64,"coverage":0.953125,"control_mean_action_edge_error":1.828125,"candidate_mean_action_edge_error":2.0,"paired_mean_action_edge_difference":0.171875,"action_change_fraction":0.359375}},"error_localization_auc":0.7186628143647177,"paired_mean_action_edge_difference":0.140625,"coverage":0.8359375}},{"id":"EXP-002S66","status":"COMPLETE_ALLOCATION_SIGNAL_FALSIFIED","priority":42.0,"title":"Evidence-guided intervention allocation diagnostic","depends_on":["EXP-002S65"],"protocol":"experiments/swarmite-exp002/EXP-002S66_EVIDENCE_GUIDED_INTERVENTION_ALLOCATION_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s66_evidence_guided_intervention_allocation.py","result_artifact":"experiments/swarmite-exp002/EXP-002S66_RESULT.json","rationale":"S65 retained S62 evidence but terminal structural action failed. Test whether the supported localization signal is more valuable for choosing the next intervention/information acquisition than for modifying terminal inference.","result_summary":{"by_regime":{"linear":{"n":64,"evidence_mean_value_per_cost":0.059646737409816346,"eig_mean_value_per_cost":0.07917156546311924,"paired_difference":-0.01952482805330291},"heteroskedastic":{"n":64,"evidence_mean_value_per_cost":0.0767357747983233,"eig_mean_value_per_cost":0.0780714884740705,"paired_difference":-0.0013357136757471957}},"eig_mean_value_per_cost":0.07862152696859487,"n_worlds":128,"positive_value_auc":0.5450620615218564,"paired_mean_difference":-0.010430270864525054}},{"id":"EXP-002S67","status":"COMPLETE_RESPONSE_DISAGREEMENT_FALSIFIED","priority":41.5,"title":"Intervention-response disagreement acquisition diagnostic","depends_on":["EXP-002S66"],"protocol":"experiments/swarmite-exp002/EXP-002S67_INTERVENTION_RESPONSE_DISAGREEMENT_ACQUISITION_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s67_intervention_response_disagreement.py","result_artifact":"experiments/swarmite-exp002/EXP-002S67_RESULT.json","rationale":"S66 falsified scalar localization as an acquisition signal. Redirect to a materially different intervention-response disagreement representation before modifying planning or terminal inference.","result_summary":{"by_regime":{"linear":{"n":64,"disagreement_mean_value_per_cost":0.055738582365879405,"eig_mean_value_per_cost":0.06292367476760229,"paired_difference":-0.007185092401722891},"heteroskedastic":{"n":64,"disagreement_mean_value_per_cost":0.05716487812443315,"eig_mean_value_per_cost":0.02343151873181195,"paired_difference":0.033733359392621204}},"eig_mean_value_per_cost":0.04317759674970712,"n_worlds":128,"positive_value_auc":0.5230826345213138,"paired_mean_difference":0.013274133495449158,"spearman_score_vs_value":0.20115388770480397}},{"id":"EXP-002S68","status":"COMPLETE_BRANCH_VOI_FALSIFIED","priority":41.0,"title":"Sequential branch-aware value-of-information diagnostic","depends_on":["EXP-002S67"],"protocol":"experiments/swarmite-exp002/EXP-002S68_SEQUENTIAL_BRANCH_AWARE_VOI_DIAGNOSTIC_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s68_sequential_branch_voi.py","result_artifact":"experiments/swarmite-exp002/EXP-002S68_RESULT.json","rationale":"S67 falsified both terminal localization reuse and static posterior-response disagreement as scalar acquisition scores. Redirect to explicit sequential outcome-branch value-of-information before changing planning or terminal inference.","result_summary":{"by_regime":{"linear":{"n":64,"candidate_mean_value_per_cost":0.06171497683964426,"eig_mean_value_per_cost":0.05095802794534124,"paired_difference":0.010756948894303023},"heteroskedastic":{"n":64,"candidate_mean_value_per_cost":0.057294129999807486,"eig_mean_value_per_cost":0.04149961080741781,"paired_difference":0.015794519192389667}},"candidate_beats_eig_fraction":0.390625,"eig_mean_value_per_cost":0.04622881937637953,"candidate_mean_value_per_cost":0.059504553419725874,"n_worlds":128,"positive_value_auc":0.5232663989290496,"paired_mean_difference":0.013275734043346345,"spearman_score_vs_value":0.15174248167109786}},{"id":"EXP-002S69","status":"COMPLETE_PREDICTIVE_MISCALIBRATION_SUPPORTED","priority":40.5,"title":"Intervention-response predictive calibration diagnostic","depends_on":["EXP-002S68"],"protocol":"experiments/swarmite-exp002/EXP-002S69_INTERVENTION_RESPONSE_PREDICTIVE_CALIBRATION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s69_predictive_calibration.py","result_artifact":"experiments/swarmite-exp002/EXP-002S69_RESULT.json","rationale":"S68 falsified sequential posterior-derived scalar VOI after S66/S67 failures. Diagnose intervention-response predictive model calibration/misspecification directly before any further planner scoring.","result_summary":{"by_regime":{"linear":{"n_response_cells":2560,"mean_standardized_residual":-0.006772905635903747,"rms_standardized_residual":1.0599041811871397,"coverage80":0.7546875,"coverage95":0.900390625},"heteroskedastic":{"n_response_cells":2560,"mean_standardized_residual":0.022766061408813272,"rms_standardized_residual":0.6997770505823854,"coverage80":0.905859375,"coverage95":0.977734375}},"n_worlds":128}},{"id":"EXP-002S70","status":"COMPLETE_RESPONSE_CALIBRATION_FALSIFIED","priority":40.0,"title":"Cross-fitted intervention-response calibration layer","depends_on":["EXP-002S69"],"protocol":"experiments/swarmite-exp002/EXP-002S70_RESPONSE_CALIBRATION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s70_response_calibration.py","result_artifact":"experiments/swarmite-exp002/EXP-002S70_RESULT.json","rationale":"S69 directly identified posterior-predictive intervention-response miscalibration. Build a cross-fitted regime-agnostic bias/dispersion calibration layer and retest predictive coverage before any planner promotion.","result_summary":{"heldout":{"linear":{"raw":{"mean":-0.00340779803276193,"rms":1.0483747101584382,"coverage80":0.786328125,"coverage95":0.934375},"calibrated":{"mean":0.0011569964963933476,"rms":1.214731894372649,"coverage80":0.71484375,"coverage95":0.8953125}},"heteroskedastic":{"raw":{"mean":-0.002256112586164241,"rms":0.7014113811742843,"coverage80":0.925390625,"coverage95":0.98984375},"calibrated":{"mean":0.0012396982104340634,"rms":0.8060548082584313,"coverage80":0.8875,"coverage95":0.97890625}}},"coverage_error":{"raw_mean":0.09726562500000002,"calibrated_mean":0.128125,"relative_improvement":-0.31726907630522044}}},{"id":"EXP-002S71","status":"COMPLETE_RESPONSE_STATE_CALIBRATION_FALSIFIED","priority":39.9,"title":"Observable response-state conditional calibration diagnostic","depends_on":["EXP-002S70"],"protocol":"experiments/swarmite-exp002/EXP-002S71_RESPONSE_STATE_CALIBRATION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s71_response_state_calibration.py","result_artifact":"experiments/swarmite-exp002/EXP-002S71_RESULT.json","rationale":"S70 falsified global predictive-dispersion conditioning. Test richer truth-free response-state features for calibration heterogeneity before any further planner modification; do not retune S70 bins or shrinkage.","result_summary":{"heldout":{"linear":{"raw":{"mean":-0.007553812154990252,"rms":1.0482071901786238,"coverage80":0.783984375,"coverage95":0.943359375},"calibrated":{"mean":-0.03549845802401659,"rms":1.9813873616903053,"coverage80":0.48125,"coverage95":0.67421875}},"heteroskedastic":{"raw":{"mean":0.0001336232761186898,"rms":0.6977648233463519,"coverage80":0.93359375,"coverage95":0.988671875},"calibrated":{"mean":0.027533787367992408,"rms":1.3804204653369783,"coverage80":0.6765625,"coverage95":0.857421875}}},"coverage_error":{"raw_mean":0.09746093750000001,"calibrated_mean":0.4052734375,"relative_improvement":-3.1583166332665327}}},{"id":"EXP-002S72","status":"COMPLETE_CONFORMAL_RESPONSE_SETS_FALSIFIED","priority":39.8,"title":"Empirical conformal intervention-response set diagnostic","depends_on":["EXP-002S71"],"protocol":"experiments/swarmite-exp002/EXP-002S72_CONFORMAL_RESPONSE_SET_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s72_conformal_response_sets.py","result_artifact":"experiments/swarmite-exp002/EXP-002S72_RESULT.json","rationale":"S71 falsified conditional Gaussian moment calibration. Test distribution-free empirical/conformal response sets using truth-free grouping; do not retune S70/S71 moment models.","result_summary":{"width95_ratio":0.8969321690249177,"heldout":{"linear":{"raw":{"coverage80":0.797265625,"coverage95":0.939453125,"width80":2.9592379860858165,"width95":4.525763949222212},"conformal":{"coverage80":0.72734375,"coverage95":0.915234375,"width80":2.4985217769702097,"width95":4.031873659497579}},"heteroskedastic":{"raw":{"coverage80":0.933984375,"coverage95":0.987109375,"width80":2.8473257759354915,"width95":4.354608993602691},"conformal":{"coverage80":0.90078125,"coverage95":0.9796875,"width80":2.4379564599888255,"width95":3.9332185058605518}}},"coverage_error":{"raw_mean":0.09218749999999998,"conformal_mean":0.11894531250000001,"relative_improvement":-0.29025423728813604}}},{"id":"EXP-002S73","status":"COMPLETE_SET_VALUED_ACQUISITION_FALSIFIED","priority":39.7,"title":"Set-valued empirical acquisition utility diagnostic","depends_on":["EXP-002S72"],"protocol":"experiments/swarmite-exp002/EXP-002S73_SET_VALUED_ACQUISITION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s73_set_valued_acquisition.py","result_artifact":"experiments/swarmite-exp002/EXP-002S73_RESULT.json","rationale":"S72 falsified empirical conformal response-set calibration after S70/S71 moment calibration failures. Abandon calibration retuning and test acquisition utility directly from empirical intervention-response outcome families.","result_summary":{"by_regime":{"linear":{"n":64,"candidate_mean_value_per_cost":0.05780444029654221,"eig_mean_value_per_cost":0.032659251344856505,"paired_difference":0.02514518895168572},"heteroskedastic":{"n":64,"candidate_mean_value_per_cost":0.08195659041627446,"eig_mean_value_per_cost":0.04984329690592289,"paired_difference":0.03211329351035156}},"candidate_beats_eig_fraction":0.3828125,"eig_mean_value_per_cost":0.04125127412538969,"candidate_mean_value_per_cost":0.06988051535640832,"n_worlds":128,"positive_value_auc":0.5316538009733177,"paired_mean_difference":0.02862924123101864,"spearman_score_vs_value":0.20688903964609293}},{"id":"EXP-002S74","status":"RUNNING","priority":39.6,"title":"Observed intervention-response acquisition model diagnostic","depends_on":["EXP-002S73"],"protocol":"experiments/swarmite-exp002/EXP-002S74_OBSERVED_RESPONSE_ACQUISITION_PROTOCOL.md","runner":"experiments/swarmite-exp002/swarmite_exp002_s74_observed_response_acquisition.py","result_artifact":"","rationale":"S73 falsified posterior-predictive structural-family acquisition utility after S67/S68 and S70-S72 failures. Abandon posterior-predictive branch summaries and learn acquisition value directly from accumulated observable intervention-response transitions."}]}</script>
+
+  <script>
+    (function () {
+      const EXACT_BENCHMARK = [
+        { policy: "INFOGAIN", f1: 0.9870, infoCost: 0.4200, map: 83.3 },
+        { policy: "LinUCB", f1: 0.9851, infoCost: 0.4147, map: 87.5 },
+        { policy: "WEAKTIE", f1: 0.9780, infoCost: 0.4040, map: 87.5 },
+        { policy: "RIVAL", f1: 0.9704, infoCost: 0.4105, map: 83.3 },
+        { policy: "RANDOM", f1: 0.9497, infoCost: 0.3863, map: 83.3 }
+      ];
+
+      const fallbackData = JSON.parse(document.getElementById("queue-fallback").textContent);
+
+      const state = {
+        queueData: fallbackData,
+        epochFilter: "all",
+        statusFilter: "all",
+        searchQuery: "",
+        selectedId: "EXP-002S74",
+        exactMetric: "f1",
+        sim: null
+      };
+
+      function classifyEpoch(id) {
+        if (/^EXP-002S\d+/i.test(id)) return "S";
+        if (/^EXP-002R\d*/i.test(id)) return "R";
+        return "EN";
+      }
+
+      function classifyDisposition(status) {
+        const s = String(status || "").toUpperCase();
+        if (s.includes("BLOCKED")) return "blocked";
+        if (s === "RUNNING" || s === "PENDING" || s.includes("SUPERSEDED")) return "active";
+        if (s.includes("DIAGNOSTIC")) return "diagnostic";
+        if (s.includes("FALSIFIED") || s.includes("FAILED") || s.includes("NOT_SUPPORTED")) return "falsified";
+        if (s.includes("SUPPORTED") || s.includes("PROMISING")) return "supported";
+        if (s.includes("UNRESOLVED")) return "diagnostic";
+        return "active";
+      }
+
+      function badgeClass(disp) {
+        return {
+          supported: "badge-supported",
+          diagnostic: "badge-diagnostic",
+          falsified: "badge-falsified",
+          blocked: "badge-blocked",
+          active: "badge-active"
+        }[disp] || "badge-active";
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderKPIs() {
+        const queue = state.queueData.queue || [];
+        const total = state.queueData.queue_count || queue.length;
+        const findingsCount = state.queueData.findings_count || (state.queueData.established_findings || []).length;
+        document.getElementById("kpiTotal").textContent = String(total);
+        document.getElementById("kpiFindings").textContent = String(findingsCount);
+
+        const counts = { EN: 0, R: 0, S: 0 };
+        queue.forEach((item) => {
+          counts[classifyEpoch(item.id)] += 1;
+        });
+        document.getElementById("kpiBreakdown").textContent =
+          `E–N: ${counts.EN} • R: ${counts.R} • S: ${counts.S}`;
+      }
+
+      function renderEpochChart() {
+        const queue = state.queueData.queue || [];
+        const epochs = [
+          { key: "EN", label: "E–N Pilot & Breadth" },
+          { key: "R", label: "R1–R29 Exact Bayes & Priors" },
+          { key: "S", label: "S1–S74 Residual & Acquisition" }
+        ];
+        const disps = ["supported", "diagnostic", "falsified", "blocked"];
+        const colors = {
+          supported: "#0c6255",
+          diagnostic: "#8f530e",
+          falsified: "#a43620",
+          blocked: "#254a70"
+        };
+
+        const rows = epochs.map((ep) => {
+          const items = queue.filter((x) => classifyEpoch(x.id) === ep.key);
+          const buckets = { supported: 0, diagnostic: 0, falsified: 0, blocked: 0 };
+          items.forEach((x) => {
+            const d = classifyDisposition(x.status);
+            if (d === "active") buckets.blocked += 1;
+            else buckets[d] += 1;
+          });
+          return { ...ep, total: items.length, buckets };
+        });
+
+        const maxTotal = Math.max(1, ...rows.map((r) => r.total));
+        const W = 560;
+        const H = 205;
+        const barX = 206;
+        const barMaxW = 330;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Experiments by research epoch and disposition">`;
+        rows.forEach((row, idx) => {
+          const y = 18 + idx * 60;
+          svg += `<g class="epoch-bar-group" data-epoch="${row.key}" tabindex="0" role="button" aria-label="Filter Atlas to ${row.label} (${row.total} experiments)" style="cursor:pointer">`;
+          svg += `<text x="6" y="${y + 20}" fill="#16202a" font-size="12.5" font-weight="700">${escapeHtml(row.label)}</text>`;
+          svg += `<text x="6" y="${y + 36}" fill="#4a5565" font-size="11" font-family="ui-monospace, monospace">${row.total} items</text>`;
+          let curX = barX;
+          disps.forEach((d) => {
+            const count = row.buckets[d];
+            if (!count) return;
+            const segW = Math.max(4, (count / maxTotal) * barMaxW);
+            svg += `<rect x="${curX.toFixed(1)}" y="${y + 7}" width="${segW.toFixed(1)}" height="24" rx="2" fill="${colors[d]}"><title>${d}: ${count}</title></rect>`;
+            if (segW >= 18) {
+              svg += `<text x="${(curX + segW / 2).toFixed(1)}" y="${y + 23}" fill="#ffffff" font-size="11" font-family="ui-monospace, monospace" font-weight="700" text-anchor="middle">${count}</text>`;
+            }
+            curX += segW + 2;
+          });
+          svg += `</g>`;
+        });
+        svg += `</svg>`;
+
+        const wrap = document.getElementById("epochChartWrap");
+        wrap.innerHTML = svg;
+        wrap.querySelectorAll(".epoch-bar-group").forEach((el) => {
+          const activate = () => {
+            setEpochFilter(el.getAttribute("data-epoch"));
+            document.getElementById("atlas").scrollIntoView({ behavior: "smooth" });
+          };
+          el.addEventListener("click", activate);
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              activate();
+            }
+          });
+        });
+      }
+
+      function renderExactBayes() {
+        const metric = state.exactMetric;
+        const tbody = document.getElementById("exactBayesRows");
+        tbody.innerHTML = EXACT_BENCHMARK.map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.policy)}</strong></td>
+            <td class="num">${r.f1.toFixed(4)}</td>
+            <td class="num">${r.infoCost.toFixed(4)}</td>
+            <td class="num">${r.map.toFixed(1)}%</td>
+          </tr>
+        `).join("");
+
+        const cfg = {
+          f1: { min: 0.92, max: 1.0, fmt: (v) => v.toFixed(4), get: (r) => r.f1 },
+          infoCost: { min: 0.35, max: 0.44, fmt: (v) => v.toFixed(4), get: (r) => r.infoCost },
+          map: { min: 75, max: 92, fmt: (v) => v.toFixed(1) + "%", get: (r) => r.map }
+        }[metric];
+
+        const W = 500;
+        const H = 205;
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="24-world policy comparison chart">`;
+        EXACT_BENCHMARK.forEach((row, i) => {
+          const val = cfg.get(row);
+          const ratio = Math.max(0.06, Math.min(1, (val - cfg.min) / (cfg.max - cfg.min)));
+          const y = 16 + i * 37;
+          const barW = ratio * 290;
+          const fill = i === 0 ? "#0c6255" : i === 1 ? "#254a70" : "#6b7280";
+          svg += `<text x="6" y="${y + 18}" fill="#16202a" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace">${escapeHtml(row.policy)}</text>`;
+          svg += `<rect x="108" y="${y + 4}" width="290" height="20" rx="4" fill="#efeae0" />`;
+          svg += `<rect x="108" y="${y + 4}" width="${barW.toFixed(1)}" height="20" rx="4" fill="${fill}" />`;
+          svg += `<text x="408" y="${y + 18}" fill="#16202a" font-size="12" font-family="ui-monospace, monospace" font-weight="700">${cfg.fmt(val)}</text>`;
+        });
+        svg += `</svg>`;
+        document.getElementById("exactBayesChart").innerHTML = svg;
+      }
+
+      function renderMilestones() {
+        const ids = ["EXP-002S8", "EXP-002S9", "EXP-002S15", "EXP-002S16R", "EXP-002S23", "EXP-002S24"];
+        const map = new Map((state.queueData.queue || []).map((x) => [x.id, x]));
+        const items = ids.map((id) => map.get(id)).filter(Boolean);
+
+        const rows = items.map((item) => {
+          const rs = item.result_summary || {};
+          const delta = rs.mean_edge_delta_promoted ?? rs.mean_edge_delta ?? null;
+          const wins = rs.wins_promoted ?? rs.wins ?? "—";
+          const total = rs.n_promoted ?? rs.n_total ?? rs.n ?? "—";
+          const ci = rs.bootstrap95_edge_delta_promoted ?? rs.bootstrap95_edge_delta ?? null;
+          return { item, delta, wins, total, ci };
+        });
+
+        document.getElementById("milestoneRows").innerHTML = rows.map(({ item, delta, wins, total }) => `
+          <tr>
+            <td><strong>${escapeHtml(item.id.replace("EXP-002", ""))}</strong><br><span style="font-size:12px;color:var(--ink-muted)">${escapeHtml(item.title)}</span></td>
+            <td><span class="badge badge-supported">${escapeHtml(item.status.replace("COMPLETE_", ""))}</span></td>
+            <td class="num">${delta !== null ? delta.toFixed(3) : "—"}</td>
+            <td class="num">${wins} / ${total}</td>
+          </tr>
+        `).join("");
+
+        const W = 500;
+        const H = 240;
+        const valid = rows.filter((r) => typeof r.delta === "number");
+        const xZero = 445;
+        const scale = 150;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="S-series supported milestones edge delta chart">`;
+        svg += `<line x1="${xZero}" y1="10" x2="${xZero}" y2="${H - 22}" stroke="#4a5565" stroke-dasharray="3 3" />`;
+        svg += `<text x="${xZero}" y="${H - 6}" font-size="10.5" fill="#4a5565" text-anchor="middle" font-family="ui-monospace, monospace">0.0 (control)</text>`;
+
+        valid.forEach((row, idx) => {
+          const y = 22 + idx * 34;
+          const len = Math.abs(row.delta) * scale;
+          const xStart = Math.max(115, xZero - len);
+          svg += `<text x="6" y="${y + 13}" font-size="12" font-weight="700" font-family="ui-monospace, monospace" fill="#16202a">${escapeHtml(row.item.id.replace("EXP-002", ""))}</text>`;
+          svg += `<rect x="${xStart.toFixed(1)}" y="${y}" width="${(xZero - xStart).toFixed(1)}" height="16" rx="3" fill="#0c6255" />`;
+          if (Array.isArray(row.ci) && row.ci.length === 2) {
+            const xLow = Math.max(90, xZero + row.ci[0] * scale);
+            const xHigh = Math.min(xZero, xZero + row.ci[1] * scale);
+            svg += `<line x1="${xLow.toFixed(1)}" y1="${y + 8}" x2="${xHigh.toFixed(1)}" y2="${y + 8}" stroke="#16202a" stroke-width="2" />`;
+          }
+          svg += `<text x="${Math.max(80, xStart - 6).toFixed(1)}" y="${y + 12}" font-size="11" font-family="ui-monospace, monospace" fill="#08483e" text-anchor="end">${row.delta.toFixed(3)}</text>`;
+        });
+        svg += `</svg>`;
+        document.getElementById("milestoneChart").innerHTML = svg;
+      }
+
+      function renderCalibration() {
+        const ids = ["EXP-002S69", "EXP-002S70", "EXP-002S71", "EXP-002S72"];
+        const map = new Map((state.queueData.queue || []).map((x) => [x.id, x]));
+        const items = ids.map((id) => map.get(id)).filter(Boolean);
+
+        const rows = [];
+        items.forEach((item) => {
+          const rs = item.result_summary || {};
+          const shortId = item.id.replace("EXP-002", "");
+          if (shortId === "S69") {
+            const regimes = rs.by_regime || rs;
+            ["linear", "heteroskedastic"].forEach((reg) => {
+              const obj = regimes[reg];
+              if (obj) {
+                rows.push({
+                  id: shortId,
+                  regime: reg,
+                  raw80: obj.coverage80,
+                  cal80: null,
+                  relImp: null
+                });
+              }
+            });
+          } else if (rs.heldout) {
+            const rel = rs.coverage_error ? rs.coverage_error.relative_improvement : null;
+            ["linear", "heteroskedastic"].forEach((reg) => {
+              const obj = rs.heldout[reg];
+              if (obj) {
+                const calObj = obj.calibrated || obj.conformal;
+                rows.push({
+                  id: shortId,
+                  regime: reg,
+                  raw80: obj.raw ? obj.raw.coverage80 : null,
+                  cal80: calObj ? calObj.coverage80 : null,
+                  relImp: rel
+                });
+              }
+            });
+          }
+        });
+
+        document.getElementById("calibrationRows").innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td>${escapeHtml(r.regime)}</td>
+            <td class="num">${r.raw80 !== null ? (r.raw80 * 100).toFixed(1) + "%" : "—"}</td>
+            <td class="num">${r.cal80 !== null ? (r.cal80 * 100).toFixed(1) + "%" : "—"}</td>
+            <td class="num">${r.relImp !== null ? (r.relImp * 100).toFixed(1) + "%" : "Baseline"}</td>
+          </tr>
+        `).join("");
+
+        const plotRows = rows.filter((r) => r.regime === "linear" && r.raw80 !== null);
+        const W = 500;
+        const H = 220;
+        const xTarget = 110 + 0.80 * 320;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Linear regime 80% coverage calibration comparison">`;
+        svg += `<line x1="${xTarget.toFixed(1)}" y1="10" x2="${xTarget.toFixed(1)}" y2="${H - 24}" stroke="#16202a" stroke-dasharray="4 3" />`;
+        svg += `<text x="${xTarget.toFixed(1)}" y="${H - 6}" font-size="10.5" fill="#16202a" text-anchor="middle" font-family="ui-monospace, monospace">Target 80%</text>`;
+
+        plotRows.forEach((r, idx) => {
+          const y = 24 + idx * 44;
+          const wRaw = r.raw80 * 320;
+          svg += `<text x="6" y="${y + 15}" font-size="12" font-weight="700" font-family="ui-monospace, monospace" fill="#16202a">${escapeHtml(r.id)} (lin)</text>`;
+          svg += `<rect x="110" y="${y}" width="${wRaw.toFixed(1)}" height="11" rx="2" fill="#254a70" />`;
+          svg += `<text x="${(115 + wRaw).toFixed(1)}" y="${y + 10}" font-size="10.5" font-family="ui-monospace, monospace" fill="#254a70">raw ${(r.raw80 * 100).toFixed(1)}%</text>`;
+          if (r.cal80 !== null) {
+            const wCal = r.cal80 * 320;
+            svg += `<rect x="110" y="${y + 14}" width="${wCal.toFixed(1)}" height="11" rx="2" fill="#a43620" />`;
+            svg += `<text x="${(115 + wCal).toFixed(1)}" y="${y + 24}" font-size="10.5" font-family="ui-monospace, monospace" fill="#a43620">cal ${(r.cal80 * 100).toFixed(1)}%</text>`;
+          }
+        });
+        svg += `</svg>`;
+        document.getElementById("calibrationChart").innerHTML = svg;
+      }
+
+      // Deterministic 5-Node Causal Simulator (Mulberry32)
+      function makePrng(seed) {
+        let a = (seed >>> 0) || 1;
+        return function () {
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function randn(rng) {
+        const u = Math.max(1e-7, rng());
+        const v = Math.max(1e-7, rng());
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function binEntropy(p) {
+        const c = Math.min(0.999999, Math.max(0.000001, p));
+        return -(c * Math.log2(c) + (1 - c) * Math.log2(1 - c));
+      }
+
+      function sigmoid(x) {
+        return 1 / (1 + Math.exp(-x));
+      }
+
+      function initSimWorld() {
+        const seed = Math.max(1, parseInt(document.getElementById("simSeed").value || "2026", 10));
+        const budget = Math.max(6, Math.min(25, parseFloat(document.getElementById("simBudget").value || "15")));
+        const regime = document.getElementById("simRegime").value;
+        const policy = document.getElementById("simPolicy").value;
+        const rng = makePrng(seed);
+
+        const n = 5;
+        const order = [0, 1, 2, 3, 4];
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+        const pos = {};
+        order.forEach((node, idx) => { pos[node] = idx; });
+
+        const truth = {};
+        const weights = {};
+        const beliefs = {};
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const key = `${i}>${j}`;
+            const hasEdge = rng() < 0.42;
+            truth[key] = hasEdge;
+            weights[key] = hasEdge ? (rng() < 0.5 ? -1 : 1) * (0.85 + rng() * 0.95) : 0;
+            beliefs[key] = 0.5;
+          }
+        }
+
+        const nodeCosts = [1.0, 1.3, 1.6, 1.9, 2.2];
+        const visits = [0, 0, 0, 0, 0];
+        const initEntropy = Object.values(beliefs).reduce((s, p) => s + binEntropy(p), 0);
+
+        state.sim = {
+          seed,
+          budget,
+          regime,
+          policy,
+          rng,
+          n,
+          order,
+          pos,
+          truth,
+          weights,
+          beliefs,
+          nodeCosts,
+          visits,
+          spent: 0,
+          infoGain: 0,
+          initEntropy,
+          history: [{ step: 0, spent: 0, f1: 0, entropy: initEntropy, node: null }]
+        };
+        renderSim();
+      }
+
+      function computeSimMetrics(sim) {
+        let tp = 0, fp = 0, fn = 0, correct = 0, total = 0;
+        for (const k of Object.keys(sim.beliefs)) {
+          const pred = sim.beliefs[k] >= 0.5;
+          const act = Boolean(sim.truth[k]);
+          if (pred === act) correct++;
+          if (pred && act) tp++;
+          else if (pred && !act) fp++;
+          else if (!pred && act) fn++;
+          total++;
+        }
+        const prec = tp + fp > 0 ? tp / (tp + fp) : 0;
+        const rec = tp + fn > 0 ? tp / (tp + fn) : 0;
+        const f1 = prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+        const acc = total > 0 ? correct / total : 0;
+        const infoCost = sim.spent > 0 ? sim.infoGain / sim.spent : 0;
+        return { f1, acc, infoCost, tp, fp, fn };
+      }
+
+      function chooseSimNode(sim) {
+        const affordable = [];
+        for (let node = 0; node < sim.n; node++) {
+          if (sim.spent + sim.nodeCosts[node] <= sim.budget + 1e-9) {
+            affordable.push(node);
+          }
+        }
+        if (!affordable.length) return null;
+        if (sim.policy === "random") {
+          return affordable[Math.floor(sim.rng() * affordable.length)];
+        }
+
+        let bestNode = affordable[0];
+        let bestScore = -Infinity;
+        for (const node of affordable) {
+          let entSum = 0;
+          let weakTieSum = 0;
+          for (const k of Object.keys(sim.beliefs)) {
+            const [a, b] = k.split(">").map(Number);
+            if (a === node || b === node) {
+              const p = sim.beliefs[k];
+              const h = binEntropy(p);
+              entSum += h;
+              weakTieSum += h * (1.2 - Math.abs(p - 0.5));
+            }
+          }
+          const cost = sim.nodeCosts[node];
+          let score = 0;
+          if (sim.policy === "infogain") {
+            score = entSum / cost;
+          } else if (sim.policy === "cheapest") {
+            score = entSum / Math.pow(cost, 1.8);
+          } else if (sim.policy === "weaktie") {
+            score = weakTieSum / cost;
+          } else if (sim.policy === "linucb") {
+            const noveltyBonus = 0.35 / Math.sqrt(1 + sim.visits[node]);
+            score = 0.72 * (entSum / cost) + 0.28 * (weakTieSum / cost) + noveltyBonus;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            bestNode = node;
+          }
+        }
+        return bestNode;
+      }
+
+      function stepSimOnce() {
+        const sim = state.sim;
+        if (!sim) return false;
+        const node = chooseSimNode(sim);
+        if (node === null) return false;
+
+        const beforeH = Object.values(sim.beliefs).reduce((s, p) => s + binEntropy(p), 0);
+        const noiseScale = sim.regime === "heteroskedastic" ? (0.45 + 0.22 * node) : 0.58;
+
+        for (const k of Object.keys(sim.beliefs)) {
+          const [a, b] = k.split(">").map(Number);
+          if (a !== node && b !== node) continue;
+          const isTrue = Boolean(sim.truth[k]);
+          const shock = (sim.regime === "heteroskedastic" && sim.rng() < 0.14) ? randn(sim.rng) * 1.4 : 0;
+          const signal = (isTrue ? 1.45 : -1.45) + randn(sim.rng) * noiseScale + shock;
+          const oldP = Math.min(0.995, Math.max(0.005, sim.beliefs[k]));
+          const logit = Math.log(oldP / (1 - oldP)) + signal;
+          sim.beliefs[k] = sigmoid(logit);
+        }
+
+        const afterH = Object.values(sim.beliefs).reduce((s, p) => s + binEntropy(p), 0);
+        const gain = Math.max(0, beforeH - afterH);
+        sim.spent = Number((sim.spent + sim.nodeCosts[node]).toFixed(2));
+        sim.infoGain += gain;
+        sim.visits[node] += 1;
+        const m = computeSimMetrics(sim);
+        sim.history.push({
+          step: sim.history.length,
+          spent: sim.spent,
+          f1: m.f1,
+          entropy: afterH,
+          node
+        });
+        return true;
+      }
+
+      function renderSim() {
+        const sim = state.sim;
+        const m = computeSimMetrics(sim);
+        document.getElementById("simF1").textContent = m.f1.toFixed(3);
+        document.getElementById("simInfoCost").textContent = m.infoCost.toFixed(3);
+        document.getElementById("simAcc").textContent = `${(m.acc * 100).toFixed(1)}%`;
+        document.getElementById("simSpent").textContent = `${sim.spent.toFixed(1)} / ${sim.budget.toFixed(1)}`;
+        const pct = Math.min(100, (sim.spent / sim.budget) * 100);
+        document.getElementById("simBudgetBar").style.width = `${pct.toFixed(1)}%`;
+
+        // Render 5-node DAG Topology SVG
+        const W = 440;
+        const H = 250;
+        const cx = 220;
+        const cy = 126;
+        const rad = 86;
+        const coords = [];
+        for (let i = 0; i < 5; i++) {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+          coords.push({
+            x: cx + rad * Math.cos(ang),
+            y: cy + rad * Math.sin(ang)
+          });
+        }
+
+        let dagSvg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="5-node causal DAG belief and ground-truth recovery">`;
+        for (const k of Object.keys(sim.beliefs)) {
+          const [a, b] = k.split(">").map(Number);
+          const p = sim.beliefs[k];
+          const pred = p >= 0.5;
+          const act = Boolean(sim.truth[k]);
+          if (!pred && !act) continue;
+
+          const p1 = coords[a];
+          const p2 = coords[b];
+          let stroke = "#0c6255";
+          let dash = "";
+          let width = 2.4;
+          if (pred && act) {
+            stroke = "#0c6255";
+          } else if (!pred && act) {
+            stroke = "#a43620";
+            dash = 'stroke-dasharray="6 4"';
+            width = 2.2;
+          } else {
+            stroke = "#8f530e";
+            dash = 'stroke-dasharray="2 4"';
+            width = 2.0;
+          }
+          dagSvg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${width}" ${dash}><title>Edge X${a}-X${b}: belief ${(p * 100).toFixed(0)}%, truth=${act}</title></line>`;
+        }
+
+        coords.forEach((pt, idx) => {
+          const v = sim.visits[idx];
+          dagSvg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="21" fill="#fffdf9" stroke="${v > 0 ? "#0c6255" : "#16202a"}" stroke-width="${v > 0 ? 2.5 : 1.5}" />`;
+          dagSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 1).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" fill="#16202a">X${idx}</text>`;
+          dagSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 12).toFixed(1)}" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="#4a5565">c=${sim.nodeCosts[idx].toFixed(1)}</text>`;
+        });
+        dagSvg += `</svg>`;
+        document.getElementById("simDagSvg").innerHTML = dagSvg;
+
+        // Render Cost-Budget Trace SVG
+        const TW = 440;
+        const TH = 230;
+        const padL = 44;
+        const padR = 16;
+        const padT = 34;
+        const padB = 28;
+        const plotW = TW - padL - padR;
+        const plotH = TH - padT - padB;
+
+        const ptsF1 = sim.history.map((h) => {
+          const x = padL + (h.spent / sim.budget) * plotW;
+          const y = padT + (1 - h.f1) * plotH;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+
+        const ptsH = sim.history.map((h) => {
+          const x = padL + (h.spent / sim.budget) * plotW;
+          const normH = Math.min(1, h.entropy / Math.max(1e-6, sim.initEntropy));
+          const y = padT + (1 - normH) * plotH;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+
+        let trSvg = `<svg viewBox="0 0 ${TW} ${TH}" role="img" aria-label="Edge F1 and normalized entropy over intervention cost">`;
+        trSvg += `<text x="${padL}" y="16" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="#0c6255">— Edge F1</text>`;
+        trSvg += `<text x="${padL + 100}" y="16" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="#a43620">-- Norm. Entropy</text>`;
+        trSvg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#b7ae9e" />`;
+        trSvg += `<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#b7ae9e" />`;
+        trSvg += `<polyline fill="none" stroke="#0c6255" stroke-width="2.5" points="${ptsF1}" />`;
+        trSvg += `<polyline fill="none" stroke="#a43620" stroke-width="2" stroke-dasharray="4 3" points="${ptsH}" />`;
+        trSvg += `<text x="${padL + plotW / 2}" y="${TH - 6}" font-size="10.5" font-family="ui-monospace, monospace" fill="#4a5565" text-anchor="middle">Cost Spent (budget = ${sim.budget.toFixed(1)})</text>`;
+        trSvg += `</svg>`;
+        document.getElementById("simTraceSvg").innerHTML = trSvg;
+
+        const last = sim.history[sim.history.length - 1];
+        document.getElementById("simStatusLine").textContent =
+          last.node === null
+            ? `Seed ${sim.seed} ready under ${sim.policy.toUpperCase()} (${sim.regime}).`
+            : `Step ${last.step}: intervened on X${last.node} (total cost ${sim.spent.toFixed(1)}/${sim.budget.toFixed(1)}). F1=${m.f1.toFixed(3)}, TP=${m.tp}, FP=${m.fp}, FN=${m.fn}.`;
+      }
+
+      function getFilteredQueue() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return (state.queueData.queue || []).filter((item) => {
+          if (state.epochFilter !== "all" && classifyEpoch(item.id) !== state.epochFilter) return false;
+          if (state.statusFilter !== "all" && classifyDisposition(item.status) !== state.statusFilter) return false;
+          if (q) {
+            const hay = `${item.id} ${item.title || ""} ${item.status || ""} ${item.rationale || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderAtlas() {
+        const items = getFilteredQueue();
+        const total = (state.queueData.queue || []).length;
+        document.getElementById("atlasCountStatus").textContent =
+          `Showing ${items.length} of ${total} experiments.`;
+
+        const listEl = document.getElementById("atlasList");
+        if (!items.length) {
+          listEl.innerHTML = `<div style="padding:18px;color:var(--ink-muted)">No experiments match the active filters. Press Escape or clear filters to reset.</div>`;
+          return;
+        }
+
+        if (!items.some((x) => x.id === state.selectedId)) {
+          state.selectedId = items[items.length - 1].id;
+        }
+
+        listEl.innerHTML = items.map((item) => {
+          const disp = classifyDisposition(item.status);
+          const isCurrent = item.id === state.selectedId;
+          const label = item.title || item.status.replace(/_/g, " ").toLowerCase();
+          return `
+            <button type="button" class="atlas-row" data-id="${escapeHtml(item.id)}" aria-current="${isCurrent ? "true" : "false"}">
+              <span class="atlas-id">${escapeHtml(item.id)}</span>
+              <span class="atlas-title">${escapeHtml(label)}</span>
+              <span class="badge ${badgeClass(disp)}">${escapeHtml(disp)}</span>
+            </button>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll(".atlas-row").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedId = btn.getAttribute("data-id");
+            renderAtlas();
+            renderInspector();
+          });
+        });
+
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const item = (state.queueData.queue || []).find((x) => x.id === state.selectedId);
+        const target = document.getElementById("inspectorBody");
+        if (!item) {
+          target.innerHTML = `<p>Select an experiment from the queue list.</p>`;
+          return;
+        }
+        const disp = classifyDisposition(item.status);
+        const deps = (item.depends_on || []).join(", ") || "None";
+        const summaryBlock = item.result_summary
+          ? JSON.stringify(item.result_summary, null, 2)
+          : "No inline result summary attached for this item.";
+
+        target.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="eyebrow" style="margin:0">${escapeHtml(item.id)}</span>
+            <span class="badge ${badgeClass(disp)}">${escapeHtml(item.status)}</span>
+          </div>
+          <h3 style="margin-top:8px">${escapeHtml(item.title || "Experiment Entry " + item.id)}</h3>
+          ${item.rationale ? `<p style="font-size:13.5px;color:var(--ink-muted);margin:0 0 10px">${escapeHtml(item.rationale)}</p>` : ""}
+          <div class="meta-list">
+            <div class="meta-row"><span class="meta-key">Epoch</span><span>${escapeHtml(classifyEpoch(item.id))}</span></div>
+            <div class="meta-row"><span class="meta-key">Priority</span><span>${item.priority ?? "—"}</span></div>
+            <div class="meta-row"><span class="meta-key">Depends On</span><span>${escapeHtml(deps)}</span></div>
+            <div class="meta-row"><span class="meta-key">Protocol</span><code>${escapeHtml(item.protocol || "—")}</code></div>
+            <div class="meta-row"><span class="meta-key">Runner</span><code>${escapeHtml(item.runner || "—")}</code></div>
+            <div class="meta-row"><span class="meta-key">Artifact</span><code>${escapeHtml(item.result_artifact || "—")}</code></div>
+          </div>
+          <h3 style="margin-top:12px">Result Summary</h3>
+          <pre class="code-block">${escapeHtml(summaryBlock)}</pre>
+        `;
+      }
+
+      function populateFindings() {
+        const findings = state.queueData.established_findings || [];
+        const total = state.queueData.findings_count || findings.length;
+        document.getElementById("findingsSubtitle").textContent =
+          `Showing ${Math.min(14, findings.length)} most recent entries out of ${total} recorded.`;
+        const list = document.getElementById("findingsList");
+        list.innerHTML = findings.slice().reverse().slice(0, 14).map((text, idx) => {
+          const num = total - idx;
+          return `
+            <article class="finding-item">
+              <div class="finding-head">Finding #${num}</div>
+              <div>${escapeHtml(text)}</div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function setEpochFilter(epoch) {
+        state.epochFilter = epoch;
+        document.querySelectorAll(".epoch-filter").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-epoch") === epoch ? "true" : "false");
+        });
+        renderAtlas();
+      }
+
+      function setStatusFilter(status) {
+        state.statusFilter = status;
+        document.querySelectorAll(".status-filter").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-status") === status ? "true" : "false");
+        });
+        renderAtlas();
+      }
+
+      function wireControls() {
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+        function activateTab(tab) {
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.setAttribute("tabindex", active ? "0" : "-1");
+            const panel = document.getElementById(t.getAttribute("aria-controls"));
+            if (panel) panel.hidden = !active;
+          });
+        }
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => activateTab(tab));
+          tab.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              const next = e.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+              activateTab(tabs[next]);
+              tabs[next].focus();
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              activateTab(tabs[0]);
+              tabs[0].focus();
+            } else if (e.key === "End") {
+              e.preventDefault();
+              activateTab(tabs[tabs.length - 1]);
+              tabs[tabs.length - 1].focus();
+            }
+          });
+        });
+
+        document.querySelectorAll(".metric-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.exactMetric = btn.getAttribute("data-metric");
+            document.querySelectorAll(".metric-toggle").forEach((b) => {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            renderExactBayes();
+          });
+        });
+
+        document.querySelectorAll(".epoch-filter").forEach((btn) => {
+          btn.addEventListener("click", () => setEpochFilter(btn.getAttribute("data-epoch")));
+        });
+
+        document.querySelectorAll(".status-filter").forEach((btn) => {
+          btn.addEventListener("click", () => setStatusFilter(btn.getAttribute("data-status")));
+        });
+
+        const searchEl = document.getElementById("atlasSearch");
+        searchEl.addEventListener("input", () => {
+          state.searchQuery = searchEl.value;
+          renderAtlas();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "/" && document.activeElement !== searchEl && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+            e.preventDefault();
+            searchEl.focus();
+          } else if (e.key === "Escape") {
+            state.searchQuery = "";
+            searchEl.value = "";
+            setEpochFilter("all");
+            setStatusFilter("all");
+          }
+        });
+
+        document.getElementById("simRunBtn").addEventListener("click", () => {
+          initSimWorld();
+          while (stepSimOnce()) {}
+          renderSim();
+        });
+        document.getElementById("simStepBtn").addEventListener("click", () => {
+          if (!state.sim) initSimWorld();
+          stepSimOnce();
+          renderSim();
+        });
+        document.getElementById("simResetBtn").addEventListener("click", initSimWorld);
+        document.getElementById("simPolicy").addEventListener("change", () => {
+          if (state.sim) {
+            state.sim.policy = document.getElementById("simPolicy").value;
+            renderSim();
+          }
+        });
+        document.getElementById("simRegime").addEventListener("change", initSimWorld);
+        document.getElementById("simDownloadBtn").addEventListener("click", () => {
+          if (!state.sim) return;
+          const payload = {
+            experiment: "SWARMITE-EXP002-SIM",
+            seed: state.sim.seed,
+            policy: state.sim.policy,
+            regime: state.sim.regime,
+            budget: state.sim.budget,
+            metrics: computeSimMetrics(state.sim),
+            spent: state.sim.spent,
+            history: state.sim.history
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `swarmite-exp002-seed-${state.sim.seed}-${state.sim.policy}.json`;
+          link.click();
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      async function hydrateLiveQueue() {
+        if (window.location.protocol === "file:") return;
+        try {
+          const resp = await fetch("../swarmite-queue/QUEUE.json", { cache: "no-store" });
+          if (!resp.ok) return;
+          const live = await resp.json();
+          if (live && Array.isArray(live.queue)) {
+            state.queueData = {
+              ...live,
+              queue_count: live.queue.length,
+              findings_count: (live.established_findings || []).length
+            };
+            document.getElementById("dataSourceBadge").textContent =
+              `Live QUEUE.json (${live.queue.length} items)`;
+            renderKPIs();
+            renderEpochChart();
+            renderMilestones();
+            renderCalibration();
+            renderAtlas();
+            populateFindings();
+          }
+        } catch (_err) {
+          // Keep embedded deterministic fallback snapshot silently
+        }
+      }
+
+      wireControls();
+      renderKPIs();
+      renderEpochChart();
+      renderExactBayes();
+      renderMilestones();
+      renderCalibration();
+      initSimWorld();
+      renderAtlas();
+      populateFindings();
+      hydrateLiveQueue();
+    })();
+  </script>
+</body>
+</html>
