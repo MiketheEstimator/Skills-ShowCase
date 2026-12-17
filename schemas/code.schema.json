@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/code.schema.json",
+  "title": "Code Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "language",
+    "entrypoint",
+    "syntax_checked",
+    "unresolved_placeholders",
+    "dependencies"
+  ],
+  "properties": {
+    "artifact_type": { "type": "string", "enum": ["py", "sh"] },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.(py|sh)$" },
+    "language": { "type": "string", "enum": ["python", "bash"] },
+    "entrypoint": { "type": "string", "minLength": 1 },
+    "syntax_checked": { "type": "boolean", "const": true },
+    "unresolved_placeholders": { "type": "boolean", "const": false },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

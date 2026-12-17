@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/pptx.schema.json",
+  "title": "PPTX Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "title",
+    "author",
+    "aspect_ratio",
+    "slide_count",
+    "slides"
+  ],
+  "properties": {
+    "artifact_type": { "const": "pptx" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.pptx$" },
+    "mime_type": {
+      "const": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "author": { "type": "string", "minLength": 1 },
+    "aspect_ratio": { "type": "string", "enum": ["16:9", "4:3", "16:10"] },
+    "slide_count": { "type": "integer", "minimum": 1 },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "title", "layout"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "layout": { "type": "string", "minLength": 1 },
+          "has_notes": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

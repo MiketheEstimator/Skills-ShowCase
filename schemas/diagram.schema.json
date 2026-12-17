@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/diagram.schema.json",
+  "title": "Diagram Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "diagram_engine",
+    "diagram_type",
+    "title",
+    "node_count",
+    "edge_count",
+    "syntax_validated"
+  ],
+  "properties": {
+    "artifact_type": { "type": "string", "enum": ["mmd", "puml"] },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.(mmd|puml)$" },
+    "diagram_engine": { "type": "string", "enum": ["mermaid", "plantuml"] },
+    "diagram_type": {
+      "type": "string",
+      "enum": ["flowchart", "sequence", "state", "class", "er", "architecture"]
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "node_count": { "type": "integer", "minimum": 1 },
+    "edge_count": { "type": "integer", "minimum": 0 },
+    "syntax_validated": { "type": "boolean", "const": true }
+  }
+}

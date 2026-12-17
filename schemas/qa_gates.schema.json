@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/qa_gates.schema.json",
+  "title": "QA Gates Ontology Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["qa_checks"],
+  "properties": {
+    "qa_checks": {
+      "type": "object",
+      "required": ["QA_GATE_SHOWCASE_CONTAMINATION"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^QA_GATE_[A-Z0-9_]+$": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["error_code", "description", "resolution"],
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "pattern": "^ERR_[A-Z0-9_]+$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
