@@ -83,6 +83,27 @@
         "description": "Forbidden domain contamination terms detected in public-facing files.",
         "resolution": "Replace contaminated language with domain-neutral showcase framing."
       }
+    ],
+    "QA_GATE_TRANSFORMATION_INTEGRITY": [
+      {
+        "error_code": "ERR_TRANSFORM_001",
+        "description": "Transformed artifact lost structural fidelity or required encoding metadata.",
+        "resolution": "Verify source-to-target schema mapping, UTF-8 encoding, and output checksums."
+      }
+    ],
+    "QA_GATE_SKILL_AUTHORING": [
+      {
+        "error_code": "ERR_AUTHOR_001",
+        "description": "Skill definition omitted template contract sections or violates naming normalization.",
+        "resolution": "Populate all SKILL_TEMPLATE.md sections and align registry, sheet, and router identifiers."
+      }
+    ],
+    "QA_GATE_METACOGNITIVE_STATE": [
+      {
+        "error_code": "ERR_META_001",
+        "description": "Session state checkpoint is missing unresolved constraint or correction history.",
+        "resolution": "Rehydrate active registers and record explicit verification status before synthesis."
+      }
     ]
   }
 }

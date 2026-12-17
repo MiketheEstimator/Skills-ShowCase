@@ -120,6 +120,71 @@
       ],
       "playbook_ref": "./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md",
       "confidence_threshold": 0.81
+    },
+    {
+      "node": "TRANSFORMATION_PIPELINES",
+      "intent_triggers": [
+        "html",
+        "xml",
+        "zip",
+        "archive",
+        "bundle",
+        "pipeline",
+        "package",
+        "cross-format"
+      ],
+      "output_types": [
+        "html",
+        "xml",
+        "zip"
+      ],
+      "transformation_types": [
+        "convert",
+        "package",
+        "normalize",
+        "transform"
+      ],
+      "target_skill_ids": [
+        "SKILL_TRANSFORM_PIPELINE",
+        "SKILL_ROUTING_ARTIFACT"
+      ],
+      "playbook_ref": "./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md",
+      "confidence_threshold": 0.81
+    },
+    {
+      "node": "GOVERNANCE_AND_METACOGNITION",
+      "intent_triggers": [
+        "qa",
+        "validation",
+        "audit",
+        "policy",
+        "template",
+        "author skill",
+        "skill sheet",
+        "session state",
+        "workflow memory",
+        "correction loop"
+      ],
+      "output_types": [
+        "validation-report",
+        "qa-gate",
+        "skill-template",
+        "session-state",
+        "correction-log"
+      ],
+      "transformation_types": [
+        "validate",
+        "audit",
+        "author",
+        "checkpoint"
+      ],
+      "target_skill_ids": [
+        "SKILL_VALIDATION_QA",
+        "SKILL_SKILL_AUTHORING",
+        "SKILL_METACOGNITIVE_SUPPORT"
+      ],
+      "playbook_ref": "./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md",
+      "confidence_threshold": 0.8
     }
   ],
   "fallback_action": "REQUEST_CLARIFICATION_WITH_EXPECTED_OUTPUT_TYPE"

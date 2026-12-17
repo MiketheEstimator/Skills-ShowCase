@@ -181,6 +181,55 @@
         "html"
       ],
       "qa_gate_id": "QA_GATE_ROUTING_COHERENCE"
+    },
+    {
+      "skill_id": "SKILL_VALIDATION_QA",
+      "canonical_name": "Validation and QA Workflow",
+      "category": "validation_qa",
+      "description": "Validation and QA Workflow for deterministic contract and policy checks.",
+      "playbook_ref": "./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md",
+      "artifact_types": [
+        "validation-report",
+        "qa-gate"
+      ],
+      "qa_gate_id": "QA_GATE_SHOWCASE_CONTAMINATION"
+    },
+    {
+      "skill_id": "SKILL_TRANSFORM_PIPELINE",
+      "canonical_name": "Artifact Transformation Pipeline",
+      "category": "transformation_pipelines",
+      "description": "Artifact Transformation Pipeline for cross-format HTML, XML, and archive conversion.",
+      "playbook_ref": "./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md",
+      "artifact_types": [
+        "html",
+        "xml",
+        "zip"
+      ],
+      "qa_gate_id": "QA_GATE_TRANSFORMATION_INTEGRITY"
+    },
+    {
+      "skill_id": "SKILL_SKILL_AUTHORING",
+      "canonical_name": "Skill Authoring Workflow",
+      "category": "skill_authoring",
+      "description": "Skill Authoring Workflow for template-driven skill onboarding and normalization.",
+      "playbook_ref": "./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md",
+      "artifact_types": [
+        "md",
+        "skill-template"
+      ],
+      "qa_gate_id": "QA_GATE_SKILL_AUTHORING"
+    },
+    {
+      "skill_id": "SKILL_METACOGNITIVE_SUPPORT",
+      "canonical_name": "Metacognitive Session Workflow",
+      "category": "metacognitive_support",
+      "description": "Metacognitive Session Workflow for structured state checkpoints and correction loops.",
+      "playbook_ref": "./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md",
+      "artifact_types": [
+        "session-state",
+        "correction-log"
+      ],
+      "qa_gate_id": "QA_GATE_METACOGNITIVE_STATE"
     }
   ]
 }

@@ -7,7 +7,7 @@ validation_qa
 Reusable showcase workflow for validation qa artifacts.
 
 ## Primary References
-- Playbook: `./spells/playbooks/SKILL_STYLE.md`
+- Playbook: `./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md`
 - Registry: `./skill_registry.json`
 - QA gates: `./ontology/qa_gates.json`
 
