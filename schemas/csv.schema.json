@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/csv.schema.json",
+  "title": "CSV Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "encoding",
+    "has_header_row",
+    "column_count",
+    "row_count",
+    "uniform_row_width"
+  ],
+  "properties": {
+    "artifact_type": { "const": "csv" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.csv$" },
+    "mime_type": { "const": "text/csv" },
+    "encoding": { "const": "utf-8" },
+    "delimiter": { "type": "string", "enum": [",", ";", "\t"], "default": "," },
+    "has_header_row": { "type": "boolean", "const": true },
+    "column_count": { "type": "integer", "minimum": 1 },
+    "row_count": { "type": "integer", "minimum": 0 },
+    "uniform_row_width": { "type": "boolean", "const": true }
+  }
+}

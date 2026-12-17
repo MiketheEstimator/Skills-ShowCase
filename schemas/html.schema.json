@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/html.schema.json",
+  "title": "HTML Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "title",
+    "lang",
+    "has_semantic_landmarks",
+    "reduced_motion_supported",
+    "wcag_aa_contrast_verified"
+  ],
+  "properties": {
+    "artifact_type": { "const": "html" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.html$" },
+    "mime_type": { "const": "text/html" },
+    "title": { "type": "string", "minLength": 1 },
+    "lang": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "has_semantic_landmarks": { "type": "boolean", "const": true },
+    "reduced_motion_supported": { "type": "boolean", "const": true },
+    "wcag_aa_contrast_verified": { "type": "boolean", "const": true },
+    "self_contained": { "type": "boolean", "default": true }
+  }
+}

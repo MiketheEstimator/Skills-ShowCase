@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/markdown.schema.json",
+  "title": "Markdown Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "title",
+    "single_h1",
+    "code_fences_labeled",
+    "links_verified"
+  ],
+  "properties": {
+    "artifact_type": { "const": "md" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.md$" },
+    "mime_type": { "const": "text/markdown" },
+    "title": { "type": "string", "minLength": 1 },
+    "single_h1": { "type": "boolean", "const": true },
+    "code_fences_labeled": { "type": "boolean", "const": true },
+    "links_verified": { "type": "boolean", "const": true },
+    "frontmatter_present": { "type": "boolean", "default": false }
+  }
+}
