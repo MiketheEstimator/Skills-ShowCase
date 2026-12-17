@@ -39,19 +39,35 @@ PUBLIC_FILES = [
     "SKILL_TEMPLATE.md",
     "spells/skill_sheets/index.json",
 ]
+OPTIONAL_PUBLIC_FILES = [
+    "CATEGORY_MAP.md",
+    "index.html",
+]
 
 
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check_exists(label: str, rel: str, errors: list[str]) -> None:
-    if not (ROOT / rel).exists():
+def check_exists(label: str, rel: str, errors: list[str], root: Path = ROOT) -> None:
+    if not rel or not (root / rel).exists():
         errors.append(f"{label}: missing path '{rel}'")
 
 
-def validate_manifest(errors: list[str]) -> None:
-    manifest = load_json(ROOT / "skillpack_manifest.json")
+def load_categories(root: Path = ROOT) -> set[str]:
+    category_map = root / "CATEGORY_MAP.md"
+    if not category_map.exists():
+        return set()
+    categories: set[str] = set()
+    for line in category_map.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^([a-z][a-z0-9_]*):\s+\S+", line.strip())
+        if match:
+            categories.add(match.group(1))
+    return categories
+
+
+def validate_manifest(errors: list[str], root: Path = ROOT) -> None:
+    manifest = load_json(root / "skillpack_manifest.json")
     index = manifest.get("manifest_index", {})
     for key in [
         "bootstrap",
@@ -65,15 +81,16 @@ def validate_manifest(errors: list[str]) -> None:
         if key not in index:
             errors.append(f"manifest_index: missing key '{key}'")
             continue
-        check_exists(f"manifest_index.{key}", index[key], errors)
+        check_exists(f"manifest_index.{key}", index[key], errors, root=root)
 
 
-def validate_registry(errors: list[str]) -> set[str]:
-    registry = load_json(ROOT / "skill_registry.json")
+def validate_registry(errors: list[str], root: Path = ROOT) -> set[str]:
+    registry = load_json(root / "skill_registry.json")
     skills = registry.get("skills", [])
+    declared_categories = load_categories(root)
     ids: set[str] = set()
-    for i, s in enumerate(skills, start=1):
-        sid = s.get("skill_id")
+    for i, skill in enumerate(skills, start=1):
+        sid = skill.get("skill_id")
         if not sid:
             errors.append(f"skills[{i}]: missing skill_id")
             continue
@@ -81,57 +98,123 @@ def validate_registry(errors: list[str]) -> set[str]:
             errors.append(f"skills[{i}]: duplicate skill_id '{sid}'")
         ids.add(sid)
         for key in ["playbook_ref", "qa_gate_id", "category", "artifact_types"]:
-            if key not in s:
+            if key not in skill:
                 errors.append(f"skills[{i}] ({sid}): missing key '{key}'")
-        check_exists(f"skills[{i}] ({sid}).playbook_ref", s.get("playbook_ref", ""), errors)
+        category = skill.get("category")
+        if declared_categories and category and category not in declared_categories:
+            errors.append(f"skills[{i}] ({sid}): unknown category '{category}'")
+        artifact_types = skill.get("artifact_types")
+        if isinstance(artifact_types, list) and not artifact_types:
+            errors.append(f"skills[{i}] ({sid}): empty artifact_types")
+        check_exists(f"skills[{i}] ({sid}).playbook_ref", skill.get("playbook_ref", ""), errors, root=root)
+
+    skill_cards_path = root / "spells/skill_cards.json"
+    if skill_cards_path.exists():
+        cards = load_json(skill_cards_path)
+        if cards.get("skills") != skills:
+            errors.append("spells/skill_cards.json: out of sync with skill_registry.json")
     return ids
 
 
-def validate_router(skill_ids: set[str], errors: list[str]) -> None:
-    router = load_json(ROOT / "maps/router_rules.json")
+def validate_router(skill_ids: set[str], errors: list[str], root: Path = ROOT) -> None:
+    router = load_json(root / "maps/router_rules.json")
+    seen_nodes: set[str] = set()
     for i, node in enumerate(router.get("routing_table", []), start=1):
-        check_exists(f"routing_table[{i}].playbook_ref", node.get("playbook_ref", ""), errors)
+        node_name = node.get("node", "")
+        if not node_name:
+            errors.append(f"routing_table[{i}]: missing node")
+        elif node_name in seen_nodes:
+            errors.append(f"routing_table[{i}]: duplicate node '{node_name}'")
+        else:
+            seen_nodes.add(node_name)
+
+        check_exists(f"routing_table[{i}].playbook_ref", node.get("playbook_ref", ""), errors, root=root)
         for sid in node.get("target_skill_ids", []):
             if sid not in skill_ids:
                 errors.append(f"routing_table[{i}]: unknown skill_id '{sid}'")
-        for k in ["output_types", "transformation_types", "intent_triggers"]:
-            if not node.get(k):
-                errors.append(f"routing_table[{i}]: missing or empty '{k}'")
+        for key in ["output_types", "transformation_types", "intent_triggers", "target_skill_ids"]:
+            if not node.get(key):
+                errors.append(f"routing_table[{i}]: missing or empty '{key}'")
+
+        threshold = node.get("confidence_threshold")
+        if (
+            isinstance(threshold, bool)
+            or not isinstance(threshold, (int, float))
+            or not (0.0 < float(threshold) <= 1.0)
+        ):
+            errors.append(
+                f"routing_table[{i}]: invalid confidence_threshold '{threshold}' (expected 0 < value <= 1.0)"
+            )
 
 
-def validate_qa(errors: list[str]) -> set[str]:
-    qa = load_json(ROOT / "ontology/qa_gates.json").get("qa_checks", {})
+def validate_qa(errors: list[str], root: Path = ROOT) -> set[str]:
+    qa = load_json(root / "ontology/qa_gates.json").get("qa_checks", {})
     if "QA_GATE_SHOWCASE_CONTAMINATION" not in qa:
         errors.append("qa_checks: missing QA_GATE_SHOWCASE_CONTAMINATION")
     return set(qa.keys())
 
 
-def validate_skill_sheets(errors: list[str]) -> None:
-    index = load_json(ROOT / "spells/skill_sheets/index.json")
+def validate_skill_sheets(errors: list[str], root: Path = ROOT) -> None:
+    index = load_json(root / "spells/skill_sheets/index.json")
     sheets = index.get("skill_sheets", [])
     if len(sheets) < 12:
         errors.append(f"skill_sheets: expected at least 12 entries, found {len(sheets)}")
-    seen = set()
-    for i, s in enumerate(sheets, start=1):
-        sid = s.get("sheet_id", "")
-        ref = s.get("sheet_ref", "")
-        if sid in seen:
+    seen: set[str] = set()
+    for i, sheet in enumerate(sheets, start=1):
+        sid = sheet.get("sheet_id", "")
+        ref = sheet.get("sheet_ref", "")
+        if not sid:
+            errors.append(f"skill_sheets[{i}]: missing sheet_id")
+        elif sid in seen:
             errors.append(f"skill_sheets[{i}]: duplicate sheet_id '{sid}'")
         seen.add(sid)
-        check_exists(f"skill_sheets[{i}].sheet_ref", ref, errors)
-        name = Path(ref).name
-        if re.search(r"SKILL_SHEET_\d{3}\.md$", name):
-            errors.append(f"skill_sheets[{i}]: numeric list filename forbidden '{name}'")
+        check_exists(f"skill_sheets[{i}].sheet_ref", ref, errors, root=root)
+        primary_playbook = sheet.get("primary_playbook_ref")
+        if primary_playbook is not None:
+            check_exists(
+                f"skill_sheets[{i}].primary_playbook_ref",
+                primary_playbook,
+                errors,
+                root=root,
+            )
+        if ref:
+            path = Path(ref)
+            if re.search(r"SKILL_SHEET_\d{3}\.md$", path.name):
+                errors.append(f"skill_sheets[{i}]: numeric list filename forbidden '{path.name}'")
+            if sid and path.stem != sid:
+                errors.append(
+                    f"skill_sheets[{i}]: sheet_id '{sid}' does not match filename stem '{path.stem}'"
+                )
 
 
-def validate_language_policy(errors: list[str]) -> None:
-    texts = []
-    for rel in PUBLIC_FILES:
-        path = ROOT / rel
+def validate_schemas(errors: list[str], root: Path = ROOT) -> None:
+    schemas_dir = root / "schemas"
+    if not schemas_dir.exists():
+        return
+    for schema_path in sorted(schemas_dir.glob("*.schema.json")):
+        try:
+            schema = load_json(schema_path)
+        except json.JSONDecodeError as exc:
+            errors.append(f"schemas/{schema_path.name}: invalid JSON ({exc})")
+            continue
+        if not isinstance(schema, dict):
+            errors.append(f"schemas/{schema_path.name}: root must be a JSON object")
+            continue
+        for key in ["$schema", "title", "type"]:
+            if key not in schema:
+                errors.append(f"schemas/{schema_path.name}: missing schema metadata '{key}'")
+
+
+def validate_language_policy(errors: list[str], root: Path = ROOT) -> None:
+    texts: list[str] = []
+    for rel in PUBLIC_FILES + OPTIONAL_PUBLIC_FILES:
+        path = root / rel
         if path.exists():
             texts.append(path.read_text(encoding="utf-8").lower())
-    for p in sorted((ROOT / "spells" / "skill_sheets").glob("*.md")):
-        texts.append(p.read_text(encoding="utf-8").lower())
+    sheets_dir = root / "spells" / "skill_sheets"
+    if sheets_dir.exists():
+        for sheet_md in sorted(sheets_dir.glob("*.md")):
+            texts.append(sheet_md.read_text(encoding="utf-8").lower())
     blob = "\n".join(texts)
     for term in FORBIDDEN_TERMS:
         if term in blob:
@@ -141,24 +224,29 @@ def validate_language_policy(errors: list[str]) -> None:
             errors.append(f"integrity_policy: required term missing '{term}'")
 
 
-def main() -> int:
+def validate_integrity(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
-    validate_manifest(errors)
-    skill_ids = validate_registry(errors)
-    validate_router(skill_ids, errors)
-    qa_ids = validate_qa(errors)
-    registry = load_json(ROOT / "skill_registry.json").get("skills", [])
-    for i, s in enumerate(registry, start=1):
-        q = s.get("qa_gate_id")
-        if q and q not in qa_ids:
-            errors.append(f"skills[{i}] ({s.get('skill_id')}): unknown QA gate '{q}'")
-    validate_skill_sheets(errors)
-    validate_language_policy(errors)
+    validate_manifest(errors, root=root)
+    skill_ids = validate_registry(errors, root=root)
+    validate_router(skill_ids, errors, root=root)
+    qa_ids = validate_qa(errors, root=root)
+    registry = load_json(root / "skill_registry.json").get("skills", [])
+    for i, skill in enumerate(registry, start=1):
+        gate_id = skill.get("qa_gate_id")
+        if gate_id and gate_id not in qa_ids:
+            errors.append(f"skills[{i}] ({skill.get('skill_id')}): unknown QA gate '{gate_id}'")
+    validate_skill_sheets(errors, root=root)
+    validate_schemas(errors, root=root)
+    validate_language_policy(errors, root=root)
+    return errors
 
+
+def main(root: Path = ROOT) -> int:
+    errors = validate_integrity(root=root)
     if errors:
         print("Integrity validation failed:")
-        for e in errors:
-            print(f" - {e}")
+        for err in errors:
+            print(f" - {err}")
         return 1
     print("Integrity validation passed.")
     return 0

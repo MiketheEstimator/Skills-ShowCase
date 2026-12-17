@@ -32,3 +32,5 @@
 - SKILL_TEMPLATE.md
 - spells/skill_sheets/index.json
 - spells/skill_sheets/*.md
+- CATEGORY_MAP.md
+- index.html

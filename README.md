@@ -17,6 +17,8 @@ It demonstrates how to run registry-driven routing, schema-first artifact genera
 - `schemas/`: artifact contract schemas.
 - `spells/skill_sheets/`: lightweight skill execution overlays.
 - `scripts/validate_integrity.py`: integrity and policy validation.
+- `index.html`: interactive web explorer, intent router simulator, and contract inspector.
+- `tests/`: automated unit tests for integrity checks, schemas, and routing contracts.
 
 ## Skill organization
 Skills are grouped by reusable categories:
@@ -64,7 +66,8 @@ See `CATEGORY_MAP.md` for category definitions and mapping rules.
 Run:
 
 ```bash
-python scripts/validate_integrity.py
+python3 scripts/validate_integrity.py
+python3 -m unittest discover -s tests -v
 ```
 
 Validation covers:

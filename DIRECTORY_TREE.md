@@ -2,6 +2,7 @@
 
 .
 ├── BOOTSTRAP.md
+├── index.html
 ├── README.md
 ├── INJECTION_PROTOCOL.md
 ├── SKILL_TEMPLATE.md
@@ -19,4 +20,5 @@
 ├── spells/
 │   ├── playbooks/
 │   └── skill_sheets/
+├── tests/
 └── external/

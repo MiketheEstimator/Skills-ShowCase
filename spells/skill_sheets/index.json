@@ -181,7 +181,7 @@
       "canonical_name": "Validation Qa",
       "track": "validation_qa",
       "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_VALIDATION_QA.md",
-      "primary_playbook_ref": "./spells/playbooks/SKILL_STYLE.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md",
       "focus_code": "VALIDATE-001"
     },
     {
@@ -189,8 +189,16 @@
       "canonical_name": "Skill Authoring",
       "track": "skill_authoring",
       "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_SKILL_AUTHORING.md",
-      "primary_playbook_ref": "./spells/playbooks/SKILL_STYLE.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md",
       "focus_code": "AUTHOR-001"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_METACOGNITIVE_SUPPORT",
+      "canonical_name": "Metacognitive Support",
+      "track": "metacognitive_support",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_METACOGNITIVE_SUPPORT.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md",
+      "focus_code": "META-PIPE-001"
     }
   ]
 }

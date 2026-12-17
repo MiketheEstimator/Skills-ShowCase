@@ -7,7 +7,7 @@ skill_authoring
 Reusable showcase workflow for skill authoring artifacts.
 
 ## Primary References
-- Playbook: `./spells/playbooks/SKILL_STYLE.md`
+- Playbook: `./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md`
 - Registry: `./skill_registry.json`
 - QA gates: `./ontology/qa_gates.json`
 
