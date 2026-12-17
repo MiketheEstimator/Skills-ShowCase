@@ -1,63 +1,1027 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Swarmite Experiment 001 — Adaptive Causal Discovery</title>
-<style>
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111;background:#f7f7f5}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:28px}h1{font-size:32px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}.sub{color:#555;margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:white;border:1px solid #ddd;border-radius:14px;padding:16px}.metric{font-size:28px;font-weight:700}.label{font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.06em}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}button,select,input{font:inherit;border:1px solid #bbb;border-radius:10px;padding:10px 12px;background:white}button{cursor:pointer;font-weight:650}button.primary{background:#111;color:white;border-color:#111}.panel{background:white;border:1px solid #ddd;border-radius:14px;padding:18px;margin-top:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bar{height:10px;background:#ececec;border-radius:20px;overflow:hidden}.bar>span{display:block;height:100%;background:#111}.tiny{font-size:12px;color:#666}.log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;white-space:pre-wrap;max-height:330px;overflow:auto;background:#fafafa;border-radius:10px;padding:12px}.tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#eee;font-size:12px;margin-right:6px}.good{font-weight:700}.footer{margin:24px 0;color:#666;font-size:12px}@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swarmite Experiment 001 — Adaptive Causal Discovery Workbench</title>
+  <meta name="description" content="Interactive adaptive causal discovery simulator and empirical benchmark explorer for looped experiment-design policies across hidden DAG worlds." />
+  <meta name="theme-color" content="#F6F3EC" />
+  <meta property="og:title" content="Swarmite Experiment 001 — Adaptive Causal Discovery Workbench" />
+  <meta property="og:description" content="Test adaptive vs static causal experiment-design policies with deterministic seeds, SVG graph recovery topology, and empirical v2/v7/v8 benchmark comparisons." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317191E'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23F6F3EC'/%3E%3Ccircle cx='22' cy='12' r='3' fill='%231849A9'/%3E%3Ccircle cx='16' cy='23' r='3' fill='%23146342'/%3E%3Cpath d='M12 11l7 1m-8 1l4 7m6-6l-4 6' stroke='%23F6F3EC' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE4;
+      --surface-code: #FAF8F4;
+      --ink: #17191E;
+      --ink-muted: #4A505E;
+      --border: #DCD6CA;
+      --border-strong: #B8B0A0;
+      --accent: #1849A9;
+      --accent-hover: #123884;
+      --accent-soft: #E9F0FC;
+      --ok: #146342;
+      --ok-soft: #E7F5EE;
+      --warn: #B45309;
+      --signal: #9D331B;
+      --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(23, 25, 30, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -120px;
+      z-index: 1000;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 0.6rem 0.95rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { top: 1rem; outline: 3px solid var(--accent); outline-offset: 2px; }
+    :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+    .container {
+      width: min(1140px, calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(246, 243, 236, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.8rem 0;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .nav-link:hover { background: var(--surface-muted); color: var(--ink); }
+    .nav-link--primary { color: var(--accent); background: var(--accent-soft); }
+    .nav-link--primary:hover { background: var(--accent); color: #FFFFFF; }
+    .header-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    main { padding: 2rem 0 2.5rem; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 0.45rem;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      line-height: 1.15;
+      margin: 0 0 0.5rem;
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      margin: 0 0 0.7rem;
+    }
+    .sub {
+      color: var(--ink-muted);
+      max-width: 72ch;
+      margin: 0 0 1.45rem;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1rem;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+    .field { min-width: 0; }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+    input, select {
+      width: 100%;
+      font: inherit;
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+    }
+    button {
+      font: inherit;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.56rem 0.95rem;
+      background: var(--surface-muted);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    button:hover { background: var(--accent-soft); border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: var(--accent-hover); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .metric {
+      font-family: var(--font-display);
+      font-size: 1.95rem;
+      line-height: 1.1;
+      margin: 0.25rem 0;
+    }
+    .label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .tiny { font-size: 0.84rem; color: var(--ink-muted); }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.9rem;
+      margin-top: 0.9rem;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-top: 0.9rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .row .panel { margin-top: 0; }
+
+    .bar-row { margin: 0.7rem 0; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+    }
+    .bar {
+      height: 10px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transition: width 220ms ease;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .tag {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .dag-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: center;
+    }
+    svg#dagSvg {
+      width: 100%;
+      height: auto;
+      max-height: 290px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .legend {
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      min-width: 0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .swatch {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Benchmark Comparison */
+    .bench-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tab-btn {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.8rem;
+      border-radius: 7px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .tab-btn[aria-selected="true"],
+    .tab-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 0.58rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th {
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .bench-note {
+      margin: 0.75rem 0 0;
+      padding: 0.68rem 0.85rem;
+      border-radius: 8px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .log {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      max-height: 310px;
+      max-width: 100%;
+      overflow: auto;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      margin: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 0 2rem;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .row, .dag-wrap { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
-<body><main>
-<h1>SWARMITE EXPERIMENT 001</h1>
-<div class="sub">Adaptive Causal Discovery — looped experiment design that learns which experimental strategy produces the most information per unit cost.</div>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<div class="controls">
-<label>Worlds <input id="worlds" type="number" min="10" max="2000" value="250" style="width:90px"></label>
-<label>Budget <input id="budget" type="number" min="3" max="100" value="20" style="width:80px"></label>
-<label>Variables <input id="vars" type="number" min="4" max="30" value="10" style="width:80px"></label>
-<label>Policy <select id="policy"><option value="adaptive">Adaptive Scientific Swarm</option><option value="info">Information Gain</option><option value="falsify">Falsification</option><option value="cheap">Cheapest Test</option><option value="random">Random Control</option></select></label>
-<button class="primary" id="run">Run Experiment</button>
-<button id="reset">Reset Learned Policy</button>
-<button id="download">Download JSON</button>
-</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav aria-label="Experiment navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link nav-link--primary" href="../../README.md">← 2IT SKILLS Showcase</a></li>
+          <li><a class="nav-link" href="#simulator-section">Simulator</a></li>
+          <li><a class="nav-link" href="#topology-section">Graph Topology</a></li>
+          <li><a class="nav-link" href="#benchmark-section">Empirical Benchmarks</a></li>
+          <li><a class="nav-link" href="./EXPERIMENT_PROTOCOL.md">Protocol</a></li>
+        </ul>
+      </nav>
+      <span class="header-tag">Swarmite Pilot · EXP-001</span>
+    </div>
+  </header>
 
-<div class="grid">
-<div class="card"><div class="label">Graph recovery</div><div class="metric" id="accuracy">—</div><div class="tiny">mean edge accuracy</div></div>
-<div class="card"><div class="label">Info / cost</div><div class="metric" id="efficiency">—</div><div class="tiny">uncertainty reduction per intervention cost</div></div>
-<div class="card"><div class="label">Experiments used</div><div class="metric" id="used">—</div><div class="tiny">mean until stop/budget</div></div>
-<div class="card"><div class="label">Policy improvement</div><div class="metric" id="improve">—</div><div class="tiny">adaptive reward change</div></div>
-</div>
+  <main id="main-content" class="container">
+    <p class="eyebrow">Looped Scientific Discovery Simulator</p>
+    <h1>Swarmite Experiment 001</h1>
+    <p class="sub">
+      Adaptive Causal Discovery — looped experiment design that learns which intervention strategy yields the highest uncertainty reduction per unit cost across hidden directed acyclic graphs.
+    </p>
 
-<div class="row">
-<div class="panel"><h2>Experiment-design policy</h2><div id="policyBars"></div></div>
-<div class="panel"><h2>Scientific loop</h2>
-<span class="tag">Hypothesize</span><span class="tag">Predict</span><span class="tag">Design</span><span class="tag">Intervene</span><span class="tag">Verify</span><span class="tag">Update</span>
-<p class="tiny">Each world hides a causal DAG. The experimenter sees noisy observational evidence, proposes interventions, updates edge beliefs, and learns which design role to prefer from realized information gain.</p>
-</div>
-</div>
+    <section id="simulator-section" class="controls-panel" aria-label="Simulation parameters">
+      <div class="controls">
+        <div class="field">
+          <label for="worlds">Worlds</label>
+          <input id="worlds" type="number" min="10" max="2000" value="250" />
+        </div>
+        <div class="field">
+          <label for="budget">Budget</label>
+          <input id="budget" type="number" min="3" max="100" value="20" />
+        </div>
+        <div class="field">
+          <label for="vars">Variables</label>
+          <input id="vars" type="number" min="4" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="seed">Seed (optional)</label>
+          <input id="seed" type="number" min="1" max="999999" placeholder="Random" />
+        </div>
+        <div class="field">
+          <label for="policy">Design Policy</label>
+          <select id="policy">
+            <option value="adaptive">Adaptive Scientific Swarm</option>
+            <option value="info">Information Gain</option>
+            <option value="falsify">Falsification</option>
+            <option value="cheap">Cheapest Test</option>
+            <option value="random">Random Control</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="run" type="button">Run Experiment</button>
+        <button id="reset" type="button">Reset Learned Policy</button>
+        <button id="download" type="button">Download JSON</button>
+      </div>
+    </section>
 
-<div class="panel"><h2>Latest run</h2><div class="log" id="log">Ready.</div></div>
-<div class="footer">Pilot implementation. Ground truth is available only to the simulator/evaluator. Adaptive policy weights persist in localStorage so repeated runs become a looped meta-experiment.</div>
-</main>
-<script>
-const ROLES=['info','falsify','cheap','novel'];
-let weights=JSON.parse(localStorage.getItem('swarmite-exp001-weights')||'{"info":1,"falsify":1,"cheap":1,"novel":1}');
-let lastResults=null;
-function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function entropy(p){p=Math.min(.999999,Math.max(.000001,p));return -(p*Math.log2(p)+(1-p)*Math.log2(1-p))}
-function sigmoid(x){return 1/(1+Math.exp(-x))}
-function makeWorld(n){let edges=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.random()<Math.min(.28,2.2/n))edges.push([i,j,(Math.random()<.5?-1:1)*(0.6+Math.random()*1.4)]);return {n,edges}}
-function truthMap(w){let m={};for(const [a,b,c] of w.edges)m[a+'>'+b]=c;return m}
-function initialBeliefs(w){let b={};for(let i=0;i<w.n;i++)for(let j=i+1;j<w.n;j++)b[i+'>'+j]=0.5;return b}
-function candidates(w){let c=[];for(let i=0;i<w.n;i++)c.push({node:i,cost:1+0.08*i});return c}
-function expectedGain(cand,beliefs,w,role,visits){let score=0;for(const k in beliefs){let [a,b]=k.split('>').map(Number);if(a===cand.node){let p=beliefs[k],h=entropy(p);if(role==='info')score+=h;if(role==='falsify')score+=h*(0.75+Math.abs(.5-p));if(role==='cheap')score+=h/cand.cost;if(role==='novel')score+=h/Math.sqrt(1+(visits[cand.node]||0));}}return score/(role==='cheap'?1:cand.cost)}
-function chooseRole(policy){if(policy!=='adaptive')return policy==='random'?'random':policy;let total=ROLES.reduce((s,r)=>s+Math.exp(weights[r]),0),x=Math.random()*total;for(const r of ROLES){x-=Math.exp(weights[r]);if(x<=0)return r}return 'info'}
-function chooseCandidate(w,beliefs,role,visits){let cs=candidates(w);if(role==='random')return cs[Math.floor(Math.random()*cs.length)];let scored=cs.map(c=>[expectedGain(c,beliefs,w,role,visits)+0.02*Math.random(),c]).sort((a,b)=>b[0]-a[0]);return scored[0][1]}
-function intervene(world,node,beliefs){const truth=truthMap(world);let info=0,updates=0;for(const k in beliefs){let [a,b]=k.split('>').map(Number);if(a!==node)continue;let t=truth[k]!==undefined;let signal=(t?1:-1)*1.5+randn()*0.65;let old=beliefs[k],oldH=entropy(old),logit=Math.log(old/(1-old))+signal,newp=sigmoid(logit);beliefs[k]=newp;info+=Math.max(0,oldH-entropy(newp));updates++}return {info,updates}}
-function graphAccuracy(world,beliefs){const truth=truthMap(world);let correct=0,total=0;for(const k in beliefs){let pred=beliefs[k]>=.5,actual=truth[k]!==undefined;if(pred===actual)correct++;total++}return correct/total}
-function runWorld(n,budget,policy){let w=makeWorld(n),b=initialBeliefs(w),visits={},spent=0,info=0,steps=0,roleReward={};while(steps<budget){let role=chooseRole(policy),c=chooseCandidate(w,b,role,visits);visits[c.node]=(visits[c.node]||0)+1;let before=Object.values(b).reduce((s,p)=>s+entropy(p),0);let out=intervene(w,c.node,b);let after=Object.values(b).reduce((s,p)=>s+entropy(p),0);let gain=Math.max(0,before-after);spent+=c.cost;info+=gain;steps++;let reward=gain/c.cost;roleReward[role]=(roleReward[role]||0)+reward;if(policy==='adaptive'&&ROLES.includes(role)){weights[role]=0.985*weights[role]+0.18*(reward-0.12)}let unresolved=Object.values(b).filter(p=>p>.2&&p<.8).length;if(unresolved<Math.max(2,n/2))break}return {accuracy:graphAccuracy(w,b),eff:info/Math.max(.001,spent),steps,spent,roleReward}}
-function renderBars(){let vals=ROLES.map(r=>Math.exp(weights[r])),max=Math.max(...vals);document.getElementById('policyBars').innerHTML=ROLES.map((r,i)=>`<div style="margin:10px 0"><div class="tiny">${r.toUpperCase()} — ${weights[r].toFixed(3)}</div><div class="bar"><span style="width:${100*vals[i]/max}%"></span></div></div>`).join('')}
-function run(){const N=+worlds.value,B=+budget.value,V=+vars.value,P=policy.value;let rs=[],startW={...weights};for(let i=0;i<N;i++)rs.push(runWorld(V,B,P));localStorage.setItem('swarmite-exp001-weights',JSON.stringify(weights));let mean=k=>rs.reduce((s,r)=>s+r[k],0)/rs.length;let delta=ROLES.reduce((s,r)=>s+(weights[r]-startW[r]),0)/ROLES.length;lastResults={timestamp:new Date().toISOString(),config:{worlds:N,budget:B,variables:V,policy:P},metrics:{accuracy:mean('accuracy'),efficiency:mean('eff'),experiments:mean('steps'),policy_delta:delta},weights:{...weights}};accuracy.textContent=(100*lastResults.metrics.accuracy).toFixed(1)+'%';efficiency.textContent=lastResults.metrics.efficiency.toFixed(3);used.textContent=lastResults.metrics.experiments.toFixed(1);improve.textContent=(delta>=0?'+':'')+delta.toFixed(3);log.textContent=JSON.stringify(lastResults,null,2);renderBars()}
-run.onclick=run;reset.onclick=()=>{weights={info:1,falsify:1,cheap:1,novel:1};localStorage.removeItem('swarmite-exp001-weights');renderBars();log.textContent='Learned policy reset.'};download.onclick=()=>{if(!lastResults)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lastResults,null,2)],{type:'application/json'}));a.download='swarmite-exp001-results.json';a.click()};renderBars();
-</script></body></html>
+    <section class="grid" aria-label="Run summary metrics" aria-live="polite">
+      <div class="card">
+        <div class="label">Graph recovery</div>
+        <div class="metric" id="accuracy">—</div>
+        <div class="tiny">mean edge accuracy</div>
+      </div>
+      <div class="card">
+        <div class="label">Info / cost</div>
+        <div class="metric" id="efficiency">—</div>
+        <div class="tiny">uncertainty reduction per cost</div>
+      </div>
+      <div class="card">
+        <div class="label">Experiments used</div>
+        <div class="metric" id="used">—</div>
+        <div class="tiny">mean steps until stop or budget</div>
+      </div>
+      <div class="card">
+        <div class="label">Policy improvement</div>
+        <div class="metric" id="improve">—</div>
+        <div class="tiny">adaptive reward weight delta</div>
+      </div>
+    </section>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="policy-heading">
+        <h2 id="policy-heading">Experiment-design policy weights</h2>
+        <div id="policyBars" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="loop-heading">
+        <h2 id="loop-heading">Scientific loop</h2>
+        <div class="tags" aria-label="Experiment loop stages">
+          <span class="tag">Hypothesize</span>
+          <span class="tag">Predict</span>
+          <span class="tag">Design</span>
+          <span class="tag">Intervene</span>
+          <span class="tag">Verify</span>
+          <span class="tag">Update</span>
+        </div>
+        <p class="tiny">
+          Each world hides a causal DAG. The experimenter sees noisy interventional signals, updates posterior edge probabilities, and adapts role preference from realized information gain per intervention cost.
+        </p>
+      </section>
+    </div>
+
+    <section id="topology-section" class="panel" aria-labelledby="topology-heading">
+      <h2 id="topology-heading">Final world causal recovery topology</h2>
+      <div class="dag-wrap">
+        <svg id="dagSvg" viewBox="0 0 420 260" role="img" aria-label="Sample causal graph recovery diagram">
+          <text x="210" y="135" text-anchor="middle" fill="#4A505E" font-size="13">Run an experiment to inspect final world edge recovery.</text>
+        </svg>
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:#146342;"></span><span>True positive edge (recovered)</span></div>
+          <div class="legend-item"><span class="swatch" style="background:#B45309;"></span><span>Missed true edge (belief &lt; 0.50)</span></div>
+          <div class="legend-item"><span class="swatch" style="background:#9D331B;"></span><span>False positive edge (spurious belief &ge; 0.50)</span></div>
+          <p class="tiny" id="dagSummary" style="margin:0.35rem 0 0;" aria-live="polite">Topology renders after simulation completes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmark-section" class="panel" aria-labelledby="benchmark-heading">
+      <div class="bench-head">
+        <div>
+          <h2 id="benchmark-heading" style="margin-bottom:0.2rem;">Empirical Benchmark Results Archive</h2>
+          <p class="tiny" style="margin:0;">Inspect recorded runs from <code>pilot_results_v2.json</code>, <code>ensemble_planner_v7_results.json</code>, and <code>model_aware_controller_v8_results.json</code>.</p>
+        </div>
+        <div class="tabs" id="benchTabs" role="tablist" aria-label="Benchmark datasets">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-bench="v2">Pilot v2</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-bench="v7">Ensemble v7</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-bench="v8">Model-Aware v8</button>
+        </div>
+      </div>
+      <div id="splitToggleWrap" class="tabs" style="margin-bottom:0.75rem;display:none;" role="group" aria-label="Evaluation domain split">
+        <button type="button" class="tab-btn" aria-pressed="true" data-split="original">Original Worlds</button>
+        <button type="button" class="tab-btn" aria-pressed="false" data-split="transfer">Noisy Transfer Worlds</button>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Benchmark comparison table" aria-live="polite">
+        <table id="benchTable"></table>
+      </div>
+      <p class="bench-note" id="benchNote"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="log-heading">
+      <h2 id="log-heading">Latest run telemetry</h2>
+      <pre class="log" id="log" aria-live="polite">Ready.</pre>
+    </section>
+  </main>
+
+  <footer class="container">
+    Pilot implementation. Ground truth is exposed only to the simulator evaluator. Learned adaptive policy weights persist in browser <code>localStorage</code> so repeated runs act as a looped meta-experiment.
+  </footer>
+
+  <script id="exp001-benchmarks-fallback" type="application/json">{"v2":{"meta_train":{"selected_role":"novel","role_reward_means":{"info":1.6943199213817244,"falsify":1.59764977984699,"cheap":1.70366222354152,"novel":1.7537308353081658},"role_counts":{"info":171,"falsify":39,"cheap":192,"novel":1966},"performance":{"accuracy":0.9654814814814815,"efficiency":1.6664050315299583,"steps":15.786666666666667}},"held_out":{"random":{"accuracy":0.9124444444444444,"efficiency":0.949079592973547,"steps":19.82},"info":{"accuracy":0.9500000000000001,"efficiency":1.6653139911323322,"steps":16.6},"falsify":{"accuracy":0.9482222222222222,"efficiency":1.6032993964706659,"steps":18.02},"cheap":{"accuracy":0.9484444444444444,"efficiency":1.6273715685591177,"steps":17.63},"adaptive_frozen":{"accuracy":0.9717777777777777,"efficiency":1.6698447364053308,"steps":15.41},"novel":{"accuracy":0.9717777777777777,"efficiency":1.6698447364053308,"steps":15.41}}},"v7":{"note":"V7 corrects sparse-graph metric gaming by adding F1/precision/recall/Brier and uses a Bayesian ensemble of observation models.","original":{"info":{"accuracy":0.9657777778,"precision":0.8669093177,"recall":0.9953060722,"f1":0.9243287155,"brier":0.013771549,"efficiency":3.8723260393,"steps":8.65},"novel":{"accuracy":0.9688888889,"precision":0.8794051362,"recall":0.9939385508,"f1":0.9310594994,"brier":0.0132802079,"efficiency":3.8799128334,"steps":8.53},"robust":{"accuracy":0.9665185185,"precision":0.8697491585,"recall":0.9947718842,"f1":0.9256792026,"brier":0.0135886698,"efficiency":3.8761432774,"steps":8.61},"paired_robust_minus_novel_f1_ci95":[-0.0053802967,-0.0082070901,-0.0025608957]},"transfer":{"info":{"accuracy":0.9444322344,"precision":0.8408241276,"recall":0.9624669889,"f1":0.8958563799,"brier":0.0353781074,"efficiency":2.2177815502,"steps":24.8533333333},"novel":{"accuracy":0.9521611722,"precision":0.8659622503,"recall":0.9588321398,"f1":0.9084712883,"brier":0.0338201601,"efficiency":2.1790981085,"steps":24.9166666667},"robust":{"accuracy":0.9484615385,"precision":0.8525111485,"recall":0.9637511942,"f1":0.9030914638,"brier":0.0340649382,"efficiency":2.2136943687,"steps":24.87},"paired_robust_minus_novel_f1_ci95":[-0.0053798245,-0.0107324766,-0.0002424142],"paired_robust_minus_info_f1_ci95":[0.0072350839,0.0020631307,0.0125481001]}},"v8":{"selected":{"noisy_threshold":0.75,"coverage_threshold":0.9},"test":{"original":{"model_aware":{"accuracy":0.9681481481,"precision":0.8729052377,"recall":0.9946029466,"f1":0.9271242579,"brier":0.0130646796,"efficiency":3.8701327238,"steps":8.56,"switches":0.0},"info":{"f1":0.9196142814,"efficiency":3.8748874721,"steps":8.6633333333},"novel":{"f1":0.9271242579,"efficiency":3.8701327238,"steps":8.56}},"transfer":{"model_aware":{"accuracy":0.9497069597,"precision":0.8567606691,"recall":0.9582838859,"f1":0.9031695145,"brier":0.0348644048,"efficiency":2.1980842111,"steps":24.93,"switches":0.8833333333},"info":{"f1":0.8982027889,"efficiency":2.2292511137,"steps":24.91},"novel":{"f1":0.9042394939,"efficiency":2.1905872216,"steps":24.9333333333}}},"finding":"Model-aware switching creates a Pareto compromise in noisy transfer worlds: nearly novelty-level F1 with improved efficiency, but it does not dominate pure novelty on F1."}}</script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'swarmite-exp001-weights';
+      const DEFAULT_WEIGHTS = { info: 1, falsify: 1, cheap: 1, novel: 1 };
+      const ROLES = ['info', 'falsify', 'cheap', 'novel'];
+
+      function loadWeights() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_WEIGHTS };
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_WEIGHTS, ...parsed };
+        } catch (_err) {
+          return { ...DEFAULT_WEIGHTS };
+        }
+      }
+
+      function saveWeights(next) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function makePrng(seedValue) {
+        if (!Number.isFinite(seedValue)) return Math.random;
+        let a = (seedValue >>> 0) || 1;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      let weights = loadWeights();
+      let lastResults = null;
+      let benchData = JSON.parse(document.getElementById('exp001-benchmarks-fallback').textContent);
+      let activeBench = 'v2';
+      let activeSplit = 'original';
+
+      const worldsEl = document.getElementById('worlds');
+      const budgetEl = document.getElementById('budget');
+      const varsEl = document.getElementById('vars');
+      const seedEl = document.getElementById('seed');
+      const policyEl = document.getElementById('policy');
+      const accuracyEl = document.getElementById('accuracy');
+      const efficiencyEl = document.getElementById('efficiency');
+      const usedEl = document.getElementById('used');
+      const improveEl = document.getElementById('improve');
+      const policyBarsEl = document.getElementById('policyBars');
+      const logEl = document.getElementById('log');
+      const dagSvgEl = document.getElementById('dagSvg');
+      const dagSummaryEl = document.getElementById('dagSummary');
+
+      function randn(rng) {
+        let u = 0;
+        let v = 0;
+        while (!u) u = rng();
+        while (!v) v = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function entropy(p) {
+        const clamped = Math.min(0.999999, Math.max(0.000001, p));
+        return -(clamped * Math.log2(clamped) + (1 - clamped) * Math.log2(1 - clamped));
+      }
+
+      function sigmoid(x) {
+        return 1 / (1 + Math.exp(-x));
+      }
+
+      function makeWorld(n, rng) {
+        const edges = [];
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            if (rng() < Math.min(0.28, 2.2 / n)) {
+              edges.push([i, j, (rng() < 0.5 ? -1 : 1) * (0.6 + rng() * 1.4)]);
+            }
+          }
+        }
+        return { n, edges };
+      }
+
+      function truthMap(w) {
+        const m = {};
+        for (const [a, b, c] of w.edges) m[a + '>' + b] = c;
+        return m;
+      }
+
+      function initialBeliefs(w) {
+        const b = {};
+        for (let i = 0; i < w.n; i++) {
+          for (let j = i + 1; j < w.n; j++) b[i + '>' + j] = 0.5;
+        }
+        return b;
+      }
+
+      function candidates(w) {
+        const c = [];
+        for (let i = 0; i < w.n; i++) c.push({ node: i, cost: 1 + 0.08 * i });
+        return c;
+      }
+
+      function expectedGain(cand, beliefs, role, visits) {
+        let score = 0;
+        for (const k in beliefs) {
+          const [a] = k.split('>').map(Number);
+          if (a === cand.node) {
+            const p = beliefs[k];
+            const h = entropy(p);
+            if (role === 'info') score += h;
+            if (role === 'falsify') score += h * (0.75 + Math.abs(0.5 - p));
+            if (role === 'cheap') score += h / cand.cost;
+            if (role === 'novel') score += h / Math.sqrt(1 + (visits[cand.node] || 0));
+          }
+        }
+        return score / (role === 'cheap' ? 1 : cand.cost);
+      }
+
+      function chooseRole(policy, rng) {
+        if (policy !== 'adaptive') return policy === 'random' ? 'random' : policy;
+        const total = ROLES.reduce((s, r) => s + Math.exp(weights[r]), 0);
+        let x = rng() * total;
+        for (const r of ROLES) {
+          x -= Math.exp(weights[r]);
+          if (x <= 0) return r;
+        }
+        return 'info';
+      }
+
+      function chooseCandidate(w, beliefs, role, visits, rng) {
+        const cs = candidates(w);
+        if (role === 'random') return cs[Math.floor(rng() * cs.length)];
+        const scored = cs
+          .map((c) => [expectedGain(c, beliefs, role, visits) + 0.02 * rng(), c])
+          .sort((a, b) => b[0] - a[0]);
+        return scored[0][1];
+      }
+
+      function intervene(world, node, beliefs, rng) {
+        const truth = truthMap(world);
+        let info = 0;
+        let updates = 0;
+        for (const k in beliefs) {
+          const [a] = k.split('>').map(Number);
+          if (a !== node) continue;
+          const t = truth[k] !== undefined;
+          const signal = (t ? 1 : -1) * 1.5 + randn(rng) * 0.65;
+          const old = beliefs[k];
+          const oldH = entropy(old);
+          const logit = Math.log(old / (1 - old)) + signal;
+          const newp = sigmoid(logit);
+          beliefs[k] = newp;
+          info += Math.max(0, oldH - entropy(newp));
+          updates++;
+        }
+        return { info, updates };
+      }
+
+      function graphAccuracy(world, beliefs) {
+        const truth = truthMap(world);
+        let correct = 0;
+        let total = 0;
+        for (const k in beliefs) {
+          const pred = beliefs[k] >= 0.5;
+          const actual = truth[k] !== undefined;
+          if (pred === actual) correct++;
+          total++;
+        }
+        return correct / total;
+      }
+
+      function runWorld(n, budget, policy, rng) {
+        const w = makeWorld(n, rng);
+        const b = initialBeliefs(w);
+        const visits = {};
+        let spent = 0;
+        let info = 0;
+        let steps = 0;
+        const roleReward = {};
+
+        while (steps < budget) {
+          const role = chooseRole(policy, rng);
+          const c = chooseCandidate(w, b, role, visits, rng);
+          visits[c.node] = (visits[c.node] || 0) + 1;
+          const before = Object.values(b).reduce((s, p) => s + entropy(p), 0);
+          intervene(w, c.node, b, rng);
+          const after = Object.values(b).reduce((s, p) => s + entropy(p), 0);
+          const gain = Math.max(0, before - after);
+          spent += c.cost;
+          info += gain;
+          steps++;
+          const reward = gain / c.cost;
+          roleReward[role] = (roleReward[role] || 0) + reward;
+          if (policy === 'adaptive' && ROLES.includes(role)) {
+            weights[role] = 0.985 * weights[role] + 0.18 * (reward - 0.12);
+          }
+          const unresolved = Object.values(b).filter((p) => p > 0.2 && p < 0.8).length;
+          if (unresolved < Math.max(2, n / 2)) break;
+        }
+
+        return {
+          world: w,
+          beliefs: b,
+          accuracy: graphAccuracy(w, b),
+          eff: info / Math.max(0.001, spent),
+          steps,
+          spent,
+          roleReward
+        };
+      }
+
+      function renderBars() {
+        const vals = ROLES.map((r) => Math.exp(weights[r]));
+        const max = Math.max(...vals);
+        policyBarsEl.innerHTML = ROLES.map((r, i) => `
+          <div class="bar-row">
+            <div class="bar-label"><span>${r.toUpperCase()}</span><span>${weights[r].toFixed(3)}</span></div>
+            <div class="bar"><span style="width:${(100 * vals[i] / max).toFixed(1)}%"></span></div>
+          </div>
+        `).join('');
+      }
+
+      function renderTopology(sample) {
+        const n = sample.world.n;
+        const truth = truthMap(sample.world);
+        const cx = 210;
+        const cy = 130;
+        const rx = 160;
+        const ry = 95;
+        const pos = [];
+        for (let i = 0; i < n; i++) {
+          const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+          pos.push({
+            x: cx + rx * Math.cos(angle),
+            y: cy + ry * Math.sin(angle)
+          });
+        }
+
+        let tp = 0;
+        let fn = 0;
+        let fp = 0;
+        const lines = [];
+
+        for (const k in sample.beliefs) {
+          const [a, b] = k.split('>').map(Number);
+          const actual = truth[k] !== undefined;
+          const pred = sample.beliefs[k] >= 0.5;
+          if (actual && pred) {
+            tp++;
+            lines.push(`<line x1="${pos[a].x.toFixed(1)}" y1="${pos[a].y.toFixed(1)}" x2="${pos[b].x.toFixed(1)}" y2="${pos[b].y.toFixed(1)}" stroke="#146342" stroke-width="2.2" opacity="0.9" />`);
+          } else if (actual && !pred) {
+            fn++;
+            lines.push(`<line x1="${pos[a].x.toFixed(1)}" y1="${pos[a].y.toFixed(1)}" x2="${pos[b].x.toFixed(1)}" y2="${pos[b].y.toFixed(1)}" stroke="#B45309" stroke-width="2" stroke-dasharray="5 3" opacity="0.9" />`);
+          } else if (!actual && pred) {
+            fp++;
+            lines.push(`<line x1="${pos[a].x.toFixed(1)}" y1="${pos[a].y.toFixed(1)}" x2="${pos[b].x.toFixed(1)}" y2="${pos[b].y.toFixed(1)}" stroke="#9D331B" stroke-width="1.6" stroke-dasharray="2 3" opacity="0.8" />`);
+          }
+        }
+
+        const nodes = pos
+          .map(
+            (p, idx) => `
+            <g>
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="#FFFFFF" stroke="#17191E" stroke-width="1.6" />
+              <text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#17191E">X${idx}</text>
+            </g>
+          `
+          )
+          .join('');
+
+        dagSvgEl.innerHTML = lines.join('') + nodes;
+        dagSummaryEl.textContent = `Final sampled world (${n} variables): ${tp} true edges recovered, ${fn} missed, ${fp} false positives.`;
+      }
+
+      function renderBenchmarks() {
+        const splitWrap = document.getElementById('splitToggleWrap');
+        const table = document.getElementById('benchTable');
+        const note = document.getElementById('benchNote');
+
+        document.querySelectorAll('#benchTabs .tab-btn').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.getAttribute('data-bench') === activeBench));
+        });
+        document.querySelectorAll('#splitToggleWrap .tab-btn').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-split') === activeSplit));
+        });
+
+        if (activeBench === 'v2') {
+          splitWrap.style.display = 'none';
+          const held = benchData.v2.held_out || {};
+          const rows = Object.entries(held).map(([name, m]) => `
+            <tr>
+              <td><strong>${name}</strong></td>
+              <td>${(m.accuracy * 100).toFixed(2)}%</td>
+              <td>${m.efficiency.toFixed(3)}</td>
+              <td>${m.steps.toFixed(2)}</td>
+            </tr>
+          `).join('');
+          table.innerHTML = `
+            <thead><tr><th>Policy</th><th>Graph Recovery</th><th>Info / Cost</th><th>Mean Steps</th></tr></thead>
+            <tbody>${rows}</tbody>
+          `;
+          note.textContent = `Pilot v2 selected role during meta-training: "${benchData.v2.meta_train.selected_role}" (mean training efficiency ${benchData.v2.meta_train.performance.efficiency.toFixed(3)}).`;
+          return;
+        }
+
+        splitWrap.style.display = 'flex';
+        if (activeBench === 'v7') {
+          const slice = benchData.v7[activeSplit] || {};
+          const rows = ['info', 'novel', 'robust']
+            .filter((k) => slice[k])
+            .map((name) => {
+              const m = slice[name];
+              return `
+                <tr>
+                  <td><strong>${name}</strong></td>
+                  <td>${(m.accuracy * 100).toFixed(2)}%</td>
+                  <td>${m.f1.toFixed(4)}</td>
+                  <td>${m.brier.toFixed(4)}</td>
+                  <td>${m.efficiency.toFixed(3)}</td>
+                  <td>${m.steps.toFixed(2)}</td>
+                </tr>
+              `;
+            }).join('');
+          table.innerHTML = `
+            <thead><tr><th>Planner</th><th>Accuracy</th><th>F1</th><th>Brier</th><th>Efficiency</th><th>Steps</th></tr></thead>
+            <tbody>${rows}</tbody>
+          `;
+          note.textContent = benchData.v7.note;
+          return;
+        }
+
+        const slice = benchData.v8.test[activeSplit] || {};
+        const rows = ['model_aware', 'info', 'novel']
+          .filter((k) => slice[k])
+          .map((name) => {
+            const m = slice[name];
+            return `
+              <tr>
+                <td><strong>${name}</strong></td>
+                <td>${m.f1.toFixed(4)}</td>
+                <td>${m.efficiency.toFixed(3)}</td>
+                <td>${m.steps.toFixed(2)}</td>
+                <td>${m.switches !== undefined ? m.switches.toFixed(2) : '—'}</td>
+              </tr>
+            `;
+          }).join('');
+        table.innerHTML = `
+          <thead><tr><th>Controller</th><th>F1</th><th>Efficiency</th><th>Steps</th><th>Mean Switches</th></tr></thead>
+          <tbody>${rows}</tbody>
+        `;
+        note.textContent = benchData.v8.finding;
+      }
+
+      async function hydrateBenchmarks() {
+        if (window.location.protocol === 'file:') {
+          renderBenchmarks();
+          return;
+        }
+        try {
+          const [r2, r7, r8] = await Promise.all([
+            fetch('./pilot_results_v2.json'),
+            fetch('./ensemble_planner_v7_results.json'),
+            fetch('./model_aware_controller_v8_results.json')
+          ]);
+          if (r2.ok && r7.ok && r8.ok) {
+            benchData = {
+              v2: await r2.json(),
+              v7: await r7.json(),
+              v8: await r8.json()
+            };
+          }
+        } catch (_err) {
+          // Keep embedded fallback
+        }
+        renderBenchmarks();
+      }
+
+      function run() {
+        const N = Math.max(10, Math.min(2000, Number(worldsEl.value) || 250));
+        const B = Math.max(3, Math.min(100, Number(budgetEl.value) || 20));
+        const V = Math.max(4, Math.min(30, Number(varsEl.value) || 10));
+        const seedVal = seedEl.value.trim() ? Number(seedEl.value) : NaN;
+        const P = policyEl.value;
+        const rng = makePrng(seedVal);
+
+        const rs = [];
+        const startW = { ...weights };
+        for (let i = 0; i < N; i++) {
+          rs.push(runWorld(V, B, P, rng));
+        }
+
+        saveWeights(weights);
+        const mean = (k) => rs.reduce((s, r) => s + r[k], 0) / rs.length;
+        const delta = ROLES.reduce((s, r) => s + (weights[r] - startW[r]), 0) / ROLES.length;
+
+        lastResults = {
+          timestamp: new Date().toISOString(),
+          config: { worlds: N, budget: B, variables: V, policy: P, seed: Number.isFinite(seedVal) ? seedVal : null },
+          metrics: {
+            accuracy: mean('accuracy'),
+            efficiency: mean('eff'),
+            experiments: mean('steps'),
+            policy_delta: delta
+          },
+          weights: { ...weights }
+        };
+
+        accuracyEl.textContent = (100 * lastResults.metrics.accuracy).toFixed(1) + '%';
+        efficiencyEl.textContent = lastResults.metrics.efficiency.toFixed(3);
+        usedEl.textContent = lastResults.metrics.experiments.toFixed(1);
+        improveEl.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(3);
+        logEl.textContent = JSON.stringify(lastResults, null, 2);
+
+        renderBars();
+        renderTopology(rs[rs.length - 1]);
+      }
+
+      document.getElementById('run').addEventListener('click', run);
+      document.getElementById('reset').addEventListener('click', () => {
+        weights = { ...DEFAULT_WEIGHTS };
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (_err) {}
+        renderBars();
+        logEl.textContent = 'Learned policy reset.';
+      });
+      document.getElementById('download').addEventListener('click', () => {
+        if (!lastResults) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(lastResults, null, 2)], { type: 'application/json' }));
+        a.download = 'swarmite-exp001-results.json';
+        a.click();
+      });
+
+      document.querySelectorAll('#benchTabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeBench = btn.getAttribute('data-bench');
+          renderBenchmarks();
+        });
+      });
+      document.querySelectorAll('#splitToggleWrap .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSplit = btn.getAttribute('data-split');
+          renderBenchmarks();
+        });
+      });
+
+      renderBars();
+      hydrateBenchmarks();
+    })();
+  </script>
+</body>
+</html>
