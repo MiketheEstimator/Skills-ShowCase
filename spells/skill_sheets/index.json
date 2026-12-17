@@ -199,6 +199,30 @@
       "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_METACOGNITIVE_SUPPORT.md",
       "primary_playbook_ref": "./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md",
       "focus_code": "META-PIPE-001"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_EVIDENCE_REVIEW",
+      "canonical_name": "Evidence ledger",
+      "track": "validation_qa",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_EVIDENCE_REVIEW.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_EVIDENCE_REVIEW.md",
+      "focus_code": "EVIDENCE-001"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_SPEC_COMPILE",
+      "canonical_name": "Spec compiler",
+      "track": "prompt_contracts",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_SPEC_COMPILE.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_SPEC_COMPILE.md",
+      "focus_code": "SPEC-001"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_SCENARIO_MODEL",
+      "canonical_name": "Scenario modeling",
+      "track": "transformation_pipelines",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_SCENARIO_MODEL.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_SCENARIO_MODEL.md",
+      "focus_code": "MODEL-001"
     }
   ]
 }

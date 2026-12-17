@@ -19,6 +19,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .validate_artifact import ARTIFACT_SCHEMA_MAP as ARTIFACT_SCHEMA_FILES
+else:  # Direct invocation via python scripts/route_intent.py
+    from validate_artifact import ARTIFACT_SCHEMA_MAP as ARTIFACT_SCHEMA_FILES
+
 ROOT = Path(__file__).resolve().parents[1]
 
 ARTIFACT_TYPE_ALIASES: dict[str, list[str]] = {
@@ -32,38 +37,30 @@ ARTIFACT_TYPE_ALIASES: dict[str, list[str]] = {
     "mmd": ["mmd", "mermaid"],
     "puml": ["puml", "plantuml"],
     "png": ["png", "image"],
-    "jpg": ["jpg", "jpeg", "image"],
+    "jpg": ["jpg", "jpeg"],
     "svg": ["svg", "vector"],
     "mp4": ["mp4", "video"],
-    "webm": ["webm", "video"],
+    "webm": ["webm"],
     "py": ["py", "python"],
     "sh": ["sh", "bash", "shell"],
     "prompt-contract": ["prompt-contract", "prompt contract"],
     "html": ["html", "webpage"],
     "json-schema": ["json-schema", "json schema", "schema"],
-    "openapi": ["openapi", "swagger"],
-}
-
-ARTIFACT_SCHEMA_FILES: dict[str, str] = {
-    "docx": "docx.schema.json",
-    "pdf": "pdf.schema.json",
-    "xlsx": "xlsx.schema.json",
-    "json": "json.schema.json",
-    "csv": "csv.schema.json",
-    "html": "html.schema.json",
-    "md": "markdown.schema.json",
-    "markdown": "markdown.schema.json",
-    "pptx": "pptx.schema.json",
-    "mmd": "diagram.schema.json",
-    "puml": "diagram.schema.json",
-    "py": "code.schema.json",
-    "sh": "code.schema.json",
-    "png": "media.schema.json",
-    "jpg": "media.schema.json",
-    "svg": "media.schema.json",
-    "mp4": "media.schema.json",
-    "webm": "media.schema.json",
-    "prompt-contract": "prompt_contract.schema.json",
+    "openapi": ["openapi", "swagger", "api schema"],
+    "validation-report": ["validation-report", "validation report", "qa report"],
+    "qa-gate": ["qa-gate", "qa gate"],
+    "skill-template": ["skill-template", "skill template", "skill sheet"],
+    "session-state": ["session-state", "session state", "workflow memory"],
+    "correction-log": ["correction-log", "correction log", "correction loop"],
+    "evidence-review": [
+        "evidence-review", "evidence review", "evidence ledger", "citation audit",
+        "source review", "check citations", "verify a claim",
+    ],
+    "specification": ["specification", "spec compiler", "compile a spec", "product spec", "technical brief"],
+    "scenario-model": [
+        "scenario-model", "scenario model", "terrain", "simulation",
+        "sensitivity analysis", "compare scenarios",
+    ],
 }
 
 
@@ -111,10 +108,21 @@ def load_skillpack_context(root: Path = ROOT) -> dict[str, Any]:
     qa_path = root / index.get("qa_gates", "./ontology/qa_gates.json")
     schemas_dir = root / index.get("schemas", "./schemas/")
 
+    router = _load_json(router_path)
+    registry = _load_json(registry_path)
+    # Nodes can advertise a subset of their skills' formats. Expose the same
+    # effective list to scoring, --list-routes, and clarification responses.
+    by_id = {s["skill_id"]: s["artifact_types"] for s in registry["skills"]}
+    for node in router["routing_table"]:
+        outputs = list(node["output_types"])
+        for sid in node["target_skill_ids"]:
+            outputs.extend(by_id.get(sid, []))
+        node["output_types"] = list(dict.fromkeys(outputs))
+
     return {
         "manifest": manifest,
-        "router": _load_json(router_path),
-        "registry": _load_json(registry_path),
+        "router": router,
+        "registry": registry,
         "sheets_index": _load_json(sheets_path),
         "qa_gates": _load_json(qa_path),
         "schemas_dir": schemas_dir,
@@ -128,6 +136,37 @@ def _phrase_in_text(phrase: str, lowered_text: str, tokens: set[str]) -> bool:
     if " " in norm or "-" in norm:
         return bool(re.search(rf"(?<![a-z0-9]){re.escape(norm)}(?![a-z0-9])", lowered_text))
     return norm in tokens
+
+
+def _requested_output(prompt: str, supported: list[str]) -> tuple[str | None, bool]:
+    """Return a single named destination and whether a conversion is ambiguous."""
+    aliases = {
+        alias: output
+        for output in supported
+        for alias in ARTIFACT_TYPE_ALIASES.get(output, [output])
+    }
+    # Consume longer phrases as a unit, e.g. JSON schema before JSON.
+    terms = "|".join(map(re.escape, sorted(aliases, key=len, reverse=True)))
+    if not terms:
+        return None, False
+
+    def mentions(text: str) -> set[str]:
+        matches = set(re.findall(rf"(?<![a-z0-9])(?:{terms})(?![a-z0-9])", text))
+        specific = matches - {"image", "video", "schema"}
+        return {aliases[m] for m in specific or matches}
+
+    parts = re.split(r"\b(?:to|into|as)\b|->|→", prompt)
+    conversion = bool(re.search(r"\b(?:convert|transform|export|translate)\b|->|→", prompt))
+    if len(parts) > 1:
+        # "CSV to JSON" and "Convert to JSON from CSV" both target JSON.
+        targets = mentions(re.split(r"\bfrom\b", parts[-1])[0])
+        if targets or (conversion and mentions(parts[-2])):
+            return (next(iter(targets)), False) if len(targets) == 1 else (None, True)
+    before, marker, _ = prompt.partition(" from ")
+    targets = mentions(before) if marker else mentions(prompt)
+    if len(targets) == 1:
+        return next(iter(targets)), False
+    return None, conversion and (len(targets) > 1 or bool(marker))
 
 
 def _infer_output_matches(
@@ -147,7 +186,7 @@ def _infer_output_matches(
             explicit_hit = True
             if out_type not in matched:
                 matched.append(out_type)
-        elif any(_phrase_in_text(alias, lowered_prompt, tokens) for alias in aliases):
+        elif not norm_explicit and any(_phrase_in_text(alias, lowered_prompt, tokens) for alias in aliases):
             if out_type not in matched:
                 matched.append(out_type)
     return matched, explicit_hit
@@ -197,7 +236,7 @@ def _score_node(
 
     if explicit_output and not explicit_output_hit:
         score *= 0.25
-    if explicit_transform and not explicit_transform_hit:
+    if explicit_transform and not explicit_transform_hit and not explicit_output_hit:
         score *= 0.85
 
     score = round(min(1.0, score), 4)
@@ -257,17 +296,18 @@ def _rank_skills_for_node(
     explicit_output: str | None,
 ) -> list[dict[str, Any]]:
     norm_explicit = explicit_output.strip().lower() if explicit_output else None
-    ranked: list[tuple[int, int, dict[str, Any]]] = []
+    ranked: list[tuple[bool, int, int, dict[str, Any]]] = []
     for idx, sid in enumerate(candidate_ids):
         skill = skill_map.get(sid)
         if not skill:
             continue
         atypes = [a.lower() for a in skill.get("artifact_types", [])]
         specificity = 0
+        supports_requested = False
         for at in atypes:
             aliases = ARTIFACT_TYPE_ALIASES.get(at, [at])
             if norm_explicit and (norm_explicit == at or norm_explicit in aliases):
-                specificity += 100
+                supports_requested = True
             if at in [m.lower() for m in matched_outputs]:
                 specificity += 40
             for alias in aliases:
@@ -277,9 +317,9 @@ def _rank_skills_for_node(
         for word in re.findall(r"[a-z0-9]+", skill.get("canonical_name", "").lower()):
             if word in tokens and word not in {"workflow", "generation", "artifact"}:
                 specificity += 8
-        ranked.append((specificity, -idx, skill))
+        ranked.append((supports_requested, specificity, -idx, skill))
     ranked.sort(reverse=True)
-    return [item[2] for item in ranked]
+    return [item[-1] for item in ranked]
 
 
 def route_intent(
@@ -315,6 +355,10 @@ def route_intent(
     fallback_action = ctx["router"].get(
         "fallback_action", "REQUEST_CLARIFICATION_WITH_EXPECTED_OUTPUT_TYPE"
     )
+    supported_outputs = sorted({out for node in routing_table for out in node["output_types"]})
+    ambiguous = False
+    if not output_type:
+        output_type, ambiguous = _requested_output(lowered_prompt, supported_outputs)
 
     candidates = [
         _score_node(node, lowered_prompt, tokens, output_type, transform)
@@ -330,14 +374,7 @@ def route_intent(
         reverse=True,
     )
 
-    if not candidates or not candidates[0]["meets_threshold"]:
-        supported_outputs = sorted(
-            {
-                out
-                for node in routing_table
-                for out in node.get("output_types", [])
-            }
-        )
+    if ambiguous or not candidates or not candidates[0]["meets_threshold"]:
         return {
             "status": "clarification_required",
             "fallback_action": fallback_action,
@@ -411,22 +448,21 @@ def build_artifact_envelope(
     payload: Any = None,
     model: str = "deterministic-router",
 ) -> dict[str, Any]:
-    """Build an ArtifactEnvelope object matching schemas/artifact_envelope.schema.json."""
+    """Scaffold a route plan. No artifact checks or QA gates have run yet."""
     if routing_result.get("status") != "routed":
         raise ValueError(
             f"Cannot build artifact envelope for non-routed status: {routing_result.get('status')}"
         )
     skill = routing_result["selected_skill"]
-    gate = routing_result["qa_gate"]
-    gates_checked = [gate["qa_gate_id"], gate["global_policy_gate"]]
     return {
         "skill_id": skill["skill_id"],
         "artifact_type": routing_result["selected_output_type"],
         "payload": payload if payload is not None else {},
         "validation": {
-            "qa_gates_checked": gates_checked,
-            "status": "pass",
+            "qa_gates_checked": [],
+            "status": "warn",
             "notes": [
+                "Route plan only. Payload validation and QA gates are pending.",
                 f"Routed via node {routing_result['route']['node']} (score={routing_result['route']['score']}).",
                 f"Target schema contract: {routing_result['schema_ref']}.",
             ],
@@ -511,6 +547,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"SHEET:  {sheet.get('sheet_id', 'none')} -> {sheet.get('sheet_ref', 'none')}")
             print(f"SCHEMA: {result['schema_ref']}")
             print(f"GATE:   {result['qa_gate']['qa_gate_id']} + {result['qa_gate']['global_policy_gate']}")
+            if args.emit_envelope:
+                print(json.dumps(result["artifact_envelope"], indent=2))
         elif status == "blocked_policy_violation":
             print(f"STATUS: blocked_policy_violation ({result['error_code']})")
             print(f"GATE:   {result['qa_gate_id']}")

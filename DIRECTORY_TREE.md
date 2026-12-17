@@ -1,5 +1,6 @@
 # Suggested Directory Tree
 
+```text
 .
 ├── BOOTSTRAP.md
 ├── index.html
@@ -13,6 +14,9 @@
 ├── INTEGRITY_POLICY.md
 ├── DIRECTORY_TREE.md
 ├── MIGRATION_NOTES.md
+├── assets/
+├── labs/
+├── experiments/
 ├── maps/
 ├── ontology/
 ├── schemas/
@@ -22,3 +26,4 @@
 │   └── skill_sheets/
 ├── tests/
 └── external/
+```

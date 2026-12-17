@@ -42,7 +42,9 @@
       "output_types": [
         "xlsx",
         "csv",
-        "json"
+        "json",
+        "json-schema",
+        "openapi"
       ],
       "transformation_types": [
         "transform",
@@ -74,7 +76,10 @@
         "mmd",
         "puml",
         "png",
-        "mp4"
+        "mp4",
+        "jpg",
+        "svg",
+        "webm"
       ],
       "transformation_types": [
         "generate",
@@ -184,6 +189,76 @@
         "SKILL_METACOGNITIVE_SUPPORT"
       ],
       "playbook_ref": "./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md",
+      "confidence_threshold": 0.8
+    },
+    {
+      "node": "EVIDENCE_REVIEW",
+      "intent_triggers": [
+        "evidence review",
+        "evidence ledger",
+        "citation audit",
+        "source review",
+        "check citations",
+        "verify a claim"
+      ],
+      "output_types": [
+        "evidence-review"
+      ],
+      "transformation_types": [
+        "audit",
+        "verify",
+        "review"
+      ],
+      "target_skill_ids": [
+        "SKILL_EVIDENCE_REVIEW"
+      ],
+      "playbook_ref": "./spells/playbooks/SKILL_EVIDENCE_REVIEW.md",
+      "confidence_threshold": 0.8
+    },
+    {
+      "node": "SPEC_COMPILE",
+      "intent_triggers": [
+        "specification",
+        "spec compiler",
+        "product spec",
+        "compile a spec",
+        "technical brief"
+      ],
+      "output_types": [
+        "specification"
+      ],
+      "transformation_types": [
+        "compile",
+        "define",
+        "check"
+      ],
+      "target_skill_ids": [
+        "SKILL_SPEC_COMPILE"
+      ],
+      "playbook_ref": "./spells/playbooks/SKILL_SPEC_COMPILE.md",
+      "confidence_threshold": 0.8
+    },
+    {
+      "node": "SCENARIO_MODEL",
+      "intent_triggers": [
+        "scenario model",
+        "terrain",
+        "simulation",
+        "sensitivity analysis",
+        "compare scenarios"
+      ],
+      "output_types": [
+        "scenario-model"
+      ],
+      "transformation_types": [
+        "simulate",
+        "model",
+        "compare"
+      ],
+      "target_skill_ids": [
+        "SKILL_SCENARIO_MODEL"
+      ],
+      "playbook_ref": "./spells/playbooks/SKILL_SCENARIO_MODEL.md",
       "confidence_threshold": 0.8
     }
   ],

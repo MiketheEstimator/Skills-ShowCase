@@ -1,28 +1,23 @@
-# SkillPack Schemas
+# Skillpack schemas
 
-This directory contains strict, machine-validated contracts used by the 2IT SKILLS Showcase.
+The [artifact envelope](artifact_envelope.schema.json) describes the producing skill, artifact type, payload, declared checks and optional trace. A typed payload names the same artifact type as its envelope.
 
-## Purpose
-- Provide deterministic output contracts for LLM artifact generation.
-- Enforce registry and router contract structure prior to CI checks.
-- Enable pre-deployment validation in CI and local unit tests.
-- Reduce regressions from prompt, router, or playbook drift.
+| Contract group | Schema names in this directory |
+| --- | --- |
+| Interactive labs | [evidence review](evidence_review.schema.json), [specification](specification.schema.json), [scenario comparison](scenario_model.schema.json) |
+| Documents | [DOCX](docx.schema.json), [PDF](pdf.schema.json), [Markdown](markdown.schema.json), [HTML](html.schema.json) |
+| Structured records | [JSON](json.schema.json), [CSV](csv.schema.json), [XLSX](xlsx.schema.json) |
+| Visual outputs | [slides](pptx.schema.json), [diagrams](diagram.schema.json), [media](media.schema.json) |
+| Programming | [code](code.schema.json), [prompt contracts](prompt_contract.schema.json) |
+| Governance | [registry](skill_registry.schema.json), [routing](router_rules.schema.json), [skill sheets](skill_sheets_index.schema.json), [QA gates](qa_gates.schema.json) |
 
-## Current Schemas
-- `artifact_envelope.schema.json`: Common envelope for generated outputs and validation metadata.
-- `docx.schema.json`: Structural contract for DOCX document artifacts.
-- `json.schema.json`: Structural contract for strict JSON export artifacts.
-- `pdf.schema.json`: Structural contract for selectable-text PDF artifacts.
-- `xlsx.schema.json`: Structural contract for formula-checked XLSX workbooks.
-- `skill_registry.schema.json`: Contract for `skill_registry.json` entries and metadata.
-- `router_rules.schema.json`: Contract for `maps/router_rules.json` routing nodes and thresholds.
+The lab contracts contain the result of a simulation, review or compilation. Document and media contracts describe metadata. They do not inspect the binary file. The skill atlas download describes references and is outside the artifact contracts.
 
-## Validation
-Use the repository validator and test suite:
+From the repository root, validate a registry file against an explicit schema or check a lab download by its declared type.
 
-```bash
-python3 scripts/validate_skillpack.py
-python3 -m unittest discover -s tests -v
+```sh
+python3 scripts/validate_artifact.py ontology/qa_gates.json --schema schemas/qa_gates.schema.json --json
+python3 scripts/validate_artifact.py scenario-model.json --json
 ```
 
-This checks schema structure, manifest mappings, category parity, and cross-file references.
+When adding a schema, register its type in `ARTIFACT_SCHEMA_MAP`, test positive and negative cases and refresh the browser snapshot with `python3 scripts/sync_showcase.py`.

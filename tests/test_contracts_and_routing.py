@@ -279,7 +279,8 @@ class TestContractsAndRouting(unittest.TestCase):
                 fn_code
                 + """
 const fs = require('fs');
-const router = JSON.parse(fs.readFileSync('maps/router_rules.json', 'utf8'));
+const {router, aliases} = JSON.parse(fs.readFileSync('index.html','utf8')
+  .split('<script id="showcase-fallback" type="application/json">')[1].split('</script>')[0]);
 const cases = [
   ['Validate JSON schema contract export', 'TABULAR_AND_SERIALIZED_DATA'],
   ['Convert XML and HTML into a packaged zip bundle', 'TRANSFORMATION_PIPELINES'],
@@ -288,10 +289,17 @@ const cases = [
   ['Generate a Mermaid architecture diagram', 'VISUAL_AND_PRESENTATION_ARTIFACTS'],
   ['Write a markdown summary report', 'DOCUMENT_OUTPUTS'],
   ['Refactor python automation script', 'CODE_AND_WORKFLOW_AUTOMATION'],
+  ['Compare terrain scenarios', 'SCENARIO_MODEL'],
+  ['Check citations', 'EVIDENCE_REVIEW'],
+  ['Compile a product spec', 'SPEC_COMPILE'],
+  ['Export JSON as a PDF', 'DOCUMENT_OUTPUTS'],
+  ['Convert HTML to JSON', 'TABULAR_AND_SERIALIZED_DATA'],
+  ['Convert CSV to JSON and PDF', 'FALLBACK'],
   ['Review project notes and suggest next steps', 'FALLBACK']
 ];
 for (const [prompt, expected] of cases) {
-  const top = router.routing_table.map(n => scoreRouterNode(prompt, n)).sort((a, b) => b.confidence - a.confidence)[0];
+  const target = destination(prompt.toLowerCase(),router.routing_table,aliases);
+  const top = router.routing_table.map(n => scoreRouterNode(prompt, n,aliases,target)).sort((a, b) => b.confidence - a.confidence)[0];
   const actual = top.passes ? top.node.node : 'FALLBACK';
   if (actual !== expected) {
     console.error('Routing mismatch for:', prompt, 'got', actual, 'expected', expected, 'score', top.confidence);

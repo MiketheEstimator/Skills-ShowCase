@@ -2,15 +2,12 @@
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
@@ -19,81 +16,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import route_intent  # noqa: E402
 import validate_integrity  # noqa: E402
-
-
-def validate_json_schema(instance: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
-    """Minimal deterministic JSON Schema Draft 2020-12 validator for repository contracts."""
-    errors: list[str] = []
-    type_map = {
-        "object": lambda v: isinstance(v, dict),
-        "array": lambda v: isinstance(v, list),
-        "string": lambda v: isinstance(v, str),
-        "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
-        "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
-        "boolean": lambda v: isinstance(v, bool),
-        "null": lambda v: v is None,
-    }
-
-    expected_type = schema.get("type")
-    if expected_type is not None:
-        allowed = expected_type if isinstance(expected_type, list) else [expected_type]
-        if not any(type_map[t](instance) for t in allowed if t in type_map):
-            errors.append(f"{path}: expected type {expected_type!r}, got {type(instance).__name__}")
-            return errors
-
-    if "const" in schema and instance != schema["const"]:
-        errors.append(f"{path}: expected const {schema['const']!r}, got {instance!r}")
-
-    if "enum" in schema and instance not in schema["enum"]:
-        errors.append(f"{path}: {instance!r} not in enum {schema['enum']!r}")
-
-    if isinstance(instance, str):
-        if "minLength" in schema and len(instance) < schema["minLength"]:
-            errors.append(f"{path}: string length {len(instance)} < {schema['minLength']}")
-        if "pattern" in schema and not re.search(schema["pattern"], instance):
-            errors.append(f"{path}: {instance!r} failed pattern {schema['pattern']!r}")
-        if schema.get("format") == "date-time":
-            candidate = instance[:-1] + "+00:00" if instance.endswith("Z") else instance
-            try:
-                datetime.fromisoformat(candidate)
-            except ValueError:
-                errors.append(f"{path}: invalid date-time {instance!r}")
-
-    if isinstance(instance, (int, float)) and not isinstance(instance, bool):
-        if "minimum" in schema and instance < schema["minimum"]:
-            errors.append(f"{path}: {instance} < minimum {schema['minimum']}")
-
-    if isinstance(instance, list):
-        if "minItems" in schema and len(instance) < schema["minItems"]:
-            errors.append(f"{path}: length {len(instance)} < minItems {schema['minItems']}")
-        if schema.get("uniqueItems"):
-            encoded = [json.dumps(x, sort_keys=True) for x in instance]
-            if len(encoded) != len(set(encoded)):
-                errors.append(f"{path}: array items must be unique")
-        item_schema = schema.get("items")
-        if isinstance(item_schema, dict):
-            for idx, item in enumerate(instance):
-                errors.extend(validate_json_schema(item, item_schema, f"{path}[{idx}]"))
-
-    if isinstance(instance, dict):
-        for req in schema.get("required", []):
-            if req not in instance:
-                errors.append(f"{path}: missing required key '{req}'")
-        props = schema.get("properties", {})
-        pattern_props = schema.get("patternProperties", {})
-        for key, value in instance.items():
-            matched_prop = False
-            if key in props and isinstance(props[key], dict):
-                errors.extend(validate_json_schema(value, props[key], f"{path}.{key}"))
-                matched_prop = True
-            for pat, subschema in pattern_props.items():
-                if re.search(pat, key):
-                    errors.extend(validate_json_schema(value, subschema, f"{path}.{key}"))
-                    matched_prop = True
-            if not matched_prop and schema.get("additionalProperties") is False:
-                errors.append(f"{path}: unexpected additional property '{key}'")
-
-    return errors
+import validate_artifact  # noqa: E402
 
 
 class _HtmlInspector(HTMLParser):
@@ -177,19 +100,19 @@ class SchemaContractsTests(unittest.TestCase):
     def test_governance_files_match_schemas(self) -> None:
         qa_schema = json.loads((ROOT / "schemas/qa_gates.schema.json").read_text(encoding="utf-8"))
         qa_data = json.loads((ROOT / "ontology/qa_gates.json").read_text(encoding="utf-8"))
-        self.assertEqual(validate_json_schema(qa_data, qa_schema), [])
+        self.assertEqual(validate_artifact.validate_instance(qa_data, qa_schema), [])
 
         # Negative check: missing QA_GATE_SHOWCASE_CONTAMINATION fails
         bad_qa = {"qa_checks": {"QA_GATE_FORMATTING_CORE": qa_data["qa_checks"]["QA_GATE_FORMATTING_CORE"]}}
-        self.assertTrue(validate_json_schema(bad_qa, qa_schema))
+        self.assertTrue(validate_artifact.validate_instance(bad_qa, qa_schema))
 
         sheets_schema = json.loads((ROOT / "schemas/skill_sheets_index.schema.json").read_text(encoding="utf-8"))
         sheets_data = json.loads((ROOT / "spells/skill_sheets/index.json").read_text(encoding="utf-8"))
-        self.assertEqual(validate_json_schema(sheets_data, sheets_schema), [])
+        self.assertEqual(validate_artifact.validate_instance(sheets_data, sheets_schema), [])
 
         # Negative check: numeric sheet filename fails pattern
         bad_sheets = {"skill_sheets": [dict(sheets_data["skill_sheets"][0], sheet_id="SKILL_SHEET_001")] * 12}
-        self.assertTrue(validate_json_schema(bad_sheets, sheets_schema))
+        self.assertTrue(validate_artifact.validate_instance(bad_sheets, sheets_schema))
 
     def test_artifact_schemas_positive_and_negative(self) -> None:
         cases = [
@@ -305,12 +228,83 @@ class SchemaContractsTests(unittest.TestCase):
             ),
         ]
         for schema_file, good_doc, bad_doc in cases:
-            schema = json.loads((ROOT / "schemas" / schema_file).read_text(encoding="utf-8"))
-            self.assertEqual(validate_json_schema(good_doc, schema), [], f"Failed positive for {schema_file}")
-            self.assertTrue(validate_json_schema(bad_doc, schema), f"Failed negative for {schema_file}")
+            with self.subTest(schema_file=schema_file):
+                errors, checked = validate_artifact.validate_artifact_data(good_doc)
+                self.assertEqual(errors, [])
+                self.assertEqual(checked, [schema_file])
+                errors, checked = validate_artifact.validate_artifact_data(bad_doc)
+                self.assertTrue(errors)
+                self.assertEqual(checked, [schema_file])
+                routed = route_intent.route_intent("Generate a file", output_type=good_doc["artifact_type"])
+                for payload in (good_doc, bad_doc):
+                    envelope = route_intent.build_artifact_envelope(routed, payload=payload)
+                    errors, checked = validate_artifact.validate_artifact_data(envelope)
+                    self.assertEqual(checked, ["artifact_envelope.schema.json", schema_file])
+                    self.assertEqual(bool(errors), payload is bad_doc)
 
 
 class IntentRouterTests(unittest.TestCase):
+    def test_explicit_outputs_are_resolved_from_target_skills(self) -> None:
+        registered = json.loads((ROOT / "skill_registry.json").read_text(encoding="utf-8"))
+        formats = {kind for skill in registered["skills"] for kind in skill["artifact_types"]}
+        summary = route_intent.list_routes_summary()
+        self.assertEqual(formats, {kind for node in summary["nodes"] for kind in node["output_types"]})
+        self.assertEqual(sorted(formats), route_intent.route_intent("Hello")["supported_output_types"])
+        for kind in formats:
+            with self.subTest(kind=kind):
+                routed = route_intent.route_intent("Generate a file", output_type=kind)
+                self.assertEqual(routed["status"], "routed")
+                self.assertEqual(routed["selected_output_type"], kind)
+                self.assertIn(kind, routed["selected_skill"]["artifact_types"])
+                expected = validate_artifact.ARTIFACT_SCHEMA_MAP.get(kind, "artifact_envelope.schema.json")
+                self.assertEqual(routed["schema_ref"], f"./schemas/{expected}")
+                self.assertTrue((ROOT / routed["schema_ref"]).is_file())
+
+    def test_conversion_destination_takes_precedence(self) -> None:
+        for prompt, override, output in (
+            ("Convert a CSV file to JSON", None, "json"),
+            ("Convert JSON into a CSV file", None, "csv"),
+            ("Export JSON from CSV", None, "json"),
+            ("Convert PDF to Word", None, "docx"),
+            ("JPEG image → SVG", None, "svg"),
+            ("Export PNG as a JPEG image", None, "jpg"),
+            ("Convert XML and HTML into a packaged zip bundle", None, "zip"),
+            ("Convert a CSV file to JSON", "xlsx", "xlsx"),
+            ("Export a PNG image", "JPEG", "jpg"),
+            ("Generate a JSON file", "JSON Schema", "json-schema"),
+            ("Design an API schema", "openapi", "openapi"),
+            ("Export an MP4 video", "webm", "webm"),
+            ("Author a new skill sheet from template", None, "skill-template"),
+            ("Checkpoint session state and correction loop", None, "session-state"),
+        ):
+            with self.subTest(prompt=prompt, override=override):
+                routed = route_intent.route_intent(prompt, output_type=override)
+                self.assertEqual(routed["status"], "routed")
+                self.assertEqual(routed["selected_output_type"], output)
+        for prompt in ("Convert CSV to JSON or XLSX", "Convert CSV to Parquet", "Convert CSV and JSON"):
+            self.assertEqual(route_intent.route_intent(prompt)["status"], "clarification_required", prompt)
+
+    def test_showcase_workflows_resolve_to_dedicated_contracts(self) -> None:
+        for kind, skill_id, aliases in (
+            ("evidence-review", "SKILL_EVIDENCE_REVIEW", ("evidence review", "evidence ledger", "citation audit", "source review")),
+            ("specification", "SKILL_SPEC_COMPILE", ("specification", "spec compiler", "compile a spec", "product spec")),
+            ("scenario-model", "SKILL_SCENARIO_MODEL", ("scenario model", "terrain", "simulation", "sensitivity analysis")),
+        ):
+            expected = kind.replace("-", "_") + ".schema.json"
+            for alias in aliases:
+                with self.subTest(alias=alias):
+                    result = route_intent.route_intent(alias)
+                    self.assertEqual(result["status"], "routed")
+                    self.assertEqual(result["selected_skill"]["skill_id"], skill_id)
+                    self.assertEqual(result["selected_output_type"], kind)
+                    self.assertEqual(result["schema_ref"], f"./schemas/{expected}")
+                    self.assertTrue(result["qa_gate"]["checks"])
+                    self.assertTrue((ROOT / result["skill_sheet"]["sheet_ref"]).is_file())
+                    scaffold = route_intent.build_artifact_envelope(result, payload={"artifact_type": kind})
+                    errors, checked = validate_artifact.validate_artifact_data(scaffold)
+                    self.assertEqual(checked, ["artifact_envelope.schema.json", expected])
+                    self.assertTrue(any("$.payload" in error for error in errors))
+
     def test_routes_summary_and_known_intents(self) -> None:
         summary = route_intent.list_routes_summary(ROOT)
         self.assertEqual(summary["skillpack_name"], "2IT_SKILLS_Showcase")
@@ -365,7 +359,11 @@ class IntentRouterTests(unittest.TestCase):
             },
         )
         env_schema = json.loads((ROOT / "schemas/artifact_envelope.schema.json").read_text(encoding="utf-8"))
-        self.assertEqual(validate_json_schema(envelope, env_schema), [])
+        self.assertEqual(validate_artifact.validate_instance(envelope, env_schema), [])
+        unchecked = route_intent.build_artifact_envelope(routed, payload={"bad": "payload"})
+        for scaffold in (envelope, unchecked, route_intent.build_artifact_envelope(routed)):
+            self.assertEqual(scaffold["validation"]["status"], "warn")
+            self.assertEqual(scaffold["validation"]["qa_gates_checked"], [])
 
     def test_cli_exit_codes_and_json_output(self) -> None:
         proc_ok = subprocess.run(
@@ -378,7 +376,8 @@ class IntentRouterTests(unittest.TestCase):
         self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
         data = json.loads(proc_ok.stdout)
         self.assertEqual(data["status"], "routed")
-        self.assertIn("artifact_envelope", data)
+        self.assertEqual(data["artifact_envelope"]["validation"]["status"], "warn")
+        self.assertEqual(data["artifact_envelope"]["validation"]["qa_gates_checked"], [])
 
         proc_clarify = subprocess.run(
             [sys.executable, str(SCRIPTS_DIR / "route_intent.py"), "--prompt", "general assistance", "--json"],

@@ -34,3 +34,4 @@
 - spells/skill_sheets/*.md
 - CATEGORY_MAP.md
 - index.html
+- Browser code, styles, HTML and SVG in `assets/` and `labs/`

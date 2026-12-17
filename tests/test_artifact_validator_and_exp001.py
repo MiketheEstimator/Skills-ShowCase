@@ -317,6 +317,84 @@ class TestArtifactValidator(unittest.TestCase):
             out = json.loads(buf.getvalue())
             self.assertFalse(out["valid"])
 
+    def test_trace_requires_a_complete_timestamp_with_zone(self) -> None:
+        envelope = {
+            "skill_id": "SKILL_DATA_JSON",
+            "artifact_type": "json",
+            "payload": {"records": []},
+            "validation": {"status": "warn", "qa_gates_checked": []},
+        }
+        for stamp in ("2026-12-17T05:00:00Z", "2026-12-17t05:00:00.012z", "2026-12-17T05:00:00-05:30"):
+            with self.subTest(stamp=stamp):
+                errors, checked = va.validate_artifact_data(dict(envelope, trace={"created_at": stamp}))
+                self.assertEqual(errors, [])
+                self.assertEqual(checked, ["artifact_envelope.schema.json"])
+        for stamp in (
+            "2026-12-17", "2026-12-17T05:00:00", "2026-12-17T05:00Z",
+            "2026-02-29T05:00:00Z", "2026-12-17T05:00:00+01:60",
+            "2026-12-17T05:00:00+0100", "2026-12-17T05:00:00+24:00",
+        ):
+            with self.subTest(stamp=stamp):
+                errors, _ = va.validate_artifact_data(dict(envelope, trace={"created_at": stamp}))
+                self.assertTrue(any("$.trace.created_at" in error for error in errors), errors)
+
+    def test_scalar_constraints_and_schema_errors(self) -> None:
+        schema = va.load_json_file(va.DEFAULT_SCHEMAS_DIR / "specification.schema.json")
+        title = schema["properties"]["title"]
+        self.assertEqual(va.validate_instance("x" * 80, title), [])
+        self.assertTrue(va.validate_instance("x" * 81, title))
+        self.assertTrue(va.validate_instance("  ", title))
+        self.assertTrue(va.validate_instance(0, {"const": False}))
+        self.assertTrue(va.validate_instance(float("inf"), {"type": "number"}))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "artifact.json"
+            missing = Path(tmp) / "missing.schema.json"
+            for raw, message in (('{"count":NaN}', "invalid JSON numeric constant"), ('{}', missing.name)):
+                path.write_text(raw, encoding="utf-8")
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    rc = va.main([str(path), "--schema", str(missing), "--json"])
+                self.assertEqual(rc, 1)
+                result = json.loads(buf.getvalue())
+                self.assertFalse(result["valid"])
+                self.assertIn(message, result["errors"][0])
+
+    def test_unresolved_or_mismatched_typed_payload_fails(self) -> None:
+        envelope = {
+            "skill_id": "SKILL_DATA_CSV",
+            "artifact_type": "csv",
+            "payload": {"artifact_type": "csb", "column_count": 0},
+            "validation": {"status": "pass", "qa_gates_checked": []},
+        }
+        env_schema = va.DEFAULT_SCHEMAS_DIR / "artifact_envelope.schema.json"
+        for explicit in (None, env_schema):
+            errors, checked = va.validate_artifact_data(envelope, schema_path=explicit)
+            self.assertEqual(checked, [env_schema.name])
+            self.assertTrue(any("$.payload: cannot resolve schema" in e for e in errors), errors)
+        with tempfile.TemporaryDirectory() as tmp:
+            schemas = Path(tmp)
+            (schemas / env_schema.name).write_bytes(env_schema.read_bytes())
+            envelope["payload"]["artifact_type"] = "csv"
+            art_file = schemas / "artifact.json"
+            art_file.write_text(json.dumps(envelope), encoding="utf-8")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = va.main([str(art_file), "--schemas-dir", str(schemas), "--json"])
+            self.assertEqual(rc, 1)
+            out = json.loads(buf.getvalue())
+            self.assertFalse(out["valid"])
+            self.assertEqual(out["schemas_checked"], [env_schema.name])
+            self.assertIn("$.payload: cannot resolve schema", out["errors"][0])
+
+        envelope["payload"] = {
+            "artifact_type": "json", "schema_version": "1.0.0",
+            "file_name": "data.json", "mime_type": "application/json",
+            "record_count": 0, "strict_contract": True,
+        }
+        errors, checked = va.validate_artifact_data(envelope)
+        self.assertEqual(checked, [env_schema.name, "json.schema.json"])
+        self.assertTrue(any("$.payload.artifact_type" in e for e in errors), errors)
+
 
 class TestExp001Workbench(unittest.TestCase):
     def test_exp001_html_semantics_accessibility_and_benchmark_parity(self) -> None:
