@@ -276,12 +276,25 @@ class IntentRouterTests(unittest.TestCase):
             ("Export an MP4 video", "webm", "webm"),
             ("Author a new skill sheet from template", None, "skill-template"),
             ("Checkpoint session state and correction loop", None, "session-state"),
+            ("Convert CSV to JSON to use in Python", None, "json"),
+            ("Convert a PDF to Markdown as a document", None, "md"),
+            ("I want to convert CSV to JSON to use in Python", None, "json"),
+            ("Export JSON from CSV to use in Python", None, "json"),
+            ("Convert from CSV to JSON to use in Python", None, "json"),
+            ("CSV -> JSON to use in Python", None, "json"),
+            ("PDF to Markdown as a document", None, "md"),
         ):
             with self.subTest(prompt=prompt, override=override):
                 routed = route_intent.route_intent(prompt, output_type=override)
                 self.assertEqual(routed["status"], "routed")
                 self.assertEqual(routed["selected_output_type"], output)
-        for prompt in ("Convert CSV to JSON or XLSX", "Convert CSV to Parquet", "Convert CSV and JSON"):
+        for prompt in (
+            "Convert CSV to JSON or XLSX",
+            "Convert CSV to Parquet",
+            "Convert CSV and JSON",
+            "Convert CSV to Parquet to use in Python",
+            "Convert CSV to JSON or XLSX to use in Python",
+        ):
             self.assertEqual(route_intent.route_intent(prompt)["status"], "clarification_required", prompt)
 
     def test_showcase_workflows_resolve_to_dedicated_contracts(self) -> None:

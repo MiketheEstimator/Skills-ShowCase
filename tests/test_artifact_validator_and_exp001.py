@@ -395,6 +395,34 @@ class TestArtifactValidator(unittest.TestCase):
         self.assertEqual(checked, [env_schema.name, "json.schema.json"])
         self.assertTrue(any("$.payload.artifact_type" in e for e in errors), errors)
 
+    def test_integral_json_numbers_accepted_for_integer_fields(self) -> None:
+        for raw_num in ("12", "12.0", "1e2", "0.0", "-0.0"):
+            raw = (
+                '{"artifact_type":"json","schema_version":"1.0.0","file_name":"export.json",'
+                f'"mime_type":"application/json","record_count":{raw_num},"strict_contract":true}}'
+            )
+            doc = json.loads(raw)
+            errors, checked = va.validate_artifact_data(doc)
+            self.assertEqual(errors, [], f"Expected {raw_num} to pass: {errors}")
+            self.assertEqual(checked, ["json.schema.json"])
+
+        for bad_raw in ("12.5", "-1.0", "true", "false", '"12"'):
+            raw = (
+                '{"artifact_type":"json","schema_version":"1.0.0","file_name":"export.json",'
+                f'"mime_type":"application/json","record_count":{bad_raw},"strict_contract":true}}'
+            )
+            doc = json.loads(raw)
+            errors, _ = va.validate_artifact_data(doc)
+            self.assertTrue(errors, f"Expected {bad_raw} to fail")
+
+        self.assertEqual(va.validate_instance(12.0, {"type": "integer"}), [])
+        self.assertTrue(va.validate_instance(12.5, {"type": "integer"}))
+        self.assertTrue(va.validate_instance(True, {"type": "integer"}))
+        self.assertTrue(va.validate_instance(False, {"type": "integer"}))
+        self.assertTrue(va.validate_instance(float("inf"), {"type": "integer"}))
+        self.assertTrue(va.validate_instance(float("-inf"), {"type": "integer"}))
+        self.assertTrue(va.validate_instance(float("nan"), {"type": "integer"}))
+
 
 class TestExp001Workbench(unittest.TestCase):
     def test_exp001_html_semantics_accessibility_and_benchmark_parity(self) -> None:

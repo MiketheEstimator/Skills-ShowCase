@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -39,10 +40,16 @@ def validate_against_schema(instance: Any, schema: dict[str, Any], path: str = "
         matched = False
         for t in types:
             if t == "integer":
-                if isinstance(instance, int) and not isinstance(instance, bool):
+                if not isinstance(instance, bool) and (
+                    isinstance(instance, int)
+                    or (isinstance(instance, float) and math.isfinite(instance) and instance.is_integer())
+                ):
                     matched = True
             elif t == "number":
-                if isinstance(instance, (int, float)) and not isinstance(instance, bool):
+                if not isinstance(instance, bool) and (
+                    isinstance(instance, int)
+                    or (isinstance(instance, float) and math.isfinite(instance))
+                ):
                     matched = True
             elif isinstance(instance, TYPE_MAP[t]):
                 matched = True
@@ -292,13 +299,26 @@ const cases = [
   ['Compare terrain scenarios', 'SCENARIO_MODEL'],
   ['Check citations', 'EVIDENCE_REVIEW'],
   ['Compile a product spec', 'SPEC_COMPILE'],
-  ['Export JSON as a PDF', 'DOCUMENT_OUTPUTS'],
-  ['Convert HTML to JSON', 'TABULAR_AND_SERIALIZED_DATA'],
-  ['Convert CSV to JSON and PDF', 'FALLBACK'],
-  ['Review project notes and suggest next steps', 'FALLBACK']
+  ['Export JSON as a PDF', 'DOCUMENT_OUTPUTS', 'pdf'],
+  ['Convert HTML to JSON', 'TABULAR_AND_SERIALIZED_DATA', 'json'],
+  ['Convert CSV to JSON to use in Python', 'TABULAR_AND_SERIALIZED_DATA', 'json'],
+  ['Convert a PDF to Markdown as a document', 'DOCUMENT_OUTPUTS', 'md'],
+  ['I want to convert CSV to JSON to use in Python', 'TABULAR_AND_SERIALIZED_DATA', 'json'],
+  ['Export JSON from CSV to use in Python', 'TABULAR_AND_SERIALIZED_DATA', 'json'],
+  ['Convert from CSV to JSON to use in Python', 'TABULAR_AND_SERIALIZED_DATA', 'json'],
+  ['CSV -> JSON to use in Python', 'TABULAR_AND_SERIALIZED_DATA', 'json'],
+  ['PDF to Markdown as a document', 'DOCUMENT_OUTPUTS', 'md'],
+  ['Convert CSV to Parquet to use in Python', 'FALLBACK', null],
+  ['Convert CSV to JSON or XLSX to use in Python', 'FALLBACK', null],
+  ['Convert CSV to JSON and PDF', 'FALLBACK', null],
+  ['Review project notes and suggest next steps', 'FALLBACK', '']
 ];
-for (const [prompt, expected] of cases) {
+for (const [prompt, expected, expectedTarget] of cases) {
   const target = destination(prompt.toLowerCase(),router.routing_table,aliases);
+  if (expectedTarget !== undefined && target !== expectedTarget) {
+    console.error('Destination mismatch for:', prompt, 'got', target, 'expected', expectedTarget);
+    process.exit(1);
+  }
   const top = router.routing_table.map(n => scoreRouterNode(prompt, n,aliases,target)).sort((a, b) => b.confidence - a.confidence)[0];
   const actual = top.passes ? top.node.node : 'FALLBACK';
   if (actual !== expected) {

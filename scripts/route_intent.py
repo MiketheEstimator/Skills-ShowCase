@@ -155,18 +155,42 @@ def _requested_output(prompt: str, supported: list[str]) -> tuple[str | None, bo
         specific = matches - {"image", "video", "schema"}
         return {aliases[m] for m in specific or matches}
 
-    parts = re.split(r"\b(?:to|into|as)\b|->|→", prompt)
-    conversion = bool(re.search(r"\b(?:convert|transform|export|translate)\b|->|→", prompt))
-    if len(parts) > 1:
-        # "CSV to JSON" and "Convert to JSON from CSV" both target JSON.
-        targets = mentions(re.split(r"\bfrom\b", parts[-1])[0])
-        if targets or (conversion and mentions(parts[-2])):
+    arrow_parts = re.split(r"->|→", prompt)
+    conv_match = re.search(r"\b(?:convert|transform|export|translate)\b", prompt)
+    conversion = len(arrow_parts) > 1 or bool(conv_match)
+
+    if len(arrow_parts) > 1:
+        after_arrow = re.split(r"\b(?:to|into|as)\b", arrow_parts[-1])[0]
+        targets = mentions(re.split(r"\bfrom\b", after_arrow)[0])
+        if targets or mentions(arrow_parts[-2]):
             return (next(iter(targets)), False) if len(targets) == 1 else (None, True)
-    before, marker, _ = prompt.partition(" from ")
-    targets = mentions(before) if marker else mentions(prompt)
+
+    clause = prompt[conv_match.start():] if conv_match else prompt
+    parts = re.split(r"\b(?:to|into|as)\b", clause)
+    if len(parts) > 1:
+        if re.search(r"\bfrom\b", parts[0]):
+            before_first_from = mentions(re.split(r"\bfrom\b", parts[0], maxsplit=1)[0])
+            if before_first_from:
+                return (
+                    (next(iter(before_first_from)), False)
+                    if len(before_first_from) == 1
+                    else (None, True)
+                )
+        first_targets = mentions(re.split(r"\bfrom\b", parts[1])[0])
+        if first_targets:
+            return (next(iter(first_targets)), False) if len(first_targets) == 1 else (None, True)
+        if conversion and mentions(parts[0]):
+            return None, True
+        for segment in parts[2:]:
+            seg_targets = mentions(re.split(r"\bfrom\b", segment)[0])
+            if seg_targets:
+                return (next(iter(seg_targets)), False) if len(seg_targets) == 1 else (None, True)
+
+    from_parts = re.split(r"\bfrom\b", clause, maxsplit=1)
+    targets = mentions(from_parts[0]) if len(from_parts) > 1 else mentions(prompt)
     if len(targets) == 1:
         return next(iter(targets)), False
-    return None, conversion and (len(targets) > 1 or bool(marker))
+    return None, conversion and (len(targets) > 1 or len(from_parts) > 1)
 
 
 def _infer_output_matches(

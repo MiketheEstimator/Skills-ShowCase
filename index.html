@@ -462,23 +462,50 @@
         }
         const choices = [...terms.keys()].sort((a,b) => b.length - a.length)
           .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        if (!choices) return '';
         const pattern = new RegExp('(?<![a-z0-9])(?:' + choices + ')(?![a-z0-9])', 'g');
         function mentions(text) {
           const all = text.match(pattern) || [];
           const specific = all.filter(m => !['image','video','schema'].includes(m));
           return [...new Set((specific.length ? specific : all).map(m => terms.get(m)))];
         }
-        const parts = prompt.split(/\b(?:to|into|as)\b|->|→/);
-        const conversion = /\b(?:convert|transform|export|translate)\b|->|→/.test(prompt);
-        if (parts.length > 1) {
-          const targets = mentions(parts.at(-1).split(/\bfrom\b/)[0]);
-          if (targets.length || (conversion && mentions(parts.at(-2)).length)) {
+        const arrowParts = prompt.split(/->|→/);
+        const convMatch = /\b(?:convert|transform|export|translate)\b/.exec(prompt);
+        const conversion = arrowParts.length > 1 || Boolean(convMatch);
+        if (arrowParts.length > 1) {
+          const afterArrow = arrowParts.at(-1).split(/\b(?:to|into|as)\b/)[0];
+          const targets = mentions(afterArrow.split(/\bfrom\b/)[0]);
+          if (targets.length || mentions(arrowParts.at(-2)).length) {
             return targets.length === 1 ? targets[0] : null;
           }
         }
-        const names = mentions(prompt.split(' from ')[0]);
+        const clause = convMatch ? prompt.slice(convMatch.index) : prompt;
+        const parts = clause.split(/\b(?:to|into|as)\b/);
+        if (parts.length > 1) {
+          if (/\bfrom\b/.test(parts[0])) {
+            const beforeFirstFrom = mentions(parts[0].split(/\bfrom\b/)[0]);
+            if (beforeFirstFrom.length) {
+              return beforeFirstFrom.length === 1 ? beforeFirstFrom[0] : null;
+            }
+          }
+          const firstTargets = mentions(parts[1].split(/\bfrom\b/)[0]);
+          if (firstTargets.length) {
+            return firstTargets.length === 1 ? firstTargets[0] : null;
+          }
+          if (conversion && mentions(parts[0]).length) {
+            return null;
+          }
+          for (const segment of parts.slice(2)) {
+            const segTargets = mentions(segment.split(/\bfrom\b/)[0]);
+            if (segTargets.length) {
+              return segTargets.length === 1 ? segTargets[0] : null;
+            }
+          }
+        }
+        const fromParts = clause.split(/\bfrom\b/);
+        const names = fromParts.length > 1 ? mentions(fromParts[0]) : mentions(prompt);
         if (names.length === 1) return names[0];
-        return conversion && (names.length > 1 || prompt.includes(' from ')) ? null : '';
+        return conversion && (names.length > 1 || fromParts.length > 1) ? null : '';
       }
 
       function scoreRouterNode(prompt, node, aliases = {}, output = '') {
