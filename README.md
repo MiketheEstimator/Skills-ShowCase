@@ -16,6 +16,8 @@ It demonstrates how to run registry-driven routing, schema-first artifact genera
 - `ontology/qa_gates.json`: quality gates and contamination controls.
 - `schemas/`: artifact contract schemas.
 - `spells/skill_sheets/`: lightweight skill execution overlays.
+- `scripts/route_intent.py`: deterministic intent router and `ArtifactEnvelope` builder.
+- `scripts/validate_artifact.py`: JSON Schema Draft 2020-12 and registry contract validator.
 - `scripts/validate_integrity.py`: integrity and policy validation.
 - `index.html`: interactive web explorer, intent router simulator, and contract inspector.
 - `tests/`: automated unit tests for integrity checks, schemas, and routing contracts.
@@ -52,7 +54,7 @@ See `CATEGORY_MAP.md` for category definitions and mapping rules.
 3. Add router intents in `maps/router_rules.json` if discoverability is needed.
 4. Add or map QA gates in `ontology/qa_gates.json`.
 5. Add/adjust a skill sheet in `spells/skill_sheets/index.json`.
-6. Run `python scripts/validate_integrity.py`.
+6. Run `python3 scripts/validate_integrity.py`.
 
 ## Supported artifact classes
 - docx, pdf, markdown, html
@@ -67,6 +69,8 @@ Run:
 
 ```bash
 python3 scripts/validate_integrity.py
+python3 scripts/validate_referential_integrity.py
+python3 scripts/validate_skillpack.py
 python3 -m unittest discover -s tests -v
 ```
 

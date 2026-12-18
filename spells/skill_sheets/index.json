@@ -41,6 +41,22 @@
       "focus_code": "DATA-STRUCT-002"
     },
     {
+      "sheet_id": "SKILL_SHEET_CONFIG_YAML",
+      "canonical_name": "Config Yaml",
+      "track": "data_serialization",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_CONFIG_YAML.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md",
+      "focus_code": "DATA-STRUCT-004"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_CONFIG_TOML",
+      "canonical_name": "Config Toml",
+      "track": "data_serialization",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_CONFIG_TOML.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md",
+      "focus_code": "DATA-STRUCT-005"
+    },
+    {
       "sheet_id": "SKILL_SHEET_DATA_XLSX",
       "canonical_name": "Data Xlsx",
       "track": "spreadsheets",
@@ -95,6 +111,14 @@
       "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_CODE_DOCKER.md",
       "primary_playbook_ref": "./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md",
       "focus_code": "CODE-PIPE-003"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_CODE_NOTEBOOK",
+      "canonical_name": "Code Notebook",
+      "track": "code_generation",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_CODE_NOTEBOOK.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md",
+      "focus_code": "CODE-PIPE-004"
     },
     {
       "sheet_id": "SKILL_SHEET_MEDIA_IMAGE",

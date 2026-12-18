@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/container.schema.json",
+  "title": "Container Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "base_image_pinned",
+    "non_root_user",
+    "secrets_excluded",
+    "lint_checked"
+  ],
+  "properties": {
+    "artifact_type": { "type": "string", "enum": ["docker", "compose"] },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "minLength": 1, "pattern": "^[^\\/]+$" },
+    "base_image_pinned": { "type": "boolean", "const": true },
+    "non_root_user": { "type": "boolean", "const": true },
+    "secrets_excluded": { "type": "boolean", "const": true },
+    "lint_checked": { "type": "boolean", "const": true },
+    "multi_stage": { "type": "boolean", "default": false },
+    "exposed_ports": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 1, "maximum": 65535 }
+    }
+  }
+}

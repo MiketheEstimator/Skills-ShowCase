@@ -28,16 +28,23 @@ ARTIFACT_TYPE_ALIASES: dict[str, list[str]] = {
     "xlsx": ["xlsx", "spreadsheet", "workbook", "excel"],
     "csv": ["csv"],
     "json": ["json"],
+    "yaml": ["yaml", "yml"],
+    "yml": ["yml", "yaml"],
+    "toml": ["toml"],
     "pptx": ["pptx", "slides", "presentation", "deck"],
     "mmd": ["mmd", "mermaid"],
     "puml": ["puml", "plantuml"],
     "png": ["png", "image"],
     "jpg": ["jpg", "jpeg", "image"],
     "svg": ["svg", "vector"],
+    "gif": ["gif", "animated gif"],
     "mp4": ["mp4", "video"],
     "webm": ["webm", "video"],
     "py": ["py", "python"],
     "sh": ["sh", "bash", "shell"],
+    "docker": ["docker", "container", "containerize"],
+    "compose": ["compose", "docker-compose"],
+    "ipynb": ["ipynb", "notebook", "jupyter notebook"],
     "prompt-contract": ["prompt-contract", "prompt contract"],
     "html": ["html", "webpage"],
     "json-schema": ["json-schema", "json schema", "schema"],
@@ -49,6 +56,10 @@ ARTIFACT_SCHEMA_FILES: dict[str, str] = {
     "pdf": "pdf.schema.json",
     "xlsx": "xlsx.schema.json",
     "json": "json.schema.json",
+    "yaml": "config.schema.json",
+    "yml": "config.schema.json",
+    "toml": "config.schema.json",
+    "ini": "config.schema.json",
     "csv": "csv.schema.json",
     "html": "html.schema.json",
     "md": "markdown.schema.json",
@@ -58,9 +69,13 @@ ARTIFACT_SCHEMA_FILES: dict[str, str] = {
     "puml": "diagram.schema.json",
     "py": "code.schema.json",
     "sh": "code.schema.json",
+    "docker": "container.schema.json",
+    "compose": "container.schema.json",
+    "ipynb": "notebook.schema.json",
     "png": "media.schema.json",
     "jpg": "media.schema.json",
     "svg": "media.schema.json",
+    "gif": "media.schema.json",
     "mp4": "media.schema.json",
     "webm": "media.schema.json",
     "prompt-contract": "prompt_contract.schema.json",
@@ -263,13 +278,17 @@ def _rank_skills_for_node(
         if not skill:
             continue
         atypes = [a.lower() for a in skill.get("artifact_types", [])]
+        matched_lower = {m.lower() for m in matched_outputs}
+        composite_targets = {"ipynb", "docker", "compose", "prompt-contract", "json-schema", "openapi"}
         specificity = 0
         for at in atypes:
             aliases = ARTIFACT_TYPE_ALIASES.get(at, [at])
             if norm_explicit and (norm_explicit == at or norm_explicit in aliases):
                 specificity += 100
-            if at in [m.lower() for m in matched_outputs]:
+            if at in matched_lower:
                 specificity += 40
+                if at in composite_targets:
+                    specificity += 20
             for alias in aliases:
                 if _phrase_in_text(alias, lowered_prompt, tokens):
                     specificity += 90 if (" " in alias or "-" in alias) else 25
