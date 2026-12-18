@@ -37,10 +37,10 @@ Use Python 3.11 or later. The command-line tools need only the standard library.
 python3 scripts/route_intent.py --list-routes
 python3 scripts/route_intent.py --prompt "Convert CSV to JSON" --emit-envelope --json
 python3 scripts/route_intent.py --prompt "Verify a claim" --json
-python3 scripts/validate_artifact.py evidence-review.json --json
+python3 scripts/validate_artifact.py evidence-review.json --strict-registry --json
 ```
 
-For the last command, supply the path to a JSON file exported by the evidence lab. A route scaffold has status `warn` and no completed gates. A validation result identifies the schemas it checked. An untyped payload receives only an envelope check in the CLI. The web validator also checks registry membership and requires a typed payload for a passing release.
+For the last command, supply the path to a JSON file exported by the evidence lab. A route scaffold has status `warn` and no completed gates. A validation result identifies the schemas it checked. An untyped payload receives only an envelope check in the CLI. Passing `--strict-registry` (and the web validator) also checks registry membership and `INTEGRITY_POLICY.md` compliance, and the web validator requires a typed payload for a passing release.
 
 ## Extend the skillpack
 
@@ -53,6 +53,8 @@ For the last command, supply the path to a JSON file exported by the evidence la
 python3 scripts/sync_showcase.py
 python3 scripts/sync_showcase.py --check
 python3 scripts/validate_integrity.py
+python3 scripts/validate_referential_integrity.py
+python3 scripts/validate_skillpack.py
 python3 -m unittest discover -s tests -v
 ```
 
