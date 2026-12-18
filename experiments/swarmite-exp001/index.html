@@ -35,7 +35,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
     body {
       margin: 0;
       font-family: var(--font-sans);
@@ -103,6 +103,7 @@
     .nav-link:hover { background: var(--surface-muted); color: var(--ink); }
     .nav-link--primary { color: var(--accent); background: var(--accent-soft); }
     .nav-link--primary:hover { background: var(--accent); color: #FFFFFF; }
+    .bench-head a { color: var(--accent); }
     .header-tag {
       font-family: var(--font-mono);
       font-size: 0.76rem;
@@ -149,7 +150,7 @@
     }
     .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(190px, 1.3fr);
       gap: 0.75rem;
       align-items: end;
     }
@@ -198,6 +199,7 @@
       border-color: var(--accent);
     }
     button.primary:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.55; cursor: default; }
 
     .grid {
       display: grid;
@@ -400,12 +402,27 @@
       font-size: 0.84rem;
     }
 
+    @media (max-width: 68rem) {
+      .header-tag { display: none; }
+    }
     @media (max-width: 860px) {
+      html { scroll-padding-top: 1rem; }
+      .site-header { position: static; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls .field:last-child { grid-column: 1 / -1; }
       .grid { grid-template-columns: 1fr 1fr; }
       .row, .dag-wrap { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
-      .grid { grid-template-columns: 1fr; }
+      .nav-link { padding: 0.5rem 0.25rem; font-size: 0.8rem; }
+      .nav-links { gap: 0.2rem; }
+      main { padding-top: 1.25rem; }
+      input, select { font-size: 1rem; }
+      .btn-row button { flex: 1 1 100%; }
+      .card { padding: 0.8rem; overflow-wrap: anywhere; }
+      .metric { font-size: 1.65rem; }
+      .label { font-size: 0.68rem; }
+      .panel { padding: 0.85rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -423,10 +440,11 @@
     <div class="container header-inner">
       <nav aria-label="Experiment navigation">
         <ul class="nav-links">
-          <li><a class="nav-link nav-link--primary" href="../../index.html">← 2IT SKILLS Showcase</a></li>
+          <li><a class="nav-link nav-link--primary" href="../../index.html">← 2IT Skills</a></li>
+          <li><a class="nav-link" href="../swarmite-exp002/index.html">EXP-002 Observatory →</a></li>
           <li><a class="nav-link" href="#simulator-section">Simulator</a></li>
-          <li><a class="nav-link" href="#topology-section">Graph Topology</a></li>
-          <li><a class="nav-link" href="#benchmark-section">Empirical Benchmarks</a></li>
+          <li><a class="nav-link" href="#topology-section">Graph</a></li>
+          <li><a class="nav-link" href="#benchmark-section">Benchmarks</a></li>
           <li><a class="nav-link" href="./EXPERIMENT_PROTOCOL.md">Protocol</a></li>
         </ul>
       </nav>
@@ -438,34 +456,35 @@
     <p class="eyebrow">Looped Scientific Discovery Simulator</p>
     <h1>Swarmite Experiment 001</h1>
     <p class="sub">
-      Adaptive Causal Discovery — looped experiment design that learns which intervention strategy yields the highest uncertainty reduction per unit cost across hidden directed acyclic graphs.
+      Choose how to probe a hidden causal graph. Compare how many edges each strategy recovers and how much uncertainty it removes per unit of cost.
     </p>
 
     <section id="simulator-section" class="controls-panel" aria-label="Simulation parameters">
       <div class="controls">
         <div class="field">
           <label for="worlds">Worlds</label>
-          <input id="worlds" type="number" min="10" max="2000" value="250" />
+          <input id="worlds" type="number" min="10" max="2000" value="250" required />
         </div>
         <div class="field">
-          <label for="budget">Budget</label>
-          <input id="budget" type="number" min="3" max="100" value="20" />
+          <label for="budget">Step limit</label>
+          <input id="budget" type="number" min="3" max="100" value="20" required />
         </div>
         <div class="field">
           <label for="vars">Variables</label>
-          <input id="vars" type="number" min="4" max="30" value="10" />
+          <input id="vars" type="number" min="4" max="30" value="10" required />
         </div>
         <div class="field">
-          <label for="seed">Seed (optional)</label>
+          <label for="seed">Seed</label>
           <input id="seed" type="number" min="1" max="999999" placeholder="Random" />
         </div>
         <div class="field">
           <label for="policy">Design Policy</label>
           <select id="policy">
-            <option value="adaptive">Adaptive Scientific Swarm</option>
+            <option value="adaptive">Adaptive Swarm</option>
             <option value="info">Information Gain</option>
             <option value="falsify">Falsification</option>
             <option value="cheap">Cheapest Test</option>
+            <option value="novel">Novelty</option>
             <option value="random">Random Control</option>
           </select>
         </div>
@@ -473,8 +492,9 @@
       <div class="btn-row">
         <button class="primary" id="run" type="button">Run Experiment</button>
         <button id="reset" type="button">Reset Learned Policy</button>
-        <button id="download" type="button">Download JSON</button>
+        <button id="download" type="button" disabled>Download JSON</button>
       </div>
+      <p class="tiny" style="margin-bottom:0">Use the same seed to compare strategies on the same worlds. Reset the learned policy before repeating an adaptive run from scratch.</p>
     </section>
 
     <section class="grid" aria-label="Run summary metrics" aria-live="polite">
@@ -494,7 +514,7 @@
         <div class="tiny">mean steps until stop or budget</div>
       </div>
       <div class="card">
-        <div class="label">Policy improvement</div>
+        <div class="label">Weight change</div>
         <div class="metric" id="improve">—</div>
         <div class="tiny">adaptive reward weight delta</div>
       </div>
@@ -541,7 +561,9 @@
       <div class="bench-head">
         <div>
           <h2 id="benchmark-heading" style="margin-bottom:0.2rem;">Empirical Benchmark Results Archive</h2>
-          <p class="tiny" style="margin:0;">Inspect recorded runs from <code>pilot_results_v2.json</code>, <code>ensemble_planner_v7_results.json</code>, and <code>model_aware_controller_v8_results.json</code>.</p>
+          <p class="tiny" style="margin:0;">View the original results for <a href="./pilot_results_v2.json">Pilot v2</a>,
+            <a href="./ensemble_planner_v7_results.json">Ensemble v7</a> and
+            <a href="./model_aware_controller_v8_results.json">Model-Aware v8</a>.</p>
         </div>
         <div class="tabs" id="benchTabs" role="tablist" aria-label="Benchmark datasets">
           <button type="button" class="tab-btn" role="tab" id="benchTabV2" aria-controls="benchTableWrap" aria-selected="true" tabindex="0" data-bench="v2">Pilot v2</button>
@@ -581,7 +603,9 @@
           const raw = window.localStorage.getItem(STORAGE_KEY);
           if (!raw) return { ...DEFAULT_WEIGHTS };
           const parsed = JSON.parse(raw);
-          return { ...DEFAULT_WEIGHTS, ...parsed };
+          return Object.fromEntries(ROLES.map((role) => [
+            role, Number.isFinite(parsed[role]) ? parsed[role] : DEFAULT_WEIGHTS[role]
+          ]));
         } catch (_err) {
           return { ...DEFAULT_WEIGHTS };
         }
@@ -596,7 +620,6 @@
       }
 
       function makePrng(seedValue) {
-        if (!Number.isFinite(seedValue)) return Math.random;
         let a = (seedValue >>> 0) || 1;
         return function () {
           a |= 0;
@@ -676,20 +699,19 @@
         return c;
       }
 
-      function expectedGain(cand, beliefs, role, visits) {
+      function expectedGain(cand, beliefs, role, visits, n) {
         let score = 0;
-        for (const k in beliefs) {
-          const [a] = k.split('>').map(Number);
-          if (a === cand.node) {
-            const p = beliefs[k];
-            const h = entropy(p);
-            if (role === 'info') score += h;
-            if (role === 'falsify') score += h * (0.75 + Math.abs(0.5 - p));
-            if (role === 'cheap') score += h / cand.cost;
-            if (role === 'novel') score += h / Math.sqrt(1 + (visits[cand.node] || 0));
-          }
+        // The pilot only considers outgoing edges to higher-numbered nodes.
+        for (let j = cand.node + 1; j < n; j++) {
+          const p = beliefs[cand.node + '>' + j];
+          const h = entropy(p);
+          if (role === 'info') score += h;
+          if (role === 'falsify') score += h * (0.75 + Math.abs(0.5 - p));
+          if (role === 'cheap') score += h / cand.cost;
+          if (role === 'novel') score += h / Math.sqrt(1 + (visits[cand.node] || 0));
         }
-        return score / (role === 'cheap' ? 1 : cand.cost);
+        // As in run_experiment_v2.py, cheap discounts by cost squared.
+        return score / cand.cost;
       }
 
       function chooseRole(policy, rng) {
@@ -707,18 +729,15 @@
         const cs = candidates(w);
         if (role === 'random') return cs[Math.floor(rng() * cs.length)];
         const scored = cs
-          .map((c) => [expectedGain(c, beliefs, role, visits) + 0.02 * rng(), c])
+          .map((c) => [expectedGain(c, beliefs, role, visits, w.n) + 0.01 * rng(), c])
           .sort((a, b) => b[0] - a[0]);
         return scored[0][1];
       }
 
-      function intervene(world, node, beliefs, rng) {
-        const truth = truthMap(world);
+      function intervene(world, truth, node, beliefs, rng) {
         let info = 0;
-        let updates = 0;
-        for (const k in beliefs) {
-          const [a] = k.split('>').map(Number);
-          if (a !== node) continue;
+        for (let j = node + 1; j < world.n; j++) {
+          const k = node + '>' + j;
           const t = truth[k] !== undefined;
           const signal = (t ? 1 : -1) * 1.5 + randn(rng) * 0.65;
           const old = beliefs[k];
@@ -726,10 +745,9 @@
           const logit = Math.log(old / (1 - old)) + signal;
           const newp = sigmoid(logit);
           beliefs[k] = newp;
-          info += Math.max(0, oldH - entropy(newp));
-          updates++;
+          info += oldH - entropy(newp);
         }
-        return { info, updates };
+        return Math.max(0, info);
       }
 
       function graphAccuracy(world, beliefs) {
@@ -745,8 +763,11 @@
         return correct / total;
       }
 
-      function runWorld(n, budget, policy, rng) {
-        const w = makeWorld(n, rng);
+      function runWorld(n, budget, policy, seed) {
+        // Isolate world generation from policy-dependent random draws.
+        const w = makeWorld(n, makePrng(seed));
+        const rng = makePrng(seed + 99991);
+        const truth = truthMap(w);
         const b = initialBeliefs(w);
         const visits = {};
         let spent = 0;
@@ -758,10 +779,7 @@
           const role = chooseRole(policy, rng);
           const c = chooseCandidate(w, b, role, visits, rng);
           visits[c.node] = (visits[c.node] || 0) + 1;
-          const before = Object.values(b).reduce((s, p) => s + entropy(p), 0);
-          intervene(w, c.node, b, rng);
-          const after = Object.values(b).reduce((s, p) => s + entropy(p), 0);
-          const gain = Math.max(0, before - after);
+          const gain = intervene(w, truth, c.node, b, rng);
           spent += c.cost;
           info += gain;
           steps++;
@@ -957,19 +975,33 @@
         renderBenchmarks();
       }
 
-      function run() {
-        const N = Math.max(10, Math.min(2000, Number(worldsEl.value) || 250));
-        const B = Math.max(3, Math.min(100, Number(budgetEl.value) || 20));
-        const V = Math.max(4, Math.min(30, Number(varsEl.value) || 10));
-        const seedVal = seedEl.value.trim() ? Number(seedEl.value) : NaN;
+      const controls = document.querySelectorAll('#simulator-section input, #simulator-section select, #simulator-section button');
+      const runButton = document.getElementById('run');
+
+      async function run() {
+        for (const input of [worldsEl, budgetEl, varsEl, seedEl]) {
+          if (!input.reportValidity()) return;
+        }
+        const N = worldsEl.valueAsNumber;
+        const B = budgetEl.valueAsNumber;
+        const V = varsEl.valueAsNumber;
+        const seedVal = seedEl.value ? seedEl.valueAsNumber : 1 + Math.floor(Math.random() * 999999);
         const P = policyEl.value;
-        const rng = makePrng(seedVal);
 
         const rs = [];
         const startW = { ...weights };
+        controls.forEach((control) => { control.disabled = true; });
+        let lastYield = performance.now();
         for (let i = 0; i < N; i++) {
-          rs.push(runWorld(V, B, P, rng));
+          rs.push(runWorld(V, B, P, seedVal + i));
+          if (performance.now() - lastYield > 60) {
+            runButton.textContent = `Running ${i + 1} / ${N}`;
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            lastYield = performance.now();
+          }
         }
+        controls.forEach((control) => { control.disabled = false; });
+        runButton.textContent = 'Run Experiment';
 
         saveWeights(weights);
         const mean = (k) => rs.reduce((s, r) => s + r[k], 0) / rs.length;
@@ -977,7 +1009,7 @@
 
         lastResults = {
           timestamp: new Date().toISOString(),
-          config: { worlds: N, budget: B, variables: V, policy: P, seed: Number.isFinite(seedVal) ? seedVal : null },
+          config: { worlds: N, budget: B, variables: V, policy: P, seed: seedVal, initial_weights: startW },
           metrics: {
             accuracy: mean('accuracy'),
             efficiency: mean('eff'),
@@ -997,12 +1029,12 @@
         renderTopology(rs[rs.length - 1]);
       }
 
-      document.getElementById('run').addEventListener('click', run);
+      runButton.addEventListener('click', run);
       document.getElementById('reset').addEventListener('click', () => {
         weights = { ...DEFAULT_WEIGHTS };
         try { window.localStorage.removeItem(STORAGE_KEY); } catch (_err) {}
         renderBars();
-        logEl.textContent = 'Learned policy reset.';
+        logEl.textContent = 'Learned policy reset.' + (lastResults ? '\nLast run\n' + JSON.stringify(lastResults, null, 2) : '');
       });
       document.getElementById('download').addEventListener('click', () => {
         if (!lastResults) {

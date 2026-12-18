@@ -1,88 +1,61 @@
-# 2IT SKILLS Showcase
+# 2IT Skills Showcase
 
-2IT SKILLS Showcase is a public, general-purpose skillpack repository for deterministic LLM workflows.
-It demonstrates how to run registry-driven routing, schema-first artifact generation, and validation gates with clean repository contracts.
+Browse reusable skills for deterministic artifact workflows, run three interactive labs and inspect the research behind two causal discovery experiments. All examples run locally in a modern browser. No API key or build step is required.
 
-## Repository purpose
-- Provide reusable skill definitions for document, spreadsheet, slide, media, code, and data workflows.
-- Route user requests to skills by output type, transformation type, and fidelity requirements.
-- Enforce validation gates before final artifact delivery.
-- Keep public-facing surfaces free of narrow domain contamination.
+## Try it
 
-## Core architecture
-- `BOOTSTRAP.md`: execution bootstrap and loading order.
-- `skill_registry.json`: canonical skill registry.
-- `maps/router_rules.json`: intent-to-skill routing table.
-- `ontology/qa_gates.json`: quality gates and contamination controls.
-- `schemas/`: artifact contract schemas.
-- `spells/skill_sheets/`: lightweight skill execution overlays.
-- `scripts/route_intent.py`: deterministic intent router and `ArtifactEnvelope` builder.
-- `scripts/validate_artifact.py`: JSON Schema Draft 2020-12 and registry contract validator.
-- `scripts/validate_integrity.py`: integrity and policy validation.
-- `index.html`: interactive web explorer, intent router simulator, and contract inspector.
-- `tests/`: automated unit tests for integrity checks, schemas, and routing contracts.
+Open [index.html](index.html) from the extracted repository, or run the following command in this directory and visit [localhost](http://localhost:3000/).
 
-## Skill organization
-Skills are grouped by reusable categories:
-- documents
-- spreadsheets
-- presentations
-- data_serialization
-- diagrams
-- code_generation
-- media_editing
-- validation_qa
-- transformation_pipelines
-- prompt_contracts
-- skill_authoring
-- schema_design
-- artifact_routing
-- metacognitive_support
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
 
-See `CATEGORY_MAP.md` for category definitions and mapping rules.
+| Project | Try this | Result |
+| --- | --- | --- |
+| [Evidence ledger](labs/evidence.html) | Check the quotation, approve its meaning, then issue revision B. Use the current values and review again. | The old approval expires. Ticket allocation changes from 320 to 240 and the print order changes from 13 to 10 sheets. Export the review history as JSON. |
+| [Spec compiler](labs/spec.html) | Select the conflict demo. Choose local storage or change delivery to a hosted app. | The compiler releases Markdown and JSON once the structured choices are compatible. Review the written requirements separately. |
+| [Rail–Terrain Studio](labs/terrain.html) | Pin a baseline and halve the speed with the same track geometry. | Peak modeled vertical acceleration drops to a quarter of its previous value. Earthworks stay fixed. Inspect the assumptions and export JSON or CSV. |
+| [Skill atlas](index.html#skill-atlas) | Choose a rule, skill or quality gate. Search for a file format. | Highlight the linked path and download its references. The atlas exports a map of the registry. |
+| [Causal discovery](experiments/swarmite-exp001/index.html) | Compare policies on the same seeded worlds. | See recovered, missed and spurious edges alongside the archived pilot results. |
+| [Research observatory](experiments/swarmite-exp002/index.html) | Follow a protocol to its recorded result or try the five-node simulator. | Compare experiments under a fixed intervention budget. The browser simulator is a simplified teaching model. |
 
-## Routing and QA flow
-1. Load bootstrap and registry.
-2. Route by modality, output format, and transformation request.
-3. Apply the selected skill and related skill sheet.
-4. Validate output against schema contracts and QA gates.
-5. Block output if integrity policy violations are detected.
+The three interactive labs use synthetic examples. The rail model illustrates trade-offs and cannot certify a design. The research archive preserves negative and inconclusive findings. Read each experiment's protocol before interpreting the results.
 
-## Add a new skill
-1. Copy `SKILL_TEMPLATE.md` and fill metadata.
-2. Add a registry entry in `skill_registry.json`.
-3. Add router intents in `maps/router_rules.json` if discoverability is needed.
-4. Add or map QA gates in `ontology/qa_gates.json`.
-5. Add/adjust a skill sheet in `spells/skill_sheets/index.json`.
-6. Run `python3 scripts/validate_integrity.py`.
+## Follow an artifact
 
-## Supported artifact classes
-- docx, pdf, markdown, html
-- xlsx, csv, tsv, json, xml, yaml, toml
-- pptx, revealjs
-- png, gif, svg, video derivatives
-- python, bash, docker, notebook
-- diagram artifacts (mermaid, plantuml)
+1. Enter a task in the [intent router](index.html#router-simulator). It scores the triggers, output types and transformation verbs in [router rules](maps/router_rules.json). A route is a plan. Ambiguous conversions require a clearer destination.
+2. Inspect the matched skill in the [registry](index.html#skill-explorer). The playbook describes the process. Its matching execution sheet and quality gate describe what to check.
+3. Run a lab, export its JSON and load the file in the [validator](index.html#contracts). It checks the envelope, skill, gate references and typed payload. A structural check cannot establish that a claim is true or that a human actually reviewed it.
 
-## Integrity validation
-Run:
+The browser uses the checked-in snapshot when opened from disk. Over HTTP it reads local repository files, with the snapshot as a fallback. Lab inputs stay in the browser. Download results before leaving a lab.
 
-```bash
+## Command line
+
+Use Python 3.11 or later. The command-line tools need only the standard library. The JSON validator implements the schema keywords used by this repository. The route command enforces the public-language policy by default.
+
+```sh
+python3 scripts/route_intent.py --list-routes
+python3 scripts/route_intent.py --prompt "Convert CSV to JSON" --emit-envelope --json
+python3 scripts/route_intent.py --prompt "Verify a claim" --json
+python3 scripts/validate_artifact.py evidence-review.json --strict-registry --json
+```
+
+For the last command, supply the path to a JSON file exported by the evidence lab. A route scaffold has status `warn` and no completed gates. A validation result identifies the schemas it checked. An untyped payload receives only an envelope check in the CLI. Passing `--strict-registry` (and the web validator) also checks registry membership and `INTEGRITY_POLICY.md` compliance, and the web validator requires a typed payload for a passing release.
+
+## Extend the skillpack
+
+- Start with [BOOTSTRAP.md](BOOTSTRAP.md), the [manifest](skillpack_manifest.json) and the [category map](CATEGORY_MAP.md). Copy the [skill template](SKILL_TEMPLATE.md) and write a playbook in `spells/playbooks/`.
+- Register the skill in `skill_registry.json` and mirror its skill list in `spells/skill_cards.json`. Update `maps/router_rules.json`, `ontology/qa_gates.json` and `spells/skill_sheets/index.json`. Match both the playbook path and category when adding a sheet.
+- Add [schema contracts](schemas/README.md), the payload mapping in `scripts/validate_artifact.py` and aliases in `scripts/route_intent.py`. For a new interactive lab, also update `LABS` in `scripts/sync_showcase.py` and the project library in `index.html`.
+- Refresh the offline bundles, then run the checks below. Install Node.js 18+ to include the browser model tests. No npm packages are required.
+
+```sh
+python3 scripts/sync_showcase.py
+python3 scripts/sync_showcase.py --check
 python3 scripts/validate_integrity.py
 python3 scripts/validate_referential_integrity.py
 python3 scripts/validate_skillpack.py
 python3 -m unittest discover -s tests -v
 ```
 
-Validation covers:
-- path integrity across manifest, router, registry, and sheets
-- schema and gate consistency
-- naming normalization
-- forbidden-term contamination in public-facing files
-- required showcase vocabulary presence
-
-## Suggested public tree
-See `DIRECTORY_TREE.md` for the normalized tree used by this showcase.
-
-## Migration notes
-See `MIGRATION_NOTES.md` for preservation, renames, abstractions, and removals from the legacy ACES framing.
+See [integrity policy](INTEGRITY_POLICY.md), [directory tree](DIRECTORY_TREE.md) and [migration notes](MIGRATION_NOTES.md) for maintenance details. The bundled Inter font is distributed under the [SIL Open Font License](assets/Inter-LICENSE.txt).

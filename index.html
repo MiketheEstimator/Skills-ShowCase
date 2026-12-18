@@ -1,922 +1,216 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>2IT SKILLS Showcase — Deterministic Skillpack Explorer &amp; Intent Router</title>
-  <meta name="description" content="Interactive explorer for the 2IT SKILLS Showcase: simulate prompt-to-skill routing, browse 25 registered skills across 14 categories, inspect QA gates, and validate ArtifactEnvelope schema contracts." />
-  <meta name="theme-color" content="#0b5563" />
-  <meta property="og:title" content="2IT SKILLS Showcase — Deterministic Skillpack Explorer &amp; Intent Router" />
-  <meta property="og:description" content="Registry-driven skill routing, schema-first artifact generation, and policy-gated validation explorer." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b5563'/%3E%3Cpath d='M8 10h16v3H8zm0 5.5h11v3H8zm0 5.5h16v3H8z' fill='%23f6f4ef'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --surface-muted: #efece4;
-      --ink: #16191f;
-      --ink-muted: #47505e;
-      --border: #d7d0c3;
-      --border-strong: #b6ad9c;
-      --accent: #0b5563;
-      --accent-hover: #083e48;
-      --accent-soft: #e3f1f3;
-      --accent-ink: #08404a;
-      --warm: #873b08;
-      --warm-soft: #f9ede2;
-      --pass: #166534;
-      --pass-soft: #dcfce7;
-      --fail: #991b1b;
-      --fail-soft: #fee2e2;
-      --shadow-sm: 0 1px 2px rgba(22, 25, 31, 0.05);
-      --shadow-md: 0 8px 24px rgba(22, 25, 31, 0.07);
-      --radius: 12px;
-      --radius-sm: 8px;
-      --font-sans: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.55;
-      color: var(--ink);
-      background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: 16px;
-      top: -64px;
-      z-index: 100;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      text-decoration: none;
-      transition: top var(--transition-fast);
-    }
-
-    .skip-link:focus {
-      top: 16px;
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .container {
-      width: min(1220px, 100% - 32px);
-      margin-inline: auto;
-    }
-
-    /* Header & Hero */
-    .site-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding-block: 24px 28px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .brand-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      background: var(--accent-soft);
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid #c3e0e4;
-    }
-
-    .nav-list {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      flex-wrap: wrap;
-    }
-
-    .nav-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      border: 1px solid transparent;
-      transition: background-color var(--transition-fast), border-color var(--transition-fast);
-    }
-
-    .nav-link:hover {
-      background: var(--surface-muted);
-      border-color: var(--border);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: 24px;
-      align-items: end;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.8rem, 3.2vw, 2.6rem);
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      font-weight: 750;
-    }
-
-    .hero-copy {
-      margin: 0;
-      color: var(--ink-muted);
-      max-width: 66ch;
-      font-size: 1.02rem;
-    }
-
-    .telemetry-panel {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-
-    .telemetry-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .source-badge {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-
-    .stat-value {
-      font-size: 1.35rem;
-      font-weight: 750;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
-    /* Sections */
-    main {
-      padding-block: 28px 56px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
-    }
-
-    code,
-    .mono-meta {
-      overflow-wrap: anywhere;
-    }
-
-    .section-card {
-      min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    h2 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      letter-spacing: -0.015em;
-      overflow-wrap: anywhere;
-    }
-
-    h3 {
-      margin: 0 0 8px;
-      font-size: 1.04rem;
-      letter-spacing: -0.01em;
-      overflow-wrap: anywhere;
-    }
-
-    .section-desc {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 0.95rem;
-    }
-
-    .kbd-hint {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-muted);
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 8px;
-      white-space: nowrap;
-    }
-
-    /* Controls & Inputs */
-    label.field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 650;
-      margin-bottom: 6px;
-      color: var(--ink);
-    }
-
-    input[type="text"],
-    input[type="search"],
-    select,
-    textarea {
-      width: 100%;
-      font: inherit;
-      font-size: 15px;
-      color: var(--ink);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    input:hover,
-    select:hover,
-    textarea:hover {
-      border-color: var(--accent);
-    }
-
-    textarea.code-input {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.48;
-      min-height: 220px;
-      resize: vertical;
-      background: #fcfbf8;
-    }
-
-    button {
-      font: inherit;
-      font-size: 14px;
-      font-weight: 650;
-      cursor: pointer;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 9px 14px;
-      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    button:hover {
-      background: var(--surface-muted);
-      border-color: var(--ink);
-    }
-
-    button:active {
-      transform: translateY(1px);
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    button.primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .chip-btn {
-      padding: 6px 11px;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    .chip-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    .chip-btn[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    /* Intent Router */
-    .router-form {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      gap: 10px;
-      align-items: end;
-    }
-
-    .preset-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .preset-label {
-      font-size: 12px;
-      font-weight: 650;
-      color: var(--ink-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .router-results {
-      margin-top: 20px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .result-box {
-      min-width: 0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      background: var(--bg);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-
-    .status-pill.pass {
-      background: var(--pass-soft);
-      color: var(--pass);
-    }
-
-    .status-pill.warn {
-      background: var(--warm-soft);
-      color: var(--warm);
-    }
-
-    .status-pill.fail {
-      background: var(--fail-soft);
-      color: var(--fail);
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink);
-    }
-
-    .tag.accent {
-      background: var(--accent-soft);
-      border-color: #b7dbe0;
-      color: var(--accent-ink);
-    }
-
-    .tag.warm {
-      background: var(--warm-soft);
-      border-color: #ebc9ae;
-      color: var(--warm);
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    .node-score-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .node-score-item {
-      min-width: 0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      background: var(--surface);
-    }
-
-    .node-score-item.matched {
-      border-color: var(--accent);
-      background: #f5fbfc;
-    }
-
-    .node-score-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      font-size: 13px;
-      font-weight: 650;
-      margin-bottom: 6px;
-    }
-
-    .meter-track {
-      height: 8px;
-      background: var(--surface-muted);
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .meter-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 220ms ease-out;
-    }
-
-    .meter-fill.below {
-      background: #9aa3b2;
-    }
-
-    .mono-meta {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    /* Skill Registry Explorer */
-    .filter-toolbar {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 210px auto;
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 14px;
-    }
-
-    .category-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .results-status {
-      font-size: 13px;
-      color: var(--ink-muted);
-      margin-bottom: 14px;
-    }
-
-    .explorer-split {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    .skills-grid {
-      min-width: 0;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .skill-card {
-      min-width: 0;
-      text-align: left;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 15px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .skill-card:hover {
-      border-color: var(--accent);
-      background: var(--surface);
-      box-shadow: var(--shadow-md);
-    }
-
-    .skill-card[aria-pressed="true"] {
-      border-color: var(--accent);
-      background: #f3fafb;
-      box-shadow: 0 0 0 2px rgba(11, 85, 99, 0.16);
-    }
-
-    .skill-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .skill-id {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-ink);
-      overflow-wrap: anywhere;
-    }
-
-    .skill-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .skill-desc {
-      font-size: 0.875rem;
-      font-weight: 400;
-      color: var(--ink-muted);
-      margin: 0;
-    }
-
-    .inspector {
-      min-width: 0;
-      position: sticky;
-      top: 16px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      background: var(--bg);
-    }
-
-    .inspector-block {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .kv-list {
-      margin: 0;
-      display: grid;
-      gap: 8px;
-    }
-
-    .kv-item {
-      display: grid;
-      gap: 2px;
-    }
-
-    .kv-term {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-
-    .kv-val {
-      font-size: 13.5px;
-      color: var(--ink);
-      overflow-wrap: anywhere;
-    }
-
-    .sheet-pill {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-size: 13px;
-      margin-top: 6px;
-    }
-
-    .sheet-pill > span:first-child {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    /* Operational Loop & Schemas */
-    .loop-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .loop-tab {
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 13.5px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-    }
-
-    .loop-tab[aria-selected="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .loop-panel {
-      min-width: 0;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 22px;
-    }
-
-    .schema-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .schema-panel {
-      min-width: 0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      background: var(--bg);
-    }
-
-    .prop-list {
-      margin: 10px 0 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 8px;
-    }
-
-    .prop-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    .prop-item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .validation-output {
-      margin-top: 12px;
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      font-size: 13.5px;
-      overflow-wrap: anywhere;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .validation-output.pass {
-      border-color: #86efac;
-      background: var(--pass-soft);
-      color: var(--pass);
-    }
-
-    .validation-output.fail {
-      border-color: #fca5a5;
-      background: var(--fail-soft);
-      color: var(--fail);
-    }
-
-    .site-footer {
-      border-top: 1px solid var(--border);
-      padding-block: 24px 36px;
-      color: var(--ink-muted);
-      font-size: 13.5px;
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      padding: 28px;
-      text-align: center;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--bg);
-      color: var(--ink-muted);
-    }
-
-    .pipeline-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .pipeline-step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      min-width: 0;
-    }
-
-    .pipeline-step-val {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-      overflow-wrap: anywhere;
-      margin-top: 2px;
-    }
-
-    .copy-feedback {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--accent-ink);
-      min-height: 1.2em;
-      margin-top: 6px;
-    }
-
-    .skill-card:hover {
-      transform: translateY(-1px);
-    }
-
-    @media (max-width: 680px) {
-      .pipeline-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 980px) {
-      .hero-grid,
-      .router-results,
-      .explorer-split,
-      .schema-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .inspector {
-        position: static;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .router-form,
-      .filter-toolbar {
-        grid-template-columns: 1fr;
-      }
-
-      .skills-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .section-card {
-        padding: 18px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2IT Skills · Interactive showcase</title>
+  <meta name="description" content="Explore working 2IT labs for model comparisons, specification design and evidence review. Trace a skill, route a request or check an exported artifact.">
+  <meta name="theme-color" content="#0b0e12">
+  <meta property="og:title" content="2IT Skills · Interactive showcase">
+  <meta property="og:description" content="Working labs, research experiments and reusable skills.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="labs/lab.css">
+  <link rel="stylesheet" href="assets/showcase.css">
+  <link rel="stylesheet" href="assets/atlas.css">
+  <style>@media(prefers-reduced-motion: reduce){html{scroll-behavior:auto}}</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <header class="site-header">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0">
+    <defs>
+      <symbol id="launch" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 5v15"/></symbol>
+      <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+      <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+      <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></symbol>
+    </defs>
+  </svg>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="mast">
     <div class="container">
-      <div class="topbar">
-        <span class="brand-eyebrow" id="manifest-badge">2IT SKILLS Showcase · v4.0.0</span>
-        <nav aria-label="Primary navigation">
-          <ul class="nav-list">
-            <li><a class="nav-link" href="#router-simulator">Intent Router</a></li>
-            <li><a class="nav-link" href="#skill-explorer">Skill Registry</a></li>
-            <li><a class="nav-link" href="#contracts">Loop &amp; Schemas</a></li>
-          </ul>
-        </nav>
-      </div>
+      <a class="logo" href="#showcase"><img src="assets/mark.svg" alt="">2IT Skills</a>
+      <nav aria-label="Main navigation" id="nav">
+        <a href="#showcase" aria-current="page">Showcase</a>
+        <a href="#skill-explorer">Skill registry</a>
+        <a href="#router-simulator">Intent router</a>
+        <a href="#contracts">Validator</a>
+      </nav>
+      <button id="guide-btn" aria-haspopup="dialog"><svg class="icon"><use href="#book"/></svg>Guide</button>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <div id="showcase" data-page>
+      <section id="featured" aria-label="Featured labs" aria-roledescription="carousel">
+        <div class="container">
+          <div class="feature-copy">
+            <div class="eyebrow"><span class="signal"></span> Featured lab</div>
+            <div id="feature-text" aria-live="polite">
+              <h1>Rail–Terrain Studio</h1>
+              <p>Shape a 12 km rail line. See how speed, terrain and track smoothing change the ride and the earthworks.</p>
+            </div>
+            <div class="actions">
+              <a href="labs/terrain.html" class="button primary" id="feature-open">Launch lab <svg class="icon"><use href="#launch"/></svg></a>
+              <a href="#skill-explorer/SKILL_SCENARIO_MODEL" class="button" id="feature-skill"><svg class="icon"><use href="#layers"/></svg>View skill</a>
+            </div>
+            <div class="pager">
+              <button aria-label="Previous featured lab"><svg class="icon"><use href="#left"/></svg></button>
+              <button aria-label="Next featured lab"><svg class="icon" style="transform:rotate(180deg)"><use href="#left"/></svg></button>
+              <div id="steps" role="group" aria-label="Choose featured lab">
+                <button aria-label="Rail–Terrain Studio" aria-pressed="true"></button>
+                <button aria-label="Evidence ledger" aria-pressed="false"></button>
+                <button aria-label="Spec compiler" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+          <div id="hero-art" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section class="container" id="library" aria-label="Project library">
+        <div class="library-head">
+          <h2>Project library <span>6</span></h2>
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button aria-pressed="true">All</button>
+            <button aria-pressed="false">Workflows</button>
+            <button aria-pressed="false">Simulations</button>
+            <button aria-pressed="false">Research</button>
+          </div>
+          <div class="views" role="group" aria-label="Display projects">
+            <button aria-label="Grid view" aria-pressed="true"><svg class="icon"><use href="#grid"/></svg></button>
+            <button aria-label="List view" aria-pressed="false"><svg class="icon"><use href="#list"/></svg></button>
+          </div>
+        </div>
+        <div id="projects">
 
-      <div class="hero-grid">
+          <a class="project evidence" href="labs/evidence.html" data-group="Workflows">
+            <div class="cover"><canvas aria-hidden="true" data-art="evidence"></canvas></div>
+            <div class="project-info">
+              <div class="eyebrow">Workflow</div>
+              <h3>Evidence ledger</h3>
+              <p>Check a citation, approve a claim and trace the effects of a revised source.</p>
+            </div>
+            <svg class="icon"><use href="#launch"/></svg>
+          </a>
+          <a class="project spec" href="labs/spec.html" data-group="Workflows">
+            <div class="cover"><canvas aria-hidden="true" data-art="spec"></canvas></div>
+            <div class="project-info">
+              <div class="eyebrow">Workflow</div>
+              <h3>Spec compiler</h3>
+              <p>Turn a brief into a testable specification and catch conflicting requirements.</p>
+            </div>
+            <svg class="icon"><use href="#launch"/></svg>
+          </a>
+          <a class="project atlas" href="#skill-atlas" data-group="Workflows">
+            <div class="cover"><canvas aria-hidden="true" data-art="atlas"></canvas></div>
+            <div class="project-info">
+              <div class="eyebrow">Workflow</div>
+              <h3>Skill atlas</h3>
+              <p>Follow a request through the skill registry to its quality checks.</p>
+            </div>
+            <svg class="icon"><use href="#launch"/></svg>
+          </a>
+          <a class="project terrain" href="labs/terrain.html" data-group="Simulations">
+            <div class="cover"><canvas aria-hidden="true" data-art="terrain"></canvas></div>
+            <div class="project-info">
+              <div class="eyebrow">Simulation</div>
+              <h3>Rail–Terrain Studio</h3>
+              <p>Compare speed, track geometry and earthworks on a mountain route.</p>
+            </div>
+            <svg class="icon"><use href="#launch"/></svg>
+          </a>
+          <a class="project workbench" href="experiments/swarmite-exp001/index.html" data-group="Simulations">
+            <div class="cover"><canvas aria-hidden="true" data-art="workbench"></canvas></div>
+            <div class="project-info">
+              <div class="eyebrow">Simulation</div>
+              <h3>Causal discovery</h3>
+              <p>Run a seeded Swarmite experiment and see which hidden connections the model recovers.</p>
+            </div>
+            <svg class="icon"><use href="#launch"/></svg>
+          </a>
+          <a class="project observatory" href="experiments/swarmite-exp002/index.html" data-group="Research">
+            <div class="cover"><canvas aria-hidden="true" data-art="observatory"></canvas></div>
+            <div class="project-info">
+              <div class="eyebrow">Research</div>
+              <h3>Research observatory</h3>
+              <p>Explore Swarmite benchmarks, experiment protocols and calibration results.</p>
+            </div>
+            <svg class="icon"><use href="#launch"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    <section class="container" id="skill-atlas" data-page hidden>
+      <div class="intro">
+        <a class="back" href="#showcase">← All projects</a>
+        <h2>Skill atlas</h2>
+        <p>Trace a request from its routing rule to the checks on its output.</p>
+      </div>
+      <div id="atlas"></div>
+    </section>
+    <!-- Section 1: Intent router -->
+    <section class="container section-card" data-page hidden id="router-simulator" aria-labelledby="router-heading">
+      <div class="section-header">
         <div>
-          <h1>Deterministic Skillpack Explorer &amp; Intent Router</h1>
-          <p class="hero-copy">
-            Inspect registry-driven skill routing, category coverage, execution sheets, QA gates,
-            and strict JSON schema contracts for reproducible LLM artifact workflows.
+          <h2 id="router-heading">Intent router</h2>
+          <p class="section-desc">
+            Describe the output you need. Inspect the matching rules and open a skill to see its checks.
           </p>
         </div>
+      </div>
+
+      <form class="router-form" id="router-form">
+        <div>
+          <label class="field-label" for="intent-input">Task or artifact request</label>
+          <input
+            id="intent-input"
+            type="text"
+            placeholder="Convert a CSV to JSON"
+            value="Review a claim in the evidence ledger"
+          />
+        </div>
+        <button type="submit" class="primary">Route intent</button>
+        <button type="button" id="clear-intent-btn">Clear</button>
+      </form>
+
+      <div class="preset-row" aria-label="Sample routing prompts">
+        <button type="button" class="chip-btn preset-btn" data-prompt="Review a claim in the evidence ledger">Evidence ledger</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Compile a product spec">Spec compiler</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Compare terrain scenarios">Rail model</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Validate JSON schema contract export">JSON schema</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Convert XML and HTML into a packaged zip bundle">Archive</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Author a new skill sheet from template">Skill authoring</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Checkpoint session state and correction loop">Checkpoint</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Generate a Mermaid architecture diagram">Diagram</button>
+        <button type="button" class="chip-btn preset-btn" data-prompt="Review project notes and suggest next steps">Fallback</button>
+      </div>
+
+      <div class="router-results">
+        <div class="result-box" id="routing-decision" aria-live="polite">
+          Loading routing decision…
+        </div>
+        <div class="result-box">
+          <h3>Routing scores</h3>
+          <div class="node-score-list" id="node-score-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Skill Registry & Category Explorer -->
+    <section class="container section-card" data-page hidden id="skill-explorer" aria-labelledby="registry-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="registry-heading">Skill registry</h2>
+          <p class="section-desc">
+            Search by task or format, then choose a skill to explore its playbook, execution sheet and quality checks.
+          </p>
+        </div>
+        <span class="kbd-hint">Shortcut: <kbd>/</kbd> search · <kbd>Esc</kbd> reset</span>
+      </div>
 
         <div class="telemetry-panel" aria-label="Repository coverage summary">
           <div class="telemetry-head">
-            <span>Catalog Telemetry</span>
+            <span>Registry overview</span>
             <span class="source-badge" id="data-source-badge">Loading registry…</span>
           </div>
           <div class="stats-grid">
@@ -946,71 +240,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="main-content" class="container">
-    <!-- Section 1: Intent Router Simulator -->
-    <section class="section-card" id="router-simulator" aria-labelledby="router-heading">
-      <div class="section-header">
-        <div>
-          <h2 id="router-heading">Intent Router Simulator</h2>
-          <p class="section-desc">
-            Evaluate natural-language tasks against <code>maps/router_rules.json</code> triggers, output classes, transformation verbs, and confidence thresholds.
-          </p>
-        </div>
-      </div>
-
-      <form class="router-form" id="router-form">
-        <div>
-          <label class="field-label" for="intent-input">Task or artifact request</label>
-          <input
-            id="intent-input"
-            type="text"
-            placeholder="Example: validate json schema export or package xml into zip archive"
-            value="Validate JSON schema contract export"
-          />
-        </div>
-        <button type="submit" class="primary">Route Intent</button>
-        <button type="button" id="clear-intent-btn">Clear</button>
-      </form>
-
-      <div class="preset-row" aria-label="Sample routing prompts">
-        <span class="preset-label">Presets:</span>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Validate JSON schema contract export">JSON Schema</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Validate YAML CI configuration">YAML Config</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Package a Docker container with compose">Docker Container</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Create a Python notebook">Notebook</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Convert XML and HTML into a packaged zip bundle">Transform &amp; Archive</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Author a new skill sheet from template">Skill Authoring</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Checkpoint session state and correction loop">Metacognitive Loop</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Generate a Mermaid architecture diagram">Diagram Render</button>
-        <button type="button" class="chip-btn preset-btn" data-prompt="Review project notes and suggest next steps">Fallback Test</button>
-      </div>
-
-      <div class="router-results">
-        <div class="result-box" id="routing-decision" aria-live="polite">
-          Loading routing decision…
-        </div>
-        <div class="result-box">
-          <h3>Node Confidence Comparison</h3>
-          <div class="node-score-list" id="node-score-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 2: Skill Registry & Category Explorer -->
-    <section class="section-card" id="skill-explorer" aria-labelledby="registry-heading">
-      <div class="section-header">
-        <div>
-          <h2 id="registry-heading">Skill Registry &amp; Category Explorer</h2>
-          <p class="section-desc">
-            Filter <code>skill_registry.json</code> by category from <code>CATEGORY_MAP.md</code>, search keywords, or inspect linked skill sheets and QA gates.
-          </p>
-        </div>
-        <span class="kbd-hint">Shortcut: <kbd>/</kbd> search · <kbd>Esc</kbd> reset</span>
-      </div>
 
       <div class="filter-toolbar">
         <div>
@@ -1023,7 +252,7 @@
             <option value="all">All artifact types</option>
           </select>
         </div>
-        <button type="button" id="reset-filters-btn">Reset Filters</button>
+        <button type="button" id="reset-filters-btn">Reset filters</button>
       </div>
 
       <div class="category-bar" id="category-bar" role="group" aria-label="Filter skills by category"></div>
@@ -1038,12 +267,12 @@
     </section>
 
     <!-- Section 3: Operational Loop & Schema Contracts -->
-    <section class="section-card" id="contracts" aria-labelledby="contracts-heading">
+    <section class="container section-card" data-page hidden id="contracts" aria-labelledby="contracts-heading">
       <div class="section-header">
         <div>
-          <h2 id="contracts-heading">Execution Loop &amp; Schema Contract Inspector</h2>
+          <h2 id="contracts-heading">Artifact validator</h2>
           <p class="section-desc">
-            Walk through the 5-stage <code>INJECTION_PROTOCOL.md</code> loop and validate live <code>ArtifactEnvelope</code> payloads against <code>schemas/</code>.
+            Check a JSON export against its envelope and payload schemas. All checks run in your browser.
           </p>
         </div>
       </div>
@@ -1053,38 +282,54 @@
 
       <div class="schema-grid">
         <div class="schema-panel">
-          <h3>Repository JSON Schemas</h3>
+          <h3>Schema reference</h3>
           <label class="field-label" for="schema-select">Select contract schema</label>
           <select id="schema-select"></select>
           <div id="schema-details" style="margin-top: 12px;"></div>
         </div>
 
         <div class="schema-panel">
-          <h3>ArtifactEnvelope Live Contract Validator</h3>
-          <label class="field-label" for="envelope-input">JSON envelope payload</label>
+          <h3>Check an export</h3>
+          <label class="field-label" for="file-input">Load a JSON file or paste its contents below</label>
+          <input type="file" id="file-input" accept=".json,application/json">
+          <label class="field-label" for="envelope-input">Artifact envelope</label>
           <textarea id="envelope-input" class="code-input" spellcheck="false"></textarea>
           <div class="action-row">
-            <button type="button" class="primary" id="validate-envelope-btn">Validate Envelope</button>
-            <button type="button" id="load-valid-envelope-btn">Load Valid Sample</button>
-            <button type="button" id="load-invalid-envelope-btn">Load Failing Sample</button>
+            <button type="button" class="primary" id="validate-envelope-btn">Validate</button>
+            <button type="button" id="load-valid-envelope-btn">Valid example</button>
+            <button type="button" id="load-invalid-envelope-btn">Invalid example</button>
             <button type="button" id="format-envelope-btn">Format JSON</button>
           </div>
           <div class="validation-output" id="envelope-result" aria-live="polite">
-            Click Validate Envelope to check required properties and QA gate references.
+            Click Validate to check required properties and QA gate references.
           </div>
         </div>
       </div>
     </section>
+
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>2IT SKILLS Showcase · Registry-driven routing, schema-first contracts, fail-closed QA gates.</span>
-      <span class="mono-meta">Governed by BOOTSTRAP.md · SKILL_TEMPLATE.md · INTEGRITY_POLICY.md</span>
-    </div>
+  <footer class="container base">
+    <span id="manifest-badge">2IT Skills Showcase</span>
+    <div class="row"><a href="#skill-atlas">Skill atlas</a> · <a href="#contracts">Validation</a> · <a href="README.md">Documentation</a></div>
   </footer>
-
-  <script id="showcase-fallback" type="application/json">{"categories_md":"# Category Map\n\ndocuments: authoring and formatting for textual artifacts.\nspreadsheets: tabular models, formulas, and workbook integrity.\npresentations: slide generation and structure normalization.\ndata_serialization: json/csv/xml/yaml/toml data packaging.\ndiagrams: structured visual graph artifacts.\ncode_generation: executable script and source generation.\nmedia_editing: image/video conversion and optimization.\nvalidation_qa: artifact quality and compliance checks.\ntransformation_pipelines: cross-format and staged transformation flows.\nprompt_contracts: structured prompt and instruction contracts.\nskill_authoring: skill creation, metadata, and templates.\nschema_design: schema generation and validation support.\nartifact_routing: deterministic skill routing and dispatch.\nmetacognitive_support: session-state, workflow memory, and correction loops.\n","registry":{"version":"1.0.0","showcase":"2IT_SKILLS","skills":[{"skill_id":"SKILL_DOC_MARKDOWN","canonical_name":"Markdown Document Workflow","category":"documents","description":"Markdown Document Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md","artifact_types":["md"],"qa_gate_id":"QA_GATE_FORMATTING_CORE"},{"skill_id":"SKILL_DOC_DOCX","canonical_name":"DOCX Authoring Workflow","category":"documents","description":"DOCX Authoring Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_DOC_WORD_DOCX.md","artifact_types":["docx"],"qa_gate_id":"QA_GATE_FORMATTING_CORE"},{"skill_id":"SKILL_DOC_PDF","canonical_name":"PDF Precision Workflow","category":"documents","description":"PDF Precision Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_AUTOMATED_PRECISION_PDF.md","artifact_types":["pdf"],"qa_gate_id":"QA_GATE_PDF_USABILITY"},{"skill_id":"SKILL_DATA_JSON","canonical_name":"JSON Contract Workflow","category":"data_serialization","description":"JSON Contract Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","artifact_types":["json"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_DATA_CSV","canonical_name":"CSV Export Workflow","category":"data_serialization","description":"CSV Export Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_STRUCTURED_CSV_EXPORT.md","artifact_types":["csv"],"qa_gate_id":"QA_GATE_STRUCTURE_CONSISTENCY"},{"skill_id":"SKILL_CONFIG_YAML","canonical_name":"YAML Configuration Workflow","category":"data_serialization","description":"Strict YAML configuration authoring and schema validation workflow.","playbook_ref":"./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md","artifact_types":["yaml","yml"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_CONFIG_TOML","canonical_name":"TOML Configuration Workflow","category":"data_serialization","description":"Minimalist TOML package and build configuration validation workflow.","playbook_ref":"./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md","artifact_types":["toml"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_DATA_XLSX","canonical_name":"Spreadsheet Modeling Workflow","category":"spreadsheets","description":"Spreadsheet Modeling Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_XLSX_FILE.md","artifact_types":["xlsx"],"qa_gate_id":"QA_GATE_SPREADSHEET_RELIABILITY"},{"skill_id":"SKILL_PRESENTATION_PPTX","canonical_name":"PPTX Generation Workflow","category":"presentations","description":"PPTX Generation Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_PPTX_SKILL.md","artifact_types":["pptx"],"qa_gate_id":"QA_GATE_PRESENTATION_READINESS"},{"skill_id":"SKILL_DIAGRAM_MERMAID","canonical_name":"Mermaid Diagram Workflow","category":"diagrams","description":"Mermaid Diagram Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md","artifact_types":["mmd"],"qa_gate_id":"QA_GATE_DIAGRAM_VALIDITY"},{"skill_id":"SKILL_DIAGRAM_PLANTUML","canonical_name":"PlantUML Diagram Workflow","category":"diagrams","description":"PlantUML Diagram Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_PLANTUML_AUTOGEN.md","artifact_types":["puml"],"qa_gate_id":"QA_GATE_DIAGRAM_VALIDITY"},{"skill_id":"SKILL_CODE_PYTHON","canonical_name":"Python Code Workflow","category":"code_generation","description":"Python Code Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md","artifact_types":["py"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_CODE_BASH","canonical_name":"Bash Code Workflow","category":"code_generation","description":"Bash Code Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_CODE_BASH_GENERAL.md","artifact_types":["sh"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_CODE_DOCKER","canonical_name":"Container Packaging Workflow","category":"code_generation","description":"Hardened container and compose packaging workflow for reproducible builds.","playbook_ref":"./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md","artifact_types":["docker","compose"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_CODE_NOTEBOOK","canonical_name":"Jupyter Notebook Workflow","category":"code_generation","description":"Cell-based notebook generation workflow combining Python, markdown, and metadata.","playbook_ref":"./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md","artifact_types":["ipynb"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_MEDIA_IMAGE","canonical_name":"Image Optimization Workflow","category":"media_editing","description":"Image Optimization Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md","artifact_types":["png","jpg","svg"],"qa_gate_id":"QA_GATE_MEDIA_OUTPUT"},{"skill_id":"SKILL_MEDIA_GIF","canonical_name":"Animated GIF Workflow","category":"media_editing","description":"Looping animation extraction and palette optimization workflow for UI feedback.","playbook_ref":"./spells/playbooks/SKILL_IMAGE_GIF_OPTIMIZE.md","artifact_types":["gif"],"qa_gate_id":"QA_GATE_MEDIA_OUTPUT"},{"skill_id":"SKILL_MEDIA_VIDEO","canonical_name":"Video Optimization Workflow","category":"media_editing","description":"Video Optimization Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md","artifact_types":["mp4","webm"],"qa_gate_id":"QA_GATE_MEDIA_OUTPUT"},{"skill_id":"SKILL_SCHEMA_DESIGN","canonical_name":"Schema Design Workflow","category":"schema_design","description":"Schema Design Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_OPENAPI_SPEC.md","artifact_types":["json-schema","openapi"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_PROMPT_CONTRACT","canonical_name":"Prompt Contract Workflow","category":"prompt_contracts","description":"Prompt Contract Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_LLM_SESSION_STATE.md","artifact_types":["prompt-contract"],"qa_gate_id":"QA_GATE_PROMPT_CONTRACT"},{"skill_id":"SKILL_ROUTING_ARTIFACT","canonical_name":"Artifact Routing Workflow","category":"artifact_routing","description":"Artifact Routing Workflow for reusable showcase artifact generation.","playbook_ref":"./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md","artifact_types":["html"],"qa_gate_id":"QA_GATE_ROUTING_COHERENCE"},{"skill_id":"SKILL_VALIDATION_QA","canonical_name":"Validation and QA Workflow","category":"validation_qa","description":"Validation and QA Workflow for deterministic contract and policy checks.","playbook_ref":"./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md","artifact_types":["validation-report","qa-gate"],"qa_gate_id":"QA_GATE_SHOWCASE_CONTAMINATION"},{"skill_id":"SKILL_TRANSFORM_PIPELINE","canonical_name":"Artifact Transformation Pipeline","category":"transformation_pipelines","description":"Artifact Transformation Pipeline for cross-format HTML, XML, and archive conversion.","playbook_ref":"./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md","artifact_types":["html","xml","zip"],"qa_gate_id":"QA_GATE_TRANSFORMATION_INTEGRITY"},{"skill_id":"SKILL_SKILL_AUTHORING","canonical_name":"Skill Authoring Workflow","category":"skill_authoring","description":"Skill Authoring Workflow for template-driven skill onboarding and normalization.","playbook_ref":"./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md","artifact_types":["md","skill-template"],"qa_gate_id":"QA_GATE_SKILL_AUTHORING"},{"skill_id":"SKILL_METACOGNITIVE_SUPPORT","canonical_name":"Metacognitive Session Workflow","category":"metacognitive_support","description":"Metacognitive Session Workflow for structured state checkpoints and correction loops.","playbook_ref":"./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md","artifact_types":["session-state","correction-log"],"qa_gate_id":"QA_GATE_METACOGNITIVE_STATE"}]},"router":{"routing_table":[{"node":"DOCUMENT_OUTPUTS","intent_triggers":["document","docx","markdown","report","pdf","formatting"],"output_types":["docx","md","pdf"],"transformation_types":["author","convert","normalize","summarize"],"target_skill_ids":["SKILL_DOC_DOCX","SKILL_DOC_MARKDOWN","SKILL_DOC_PDF"],"playbook_ref":"./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md","confidence_threshold":0.82},{"node":"TABULAR_AND_SERIALIZED_DATA","intent_triggers":["spreadsheet","xlsx","csv","json","yaml","yml","toml","config","serialize","schema"],"output_types":["xlsx","csv","json","yaml","yml","toml"],"transformation_types":["transform","validate","export"],"target_skill_ids":["SKILL_DATA_XLSX","SKILL_DATA_CSV","SKILL_DATA_JSON","SKILL_CONFIG_YAML","SKILL_CONFIG_TOML","SKILL_SCHEMA_DESIGN"],"playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","confidence_threshold":0.84},{"node":"VISUAL_AND_PRESENTATION_ARTIFACTS","intent_triggers":["slides","presentation","diagram","mermaid","plantuml","image","gif","animation","video"],"output_types":["pptx","mmd","puml","png","gif","mp4"],"transformation_types":["generate","render","optimize"],"target_skill_ids":["SKILL_PRESENTATION_PPTX","SKILL_DIAGRAM_MERMAID","SKILL_DIAGRAM_PLANTUML","SKILL_MEDIA_IMAGE","SKILL_MEDIA_GIF","SKILL_MEDIA_VIDEO"],"playbook_ref":"./spells/playbooks/SKILL_PPTX_SKILL.md","confidence_threshold":0.8},{"node":"CODE_AND_WORKFLOW_AUTOMATION","intent_triggers":["python","bash","script","automation","docker","container","compose","notebook","ipynb","prompt contract","workflow"],"output_types":["py","sh","docker","compose","ipynb","prompt-contract","html"],"transformation_types":["generate","refactor","validate"],"target_skill_ids":["SKILL_CODE_PYTHON","SKILL_CODE_BASH","SKILL_CODE_DOCKER","SKILL_CODE_NOTEBOOK","SKILL_PROMPT_CONTRACT","SKILL_ROUTING_ARTIFACT"],"playbook_ref":"./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md","confidence_threshold":0.81},{"node":"TRANSFORMATION_PIPELINES","intent_triggers":["html","xml","zip","archive","bundle","pipeline","package","cross-format"],"output_types":["html","xml","zip"],"transformation_types":["convert","package","normalize","transform"],"target_skill_ids":["SKILL_TRANSFORM_PIPELINE","SKILL_ROUTING_ARTIFACT"],"playbook_ref":"./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md","confidence_threshold":0.81},{"node":"GOVERNANCE_AND_METACOGNITION","intent_triggers":["qa","validation","audit","policy","template","author skill","skill sheet","session state","workflow memory","correction loop"],"output_types":["validation-report","qa-gate","skill-template","session-state","correction-log"],"transformation_types":["validate","audit","author","checkpoint"],"target_skill_ids":["SKILL_VALIDATION_QA","SKILL_SKILL_AUTHORING","SKILL_METACOGNITIVE_SUPPORT"],"playbook_ref":"./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md","confidence_threshold":0.8}],"fallback_action":"REQUEST_CLARIFICATION_WITH_EXPECTED_OUTPUT_TYPE"},"qa_gates":{"qa_checks":{"QA_GATE_FORMATTING_CORE":[{"error_code":"ERR_FORMAT_001","description":"Artifact formatting contract is incomplete.","resolution":"Apply format-specific template rules and regenerate."}],"QA_GATE_PDF_USABILITY":[{"error_code":"ERR_PDF_001","description":"PDF lacks selectable text or metadata fields.","resolution":"Generate with text layer and required metadata."}],"QA_GATE_SCHEMA_COMPLIANCE":[{"error_code":"ERR_SCHEMA_001","description":"Output fails schema validation.","resolution":"Validate against schema and remove non-contract fields."}],"QA_GATE_STRUCTURE_CONSISTENCY":[{"error_code":"ERR_STRUCT_001","description":"Tabular structure has inconsistent headers or row shape.","resolution":"Normalize columns and ensure consistent row width."}],"QA_GATE_SPREADSHEET_RELIABILITY":[{"error_code":"ERR_XLSX_001","description":"Spreadsheet formula or style reliability checks failed.","resolution":"Rebuild formulas and apply style consistency pass."}],"QA_GATE_PRESENTATION_READINESS":[{"error_code":"ERR_PPT_001","description":"Presentation structure is incomplete or unreadable.","resolution":"Enforce title/body hierarchy and slide consistency."}],"QA_GATE_DIAGRAM_VALIDITY":[{"error_code":"ERR_DIAGRAM_001","description":"Diagram syntax or graph completeness failed.","resolution":"Validate syntax and ensure required nodes/edges exist."}],"QA_GATE_CODE_QUALITY":[{"error_code":"ERR_CODE_001","description":"Generated code contains unresolved placeholders or invalid syntax.","resolution":"Run syntax checks and remove placeholder tokens."}],"QA_GATE_MEDIA_OUTPUT":[{"error_code":"ERR_MEDIA_001","description":"Media artifact has unsupported encoding or dimensions.","resolution":"Export using supported codec/profile and normalized sizing."}],"QA_GATE_PROMPT_CONTRACT":[{"error_code":"ERR_PROMPT_001","description":"Prompt contract omitted roles, constraints, or acceptance criteria.","resolution":"Rebuild prompt contract with full control sections."}],"QA_GATE_ROUTING_COHERENCE":[{"error_code":"ERR_ROUTE_001","description":"Routing metadata does not align with selected artifact type.","resolution":"Recalculate route using output type and transformation type."}],"QA_GATE_SHOWCASE_CONTAMINATION":[{"error_code":"ERR_POLICY_001","description":"Forbidden domain contamination terms detected in public-facing files.","resolution":"Replace contaminated language with domain-neutral showcase framing."}],"QA_GATE_TRANSFORMATION_INTEGRITY":[{"error_code":"ERR_TRANSFORM_001","description":"Transformed artifact lost structural fidelity or required encoding metadata.","resolution":"Verify source-to-target schema mapping, UTF-8 encoding, and output checksums."}],"QA_GATE_SKILL_AUTHORING":[{"error_code":"ERR_AUTHOR_001","description":"Skill definition omitted template contract sections or violates naming normalization.","resolution":"Populate all SKILL_TEMPLATE.md sections and align registry, sheet, and router identifiers."}],"QA_GATE_METACOGNITIVE_STATE":[{"error_code":"ERR_META_001","description":"Session state checkpoint is missing unresolved constraint or correction history.","resolution":"Rehydrate active registers and record explicit verification status before synthesis."}]}},"sheets_index":{"skill_sheets":[{"sheet_id":"SKILL_SHEET_DOCUMENT_MARKDOWN","canonical_name":"Document Markdown","track":"documents","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DOCUMENT_MARKDOWN.md","primary_playbook_ref":"./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md","focus_code":"DOC-TRANSFORM-001"},{"sheet_id":"SKILL_SHEET_DOCUMENT_DOCX","canonical_name":"Document Docx","track":"documents","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DOCUMENT_DOCX.md","primary_playbook_ref":"./spells/playbooks/SKILL_DOC_WORD_DOCX.md","focus_code":"DOC-TRANSFORM-002"},{"sheet_id":"SKILL_SHEET_DOCUMENT_PDF","canonical_name":"Document Pdf","track":"documents","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DOCUMENT_PDF.md","primary_playbook_ref":"./spells/playbooks/SKILL_AUTOMATED_PRECISION_PDF.md","focus_code":"DOC-TRANSFORM-003"},{"sheet_id":"SKILL_SHEET_DATA_JSON","canonical_name":"Data Json","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DATA_JSON.md","primary_playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","focus_code":"DATA-STRUCT-001"},{"sheet_id":"SKILL_SHEET_DATA_CSV","canonical_name":"Data Csv","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DATA_CSV.md","primary_playbook_ref":"./spells/playbooks/SKILL_STRUCTURED_CSV_EXPORT.md","focus_code":"DATA-STRUCT-002"},{"sheet_id":"SKILL_SHEET_CONFIG_YAML","canonical_name":"Config Yaml","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CONFIG_YAML.md","primary_playbook_ref":"./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md","focus_code":"DATA-STRUCT-004"},{"sheet_id":"SKILL_SHEET_CONFIG_TOML","canonical_name":"Config Toml","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CONFIG_TOML.md","primary_playbook_ref":"./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md","focus_code":"DATA-STRUCT-005"},{"sheet_id":"SKILL_SHEET_DATA_XLSX","canonical_name":"Data Xlsx","track":"spreadsheets","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DATA_XLSX.md","primary_playbook_ref":"./spells/playbooks/SKILL_XLSX_FILE.md","focus_code":"DATA-STRUCT-003"},{"sheet_id":"SKILL_SHEET_PRESENTATION_PPTX","canonical_name":"Presentation Pptx","track":"presentations","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_PRESENTATION_PPTX.md","primary_playbook_ref":"./spells/playbooks/SKILL_PPTX_SKILL.md","focus_code":"PRES-PIPE-001"},{"sheet_id":"SKILL_SHEET_DIAGRAM_MERMAID","canonical_name":"Diagram Mermaid","track":"diagrams","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DIAGRAM_MERMAID.md","primary_playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md","focus_code":"DIAG-PIPE-001"},{"sheet_id":"SKILL_SHEET_DIAGRAM_PLANTUML","canonical_name":"Diagram Plantuml","track":"diagrams","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DIAGRAM_PLANTUML.md","primary_playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_PLANTUML_AUTOGEN.md","focus_code":"DIAG-PIPE-002"},{"sheet_id":"SKILL_SHEET_CODE_PYTHON","canonical_name":"Code Python","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_PYTHON.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md","focus_code":"CODE-PIPE-001"},{"sheet_id":"SKILL_SHEET_CODE_BASH","canonical_name":"Code Bash","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_BASH.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_BASH_GENERAL.md","focus_code":"CODE-PIPE-002"},{"sheet_id":"SKILL_SHEET_CODE_DOCKER","canonical_name":"Code Docker","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_DOCKER.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md","focus_code":"CODE-PIPE-003"},{"sheet_id":"SKILL_SHEET_CODE_NOTEBOOK","canonical_name":"Code Notebook","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_NOTEBOOK.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md","focus_code":"CODE-PIPE-004"},{"sheet_id":"SKILL_SHEET_MEDIA_IMAGE","canonical_name":"Media Image","track":"media_editing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_MEDIA_IMAGE.md","primary_playbook_ref":"./spells/playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md","focus_code":"MEDIA-PIPE-001"},{"sheet_id":"SKILL_SHEET_MEDIA_VIDEO","canonical_name":"Media Video","track":"media_editing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_MEDIA_VIDEO.md","primary_playbook_ref":"./spells/playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md","focus_code":"MEDIA-PIPE-002"},{"sheet_id":"SKILL_SHEET_MEDIA_GIF","canonical_name":"Media Gif","track":"media_editing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_MEDIA_GIF.md","primary_playbook_ref":"./spells/playbooks/SKILL_IMAGE_GIF_OPTIMIZE.md","focus_code":"MEDIA-PIPE-003"},{"sheet_id":"SKILL_SHEET_SCHEMA_DESIGN","canonical_name":"Schema Design","track":"schema_design","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SCHEMA_DESIGN.md","primary_playbook_ref":"./spells/playbooks/SKILL_OPENAPI_SPEC.md","focus_code":"SCHEMA-PIPE-001"},{"sheet_id":"SKILL_SHEET_SCHEMA_JSON","canonical_name":"Schema Json","track":"schema_design","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SCHEMA_JSON.md","primary_playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","focus_code":"SCHEMA-PIPE-002"},{"sheet_id":"SKILL_SHEET_ROUTING_ARTIFACT","canonical_name":"Routing Artifact","track":"artifact_routing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_ROUTING_ARTIFACT.md","primary_playbook_ref":"./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md","focus_code":"ROUTE-PIPE-001"},{"sheet_id":"SKILL_SHEET_PROMPT_CONTRACT","canonical_name":"Prompt Contract","track":"prompt_contracts","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_PROMPT_CONTRACT.md","primary_playbook_ref":"./spells/playbooks/SKILL_LLM_SESSION_STATE.md","focus_code":"PROMPT-PIPE-001"},{"sheet_id":"SKILL_SHEET_TRANSFORM_HTML","canonical_name":"Transform Html","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_TRANSFORM_HTML.md","primary_playbook_ref":"./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md","focus_code":"TRANSFORM-001"},{"sheet_id":"SKILL_SHEET_TRANSFORM_XML","canonical_name":"Transform Xml","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_TRANSFORM_XML.md","primary_playbook_ref":"./spells/playbooks/SKILL_STRUCTURED_XML_EXPORT.md","focus_code":"TRANSFORM-002"},{"sheet_id":"SKILL_SHEET_TRANSFORM_ARCHIVE","canonical_name":"Transform Archive","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_TRANSFORM_ARCHIVE.md","primary_playbook_ref":"./spells/playbooks/SKILL_ZIP_ARCHIVE.md","focus_code":"TRANSFORM-003"},{"sheet_id":"SKILL_SHEET_VALIDATION_QA","canonical_name":"Validation Qa","track":"validation_qa","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_VALIDATION_QA.md","primary_playbook_ref":"./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md","focus_code":"VALIDATE-001"},{"sheet_id":"SKILL_SHEET_SKILL_AUTHORING","canonical_name":"Skill Authoring","track":"skill_authoring","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SKILL_AUTHORING.md","primary_playbook_ref":"./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md","focus_code":"AUTHOR-001"},{"sheet_id":"SKILL_SHEET_METACOGNITIVE_SUPPORT","canonical_name":"Metacognitive Support","track":"metacognitive_support","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_METACOGNITIVE_SUPPORT.md","primary_playbook_ref":"./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md","focus_code":"META-PIPE-001"}]},"schemas":{"artifact_envelope.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.example/schemas/artifact_envelope.schema.json","title":"ArtifactEnvelope","type":"object","required":["skill_id","artifact_type","payload","validation"],"properties":{"skill_id":{"type":"string","description":"Skill identifier used to generate this artifact."},"artifact_type":{"type":"string","description":"Output artifact type, for example docx, pdf, xlsx, json."},"payload":{"description":"Artifact content or structured payload.","type":["object","array","string","number","boolean","null"]},"validation":{"type":"object","required":["qa_gates_checked","status"],"properties":{"qa_gates_checked":{"type":"array","items":{"type":"string"}},"status":{"type":"string","enum":["pass","warn","fail"]},"notes":{"type":"array","items":{"type":"string"}}},"additionalProperties":false},"trace":{"type":"object","properties":{"created_at":{"type":"string","format":"date-time"},"model":{"type":"string"},"manifest_version":{"type":"string"}},"additionalProperties":false}},"additionalProperties":false},"code.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/code.schema.json","title":"Code Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","language","entrypoint","syntax_checked","unresolved_placeholders","dependencies"],"properties":{"artifact_type":{"type":"string","enum":["py","sh"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(py|sh)$"},"language":{"type":"string","enum":["python","bash"]},"entrypoint":{"type":"string","minLength":1},"syntax_checked":{"type":"boolean","const":true},"unresolved_placeholders":{"type":"boolean","const":false},"dependencies":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}}}},"config.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/config.schema.json","title":"Config Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","syntax_validated","tabs_forbidden","secrets_redacted"],"properties":{"artifact_type":{"type":"string","enum":["yaml","yml","toml","ini"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(ya?ml|toml|ini)$"},"mime_type":{"type":"string","enum":["application/yaml","application/toml","text/plain"]},"syntax_validated":{"type":"boolean","const":true},"tabs_forbidden":{"type":"boolean","const":true},"secrets_redacted":{"type":"boolean","const":true},"schema_validated":{"type":"boolean","default":false},"top_level_keys":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}}}},"container.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/container.schema.json","title":"Container Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","base_image_pinned","non_root_user","secrets_excluded","lint_checked"],"properties":{"artifact_type":{"type":"string","enum":["docker","compose"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","minLength":1,"pattern":"^[^\\/]+$"},"base_image_pinned":{"type":"boolean","const":true},"non_root_user":{"type":"boolean","const":true},"secrets_excluded":{"type":"boolean","const":true},"lint_checked":{"type":"boolean","const":true},"multi_stage":{"type":"boolean","default":false},"exposed_ports":{"type":"array","uniqueItems":true,"items":{"type":"integer","minimum":1,"maximum":65535}}}},"csv.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/csv.schema.json","title":"CSV Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","encoding","has_header_row","column_count","row_count","uniform_row_width"],"properties":{"artifact_type":{"const":"csv"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.csv$"},"mime_type":{"const":"text/csv"},"encoding":{"const":"utf-8"},"delimiter":{"type":"string","enum":[",",";","\t"],"default":","},"has_header_row":{"type":"boolean","const":true},"column_count":{"type":"integer","minimum":1},"row_count":{"type":"integer","minimum":0},"uniform_row_width":{"type":"boolean","const":true}}},"diagram.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/diagram.schema.json","title":"Diagram Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","diagram_engine","diagram_type","title","node_count","edge_count","syntax_validated"],"properties":{"artifact_type":{"type":"string","enum":["mmd","puml"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(mmd|puml)$"},"diagram_engine":{"type":"string","enum":["mermaid","plantuml"]},"diagram_type":{"type":"string","enum":["flowchart","sequence","state","class","er","architecture"]},"title":{"type":"string","minLength":1},"node_count":{"type":"integer","minimum":1},"edge_count":{"type":"integer","minimum":0},"syntax_validated":{"type":"boolean","const":true}}},"docx.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/docx.schema.json","title":"DOCX Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","author","title","sections","smart_quotes_encoded"],"properties":{"artifact_type":{"const":"docx"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.docx$"},"mime_type":{"const":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},"author":{"type":"string","minLength":1},"title":{"type":"string","minLength":1},"smart_quotes_encoded":{"type":"boolean","const":true},"sections":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["heading","paragraph_count"],"properties":{"heading":{"type":"string","minLength":1},"paragraph_count":{"type":"integer","minimum":1}}}}}},"html.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/html.schema.json","title":"HTML Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","lang","has_semantic_landmarks","reduced_motion_supported","wcag_aa_contrast_verified"],"properties":{"artifact_type":{"const":"html"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.html$"},"mime_type":{"const":"text/html"},"title":{"type":"string","minLength":1},"lang":{"type":"string","pattern":"^[a-z]{2}(-[A-Z]{2})?$"},"has_semantic_landmarks":{"type":"boolean","const":true},"reduced_motion_supported":{"type":"boolean","const":true},"wcag_aa_contrast_verified":{"type":"boolean","const":true},"self_contained":{"type":"boolean","default":true}}},"json.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/json.schema.json","title":"Generic JSON Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","record_count","strict_contract"],"properties":{"artifact_type":{"const":"json"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.json$"},"mime_type":{"const":"application/json"},"record_count":{"type":"integer","minimum":0},"strict_contract":{"type":"boolean","const":true},"checksum_sha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"}}},"markdown.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/markdown.schema.json","title":"Markdown Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","single_h1","code_fences_labeled","links_verified"],"properties":{"artifact_type":{"const":"md"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.md$"},"mime_type":{"const":"text/markdown"},"title":{"type":"string","minLength":1},"single_h1":{"type":"boolean","const":true},"code_fences_labeled":{"type":"boolean","const":true},"links_verified":{"type":"boolean","const":true},"frontmatter_present":{"type":"boolean","default":false}}},"media.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/media.schema.json","title":"Media Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","width_px","height_px","optimized"],"properties":{"artifact_type":{"type":"string","enum":["png","jpg","svg","gif","mp4","webm"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(png|jpg|jpeg|svg|gif|mp4|webm)$"},"mime_type":{"type":"string","enum":["image/png","image/jpeg","image/svg+xml","image/gif","video/mp4","video/webm"]},"width_px":{"type":"integer","minimum":1},"height_px":{"type":"integer","minimum":1},"optimized":{"type":"boolean","const":true},"codec":{"type":"string","minLength":1},"duration_seconds":{"type":"number","minimum":0},"frame_count":{"type":"integer","minimum":1},"loop_count":{"type":"integer","minimum":0}}},"notebook.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/notebook.schema.json","title":"Notebook Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","nbformat","kernel_name","cell_count","execution_order_verified","outputs_sanitized"],"properties":{"artifact_type":{"const":"ipynb"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.ipynb$"},"mime_type":{"const":"application/x-ipynb+json"},"nbformat":{"type":"integer","minimum":4,"maximum":5},"kernel_name":{"type":"string","minLength":1},"cell_count":{"type":"integer","minimum":1},"execution_order_verified":{"type":"boolean","const":true},"outputs_sanitized":{"type":"boolean","const":true},"parameterized":{"type":"boolean","default":false}}},"pdf.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/pdf.schema.json","title":"PDF Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","author","page_count","text_selectable"],"properties":{"artifact_type":{"const":"pdf"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.pdf$"},"mime_type":{"const":"application/pdf"},"title":{"type":"string","minLength":1},"author":{"type":"string","minLength":1},"page_count":{"type":"integer","minimum":1},"text_selectable":{"type":"boolean"},"ocr_used":{"type":"boolean","default":false}}},"pptx.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/pptx.schema.json","title":"PPTX Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","author","aspect_ratio","slide_count","slides"],"properties":{"artifact_type":{"const":"pptx"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.pptx$"},"mime_type":{"const":"application/vnd.openxmlformats-officedocument.presentationml.presentation"},"title":{"type":"string","minLength":1},"author":{"type":"string","minLength":1},"aspect_ratio":{"type":"string","enum":["16:9","4:3","16:10"]},"slide_count":{"type":"integer","minimum":1},"slides":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["index","title","layout"],"properties":{"index":{"type":"integer","minimum":1},"title":{"type":"string","minLength":1},"layout":{"type":"string","minLength":1},"has_notes":{"type":"boolean"}}}}}},"prompt_contract.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/prompt_contract.schema.json","title":"Prompt Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","contract_id","role","objectives","constraints","acceptance_criteria","fail_closed"],"properties":{"artifact_type":{"const":"prompt-contract"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"contract_id":{"type":"string","pattern":"^[A-Z0-9_-]+$"},"role":{"type":"string","minLength":1},"objectives":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"constraints":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"acceptance_criteria":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"fail_closed":{"type":"boolean","const":true}}},"qa_gates.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/qa_gates.schema.json","title":"QA Gates Ontology Contract","type":"object","additionalProperties":false,"required":["qa_checks"],"properties":{"qa_checks":{"type":"object","required":["QA_GATE_SHOWCASE_CONTAMINATION"],"additionalProperties":false,"patternProperties":{"^QA_GATE_[A-Z0-9_]+$":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["error_code","description","resolution"],"properties":{"error_code":{"type":"string","pattern":"^ERR_[A-Z0-9_]+$"},"description":{"type":"string","minLength":1},"resolution":{"type":"string","minLength":1}}}}}}}},"router_rules.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/router_rules.schema.json","title":"RouterRulesContract","type":"object","additionalProperties":false,"required":["routing_table","fallback_action"],"properties":{"routing_table":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["node","intent_triggers","output_types","transformation_types","target_skill_ids","playbook_ref","confidence_threshold"],"properties":{"node":{"type":"string","pattern":"^[A-Z0-9_]+$"},"intent_triggers":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"output_types":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"transformation_types":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"target_skill_ids":{"type":"array","minItems":1,"items":{"type":"string","pattern":"^SKILL_[A-Z0-9_]+$"}},"playbook_ref":{"type":"string","pattern":"^\\./spells/playbooks/.+\\.md$"},"confidence_threshold":{"type":"number","minimum":0.01,"maximum":1.0}}}},"fallback_action":{"type":"string","minLength":1}}},"skill_registry.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/skill_registry.schema.json","title":"SkillRegistryContract","type":"object","additionalProperties":false,"required":["version","showcase","skills"],"properties":{"version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"showcase":{"type":"string","minLength":1},"skills":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["skill_id","canonical_name","category","description","playbook_ref","artifact_types","qa_gate_id"],"properties":{"skill_id":{"type":"string","pattern":"^SKILL_[A-Z0-9_]+$"},"canonical_name":{"type":"string","minLength":1},"category":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},"description":{"type":"string","minLength":1},"playbook_ref":{"type":"string","pattern":"^\\./spells/playbooks/.+\\.md$"},"artifact_types":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"qa_gate_id":{"type":"string","pattern":"^QA_GATE_[A-Z0-9_]+$"}}}}}},"skill_sheets_index.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/skill_sheets_index.schema.json","title":"Skill Sheets Index Contract","type":"object","additionalProperties":false,"required":["skill_sheets"],"properties":{"skill_sheets":{"type":"array","minItems":12,"items":{"type":"object","additionalProperties":false,"required":["sheet_id","canonical_name","track","sheet_ref","primary_playbook_ref","focus_code"],"properties":{"sheet_id":{"type":"string","pattern":"^SKILL_SHEET_[A-Z][A-Z0-9_]*$"},"canonical_name":{"type":"string","minLength":1},"track":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},"sheet_ref":{"type":"string","pattern":"^\\./spells/skill_sheets/SKILL_SHEET_[A-Z][A-Z0-9_]*\\.md$"},"primary_playbook_ref":{"type":"string","pattern":"^\\./spells/playbooks/.+\\.md$"},"focus_code":{"type":"string","pattern":"^[A-Z][A-Z0-9-]*-\\d{3}$"}}}}}},"xlsx.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/xlsx.schema.json","title":"XLSX Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","sheet_names","input_color_rgb","formula_color_rgb","contains_formula_errors"],"properties":{"artifact_type":{"const":"xlsx"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.xlsx$"},"mime_type":{"const":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},"sheet_names":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"input_color_rgb":{"const":"0000FF"},"formula_color_rgb":{"const":"000000"},"contains_formula_errors":{"type":"boolean","const":false}}}}}</script>
+  <dialog id="guide">
+    <div class="stack">
+      <div class="row"><h2>Showcase guide</h2><form method="dialog"><button aria-label="Close guide">✕</button></form></div>
+      <p>Each lab runs in your browser with a synthetic example. Reloading resets the lab. Download your work before leaving.</p>
+      <ol class="stack">
+        <li><a href="labs/terrain.html">Compare two rail profiles</a>. Pin a baseline, adjust the track or speed and export the results.</li>
+        <li><a href="labs/evidence.html">Review a source</a>. Check a quote, approve the claim, then issue a revision to see which work must be reviewed again.</li>
+        <li><a href="labs/spec.html">Compile a specification</a>. Try an offline tool with live storage and resolve the conflict.</li>
+      </ol>
+      <p>Open a lab’s JSON artifact in the <a href="#contracts">validator</a> to check its structure. Follow a skill in the <a href="#skill-atlas">atlas</a> or try a request in the <a href="#router-simulator">intent router</a>.</p>
+      <div class="notice muted">Press <kbd>/</kbd> to search the registry. Press <kbd>Esc</kbd> to clear search or close this guide.</div>
+    </div>
+  </dialog>
+  <script type="text/javascript" src="assets/art.js"></script>
+  <script type="text/javascript" src="assets/contracts.js"></script>
+  <script type="text/javascript" src="assets/atlas.js"></script>
+  <script type="text/javascript" src="assets/showcase.js"></script>
+  <script id="showcase-fallback" type="application/json">{"categories_md":"# Category Map\n\ndocuments: authoring and formatting for textual artifacts.\nspreadsheets: tabular models, formulas, and workbook integrity.\npresentations: slide generation and structure normalization.\ndata_serialization: json/csv/xml/yaml/toml data packaging.\ndiagrams: structured visual graph artifacts.\ncode_generation: executable script and source generation.\nmedia_editing: image/video conversion and optimization.\nvalidation_qa: artifact quality and compliance checks.\ntransformation_pipelines: cross-format and staged transformation flows.\nprompt_contracts: structured prompt and instruction contracts.\nskill_authoring: skill creation, metadata, and templates.\nschema_design: schema generation and validation support.\nartifact_routing: deterministic skill routing and dispatch.\nmetacognitive_support: session-state, workflow memory, and correction loops.\n","registry":{"version":"1.0.0","showcase":"2IT_SKILLS","skills":[{"skill_id":"SKILL_DOC_MARKDOWN","canonical_name":"Markdown Document Workflow","category":"documents","description":"Organize a document with one main heading, labeled code blocks and checked links.","playbook_ref":"./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md","artifact_types":["md"],"qa_gate_id":"QA_GATE_FORMATTING_CORE"},{"skill_id":"SKILL_DOC_DOCX","canonical_name":"DOCX Authoring Workflow","category":"documents","description":"Create or edit a Word document with consistent styles, tables, headers and page layout.","playbook_ref":"./spells/playbooks/SKILL_DOC_WORD_DOCX.md","artifact_types":["docx"],"qa_gate_id":"QA_GATE_FORMATTING_CORE"},{"skill_id":"SKILL_DOC_PDF","canonical_name":"PDF Precision Workflow","category":"documents","description":"Produce a PDF with selectable text, document metadata and predictable pagination.","playbook_ref":"./spells/playbooks/SKILL_AUTOMATED_PRECISION_PDF.md","artifact_types":["pdf"],"qa_gate_id":"QA_GATE_PDF_USABILITY"},{"skill_id":"SKILL_DATA_JSON","canonical_name":"JSON Contract Workflow","category":"data_serialization","description":"Export structured records and check their shape, record count and file metadata.","playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","artifact_types":["json"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_DATA_CSV","canonical_name":"CSV Export Workflow","category":"data_serialization","description":"Prepare a delimited table and check its headers, row widths and encoding.","playbook_ref":"./spells/playbooks/SKILL_STRUCTURED_CSV_EXPORT.md","artifact_types":["csv"],"qa_gate_id":"QA_GATE_STRUCTURE_CONSISTENCY"},{"skill_id":"SKILL_CONFIG_YAML","canonical_name":"YAML Configuration Workflow","category":"data_serialization","description":"Strict YAML configuration authoring and schema validation workflow.","playbook_ref":"./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md","artifact_types":["yaml","yml"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_CONFIG_TOML","canonical_name":"TOML Configuration Workflow","category":"data_serialization","description":"Minimalist TOML package and build configuration validation workflow.","playbook_ref":"./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md","artifact_types":["toml"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_DATA_XLSX","canonical_name":"Spreadsheet Modeling Workflow","category":"spreadsheets","description":"Build a workbook that separates inputs from formulas and checks calculation errors.","playbook_ref":"./spells/playbooks/SKILL_XLSX_FILE.md","artifact_types":["xlsx"],"qa_gate_id":"QA_GATE_SPREADSHEET_RELIABILITY"},{"skill_id":"SKILL_PRESENTATION_PPTX","canonical_name":"PPTX Generation Workflow","category":"presentations","description":"Organize a slide deck with readable titles, body content and consistent layouts.","playbook_ref":"./spells/playbooks/SKILL_PPTX_SKILL.md","artifact_types":["pptx"],"qa_gate_id":"QA_GATE_PRESENTATION_READINESS"},{"skill_id":"SKILL_DIAGRAM_MERMAID","canonical_name":"Mermaid Diagram Workflow","category":"diagrams","description":"Describe a graph in Mermaid and check its syntax and connections.","playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md","artifact_types":["mmd"],"qa_gate_id":"QA_GATE_DIAGRAM_VALIDITY"},{"skill_id":"SKILL_DIAGRAM_PLANTUML","canonical_name":"PlantUML Diagram Workflow","category":"diagrams","description":"Model a system or sequence as a PlantUML diagram and check the relationships.","playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_PLANTUML_AUTOGEN.md","artifact_types":["puml"],"qa_gate_id":"QA_GATE_DIAGRAM_VALIDITY"},{"skill_id":"SKILL_CODE_PYTHON","canonical_name":"Python Code Workflow","category":"code_generation","description":"Prepare a Python script with an entry point, dependencies and a syntax check.","playbook_ref":"./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md","artifact_types":["py"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_CODE_BASH","canonical_name":"Bash Code Workflow","category":"code_generation","description":"Write a shell script and check its syntax, inputs and execution requirements.","playbook_ref":"./spells/playbooks/SKILL_CODE_BASH_GENERAL.md","artifact_types":["sh"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_CODE_DOCKER","canonical_name":"Container Packaging Workflow","category":"code_generation","description":"Hardened container and compose packaging workflow for reproducible builds.","playbook_ref":"./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md","artifact_types":["docker","compose"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_CODE_NOTEBOOK","canonical_name":"Jupyter Notebook Workflow","category":"code_generation","description":"Cell-based notebook generation workflow combining Python, markdown, and metadata.","playbook_ref":"./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md","artifact_types":["ipynb"],"qa_gate_id":"QA_GATE_CODE_QUALITY"},{"skill_id":"SKILL_MEDIA_IMAGE","canonical_name":"Image Optimization Workflow","category":"media_editing","description":"Choose an image format and dimensions for the target display or document.","playbook_ref":"./spells/playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md","artifact_types":["png","jpg","svg"],"qa_gate_id":"QA_GATE_MEDIA_OUTPUT"},{"skill_id":"SKILL_MEDIA_GIF","canonical_name":"Animated GIF Workflow","category":"media_editing","description":"Looping animation extraction and palette optimization workflow for UI feedback.","playbook_ref":"./spells/playbooks/SKILL_IMAGE_GIF_OPTIMIZE.md","artifact_types":["gif"],"qa_gate_id":"QA_GATE_MEDIA_OUTPUT"},{"skill_id":"SKILL_MEDIA_VIDEO","canonical_name":"Video Optimization Workflow","category":"media_editing","description":"Prepare a video export with a supported codec, dimensions and container.","playbook_ref":"./spells/playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md","artifact_types":["mp4","webm"],"qa_gate_id":"QA_GATE_MEDIA_OUTPUT"},{"skill_id":"SKILL_SCHEMA_DESIGN","canonical_name":"Schema Design Workflow","category":"schema_design","description":"Define data types, required fields and reusable constraints for an API or JSON document.","playbook_ref":"./spells/playbooks/SKILL_OPENAPI_SPEC.md","artifact_types":["json-schema","openapi"],"qa_gate_id":"QA_GATE_SCHEMA_COMPLIANCE"},{"skill_id":"SKILL_PROMPT_CONTRACT","canonical_name":"Prompt Contract Workflow","category":"prompt_contracts","description":"State the role, goals, constraints and acceptance criteria for a model task.","playbook_ref":"./spells/playbooks/SKILL_LLM_SESSION_STATE.md","artifact_types":["prompt-contract"],"qa_gate_id":"QA_GATE_PROMPT_CONTRACT"},{"skill_id":"SKILL_ROUTING_ARTIFACT","canonical_name":"Artifact Routing Workflow","category":"artifact_routing","description":"Select a rendering path for an HTML document and check the output format.","playbook_ref":"./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md","artifact_types":["html"],"qa_gate_id":"QA_GATE_ROUTING_COHERENCE"},{"skill_id":"SKILL_VALIDATION_QA","canonical_name":"Validation and QA Workflow","category":"validation_qa","description":"Check an artifact against its contract and report any unresolved policy violations.","playbook_ref":"./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md","artifact_types":["validation-report","qa-gate"],"qa_gate_id":"QA_GATE_SHOWCASE_CONTAMINATION"},{"skill_id":"SKILL_TRANSFORM_PIPELINE","canonical_name":"Artifact Transformation Pipeline","category":"transformation_pipelines","description":"Convert structured documents or package a bundle while preserving data and encoding.","playbook_ref":"./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md","artifact_types":["html","xml","zip"],"qa_gate_id":"QA_GATE_TRANSFORMATION_INTEGRITY"},{"skill_id":"SKILL_SKILL_AUTHORING","canonical_name":"Skill Authoring Workflow","category":"skill_authoring","description":"Create a skill definition and align its playbook, execution sheet and registry entry.","playbook_ref":"./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md","artifact_types":["md","skill-template"],"qa_gate_id":"QA_GATE_SKILL_AUTHORING"},{"skill_id":"SKILL_METACOGNITIVE_SUPPORT","canonical_name":"Metacognitive Session Workflow","category":"metacognitive_support","description":"Capture open questions, corrections and verified decisions before resuming a task.","playbook_ref":"./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md","artifact_types":["session-state","correction-log"],"qa_gate_id":"QA_GATE_METACOGNITIVE_STATE"},{"skill_id":"SKILL_EVIDENCE_REVIEW","canonical_name":"Evidence ledger","category":"validation_qa","description":"Trace a claim to a current source, verify the excerpt and review dependent quantities after a revision.","playbook_ref":"./spells/playbooks/SKILL_EVIDENCE_REVIEW.md","artifact_types":["evidence-review"],"qa_gate_id":"QA_GATE_EVIDENCE_REVIEW"},{"skill_id":"SKILL_SPEC_COMPILE","canonical_name":"Spec compiler","category":"prompt_contracts","description":"Compile a product brief into a specification with compatible constraints and testable acceptance criteria.","playbook_ref":"./spells/playbooks/SKILL_SPEC_COMPILE.md","artifact_types":["specification"],"qa_gate_id":"QA_GATE_SPEC_COMPILE"},{"skill_id":"SKILL_SCENARIO_MODEL","canonical_name":"Scenario modeling","category":"transformation_pipelines","description":"Compare model inputs against a baseline and export the assumptions, units and computed outputs.","playbook_ref":"./spells/playbooks/SKILL_SCENARIO_MODEL.md","artifact_types":["scenario-model"],"qa_gate_id":"QA_GATE_SCENARIO_MODEL"}]},"router":{"routing_table":[{"node":"DOCUMENT_OUTPUTS","intent_triggers":["document","docx","markdown","report","pdf","formatting"],"output_types":["docx","md","pdf"],"transformation_types":["author","convert","normalize","summarize"],"target_skill_ids":["SKILL_DOC_DOCX","SKILL_DOC_MARKDOWN","SKILL_DOC_PDF"],"playbook_ref":"./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md","confidence_threshold":0.82},{"node":"TABULAR_AND_SERIALIZED_DATA","intent_triggers":["spreadsheet","xlsx","csv","json","yaml","yml","toml","config","serialize","schema"],"output_types":["xlsx","csv","json","yaml","yml","toml","json-schema","openapi"],"transformation_types":["transform","validate","export"],"target_skill_ids":["SKILL_DATA_XLSX","SKILL_DATA_CSV","SKILL_DATA_JSON","SKILL_CONFIG_YAML","SKILL_CONFIG_TOML","SKILL_SCHEMA_DESIGN"],"playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","confidence_threshold":0.84},{"node":"VISUAL_AND_PRESENTATION_ARTIFACTS","intent_triggers":["slides","presentation","diagram","mermaid","plantuml","image","gif","animation","video"],"output_types":["pptx","mmd","puml","png","gif","mp4","jpg","svg","webm"],"transformation_types":["generate","render","optimize"],"target_skill_ids":["SKILL_PRESENTATION_PPTX","SKILL_DIAGRAM_MERMAID","SKILL_DIAGRAM_PLANTUML","SKILL_MEDIA_IMAGE","SKILL_MEDIA_GIF","SKILL_MEDIA_VIDEO"],"playbook_ref":"./spells/playbooks/SKILL_PPTX_SKILL.md","confidence_threshold":0.8},{"node":"CODE_AND_WORKFLOW_AUTOMATION","intent_triggers":["python","bash","script","automation","docker","container","compose","notebook","ipynb","prompt contract","workflow"],"output_types":["py","sh","docker","compose","ipynb","prompt-contract","html"],"transformation_types":["generate","refactor","validate"],"target_skill_ids":["SKILL_CODE_PYTHON","SKILL_CODE_BASH","SKILL_CODE_DOCKER","SKILL_CODE_NOTEBOOK","SKILL_PROMPT_CONTRACT","SKILL_ROUTING_ARTIFACT"],"playbook_ref":"./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md","confidence_threshold":0.81},{"node":"TRANSFORMATION_PIPELINES","intent_triggers":["html","xml","zip","archive","bundle","pipeline","package","cross-format"],"output_types":["html","xml","zip"],"transformation_types":["convert","package","normalize","transform"],"target_skill_ids":["SKILL_TRANSFORM_PIPELINE","SKILL_ROUTING_ARTIFACT"],"playbook_ref":"./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md","confidence_threshold":0.81},{"node":"GOVERNANCE_AND_METACOGNITION","intent_triggers":["qa","validation","audit","policy","template","author skill","skill sheet","session state","workflow memory","correction loop"],"output_types":["validation-report","qa-gate","skill-template","session-state","correction-log"],"transformation_types":["validate","audit","author","checkpoint"],"target_skill_ids":["SKILL_VALIDATION_QA","SKILL_SKILL_AUTHORING","SKILL_METACOGNITIVE_SUPPORT"],"playbook_ref":"./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md","confidence_threshold":0.8},{"node":"EVIDENCE_REVIEW","intent_triggers":["evidence review","evidence ledger","citation audit","source review","check citations","verify a claim"],"output_types":["evidence-review"],"transformation_types":["audit","verify","review"],"target_skill_ids":["SKILL_EVIDENCE_REVIEW"],"playbook_ref":"./spells/playbooks/SKILL_EVIDENCE_REVIEW.md","confidence_threshold":0.8},{"node":"SPEC_COMPILE","intent_triggers":["specification","spec compiler","product spec","compile a spec","technical brief"],"output_types":["specification"],"transformation_types":["compile","define","check"],"target_skill_ids":["SKILL_SPEC_COMPILE"],"playbook_ref":"./spells/playbooks/SKILL_SPEC_COMPILE.md","confidence_threshold":0.8},{"node":"SCENARIO_MODEL","intent_triggers":["scenario model","terrain","simulation","sensitivity analysis","compare scenarios"],"output_types":["scenario-model"],"transformation_types":["simulate","model","compare"],"target_skill_ids":["SKILL_SCENARIO_MODEL"],"playbook_ref":"./spells/playbooks/SKILL_SCENARIO_MODEL.md","confidence_threshold":0.8}],"fallback_action":"REQUEST_CLARIFICATION_WITH_EXPECTED_OUTPUT_TYPE"},"qa_gates":{"qa_checks":{"QA_GATE_FORMATTING_CORE":[{"error_code":"ERR_FORMAT_001","description":"Artifact formatting contract is incomplete.","resolution":"Apply format-specific template rules and regenerate."}],"QA_GATE_PDF_USABILITY":[{"error_code":"ERR_PDF_001","description":"PDF lacks selectable text or metadata fields.","resolution":"Generate with text layer and required metadata."}],"QA_GATE_SCHEMA_COMPLIANCE":[{"error_code":"ERR_SCHEMA_001","description":"Output fails schema validation.","resolution":"Validate against schema and remove non-contract fields."}],"QA_GATE_STRUCTURE_CONSISTENCY":[{"error_code":"ERR_STRUCT_001","description":"Tabular structure has inconsistent headers or row shape.","resolution":"Normalize columns and ensure consistent row width."}],"QA_GATE_SPREADSHEET_RELIABILITY":[{"error_code":"ERR_XLSX_001","description":"Spreadsheet formula or style reliability checks failed.","resolution":"Rebuild formulas and apply style consistency pass."}],"QA_GATE_PRESENTATION_READINESS":[{"error_code":"ERR_PPT_001","description":"Presentation structure is incomplete or unreadable.","resolution":"Enforce title/body hierarchy and slide consistency."}],"QA_GATE_DIAGRAM_VALIDITY":[{"error_code":"ERR_DIAGRAM_001","description":"Diagram syntax or graph completeness failed.","resolution":"Validate syntax and ensure required nodes/edges exist."}],"QA_GATE_CODE_QUALITY":[{"error_code":"ERR_CODE_001","description":"Generated code contains unresolved placeholders or invalid syntax.","resolution":"Run syntax checks and remove placeholder tokens."}],"QA_GATE_MEDIA_OUTPUT":[{"error_code":"ERR_MEDIA_001","description":"Media artifact has unsupported encoding or dimensions.","resolution":"Export using supported codec/profile and normalized sizing."}],"QA_GATE_PROMPT_CONTRACT":[{"error_code":"ERR_PROMPT_001","description":"Prompt contract omitted roles, constraints, or acceptance criteria.","resolution":"Rebuild prompt contract with full control sections."}],"QA_GATE_ROUTING_COHERENCE":[{"error_code":"ERR_ROUTE_001","description":"Routing metadata does not align with selected artifact type.","resolution":"Recalculate route using output type and transformation type."}],"QA_GATE_SHOWCASE_CONTAMINATION":[{"error_code":"ERR_POLICY_001","description":"Forbidden domain contamination terms detected in public-facing files.","resolution":"Replace contaminated language with domain-neutral showcase framing."}],"QA_GATE_TRANSFORMATION_INTEGRITY":[{"error_code":"ERR_TRANSFORM_001","description":"Transformed artifact lost structural fidelity or required encoding metadata.","resolution":"Verify source-to-target schema mapping, UTF-8 encoding, and output checksums."}],"QA_GATE_SKILL_AUTHORING":[{"error_code":"ERR_AUTHOR_001","description":"Skill definition omitted template contract sections or violates naming normalization.","resolution":"Populate all SKILL_TEMPLATE.md sections and align registry, sheet, and router identifiers."}],"QA_GATE_METACOGNITIVE_STATE":[{"error_code":"ERR_META_001","description":"Session state checkpoint is missing unresolved constraint or correction history.","resolution":"Rehydrate active registers and record explicit verification status before synthesis."}],"QA_GATE_EVIDENCE_REVIEW":[{"error_code":"ERR_EVIDENCE_001","description":"An excerpt, interpretation or downstream quantity is stale or unverified.","resolution":"Check the current revision, reconcile the claim and obtain a new human decision."}],"QA_GATE_SPEC_COMPILE":[{"error_code":"ERR_SPEC_001","description":"Conflicting constraints or incomplete acceptance criteria block the specification.","resolution":"Resolve the conflicting choices with the author and regenerate the acceptance tests."}],"QA_GATE_SCENARIO_MODEL":[{"error_code":"ERR_MODEL_001","description":"A scenario lacks a baseline, units or a reproducible calculation.","resolution":"Specify model assumptions and units, then recompute both scenarios using the same definitions."}]}},"sheets_index":{"skill_sheets":[{"sheet_id":"SKILL_SHEET_DOCUMENT_MARKDOWN","canonical_name":"Document Markdown","track":"documents","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DOCUMENT_MARKDOWN.md","primary_playbook_ref":"./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md","focus_code":"DOC-TRANSFORM-001"},{"sheet_id":"SKILL_SHEET_DOCUMENT_DOCX","canonical_name":"Document Docx","track":"documents","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DOCUMENT_DOCX.md","primary_playbook_ref":"./spells/playbooks/SKILL_DOC_WORD_DOCX.md","focus_code":"DOC-TRANSFORM-002"},{"sheet_id":"SKILL_SHEET_DOCUMENT_PDF","canonical_name":"Document Pdf","track":"documents","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DOCUMENT_PDF.md","primary_playbook_ref":"./spells/playbooks/SKILL_AUTOMATED_PRECISION_PDF.md","focus_code":"DOC-TRANSFORM-003"},{"sheet_id":"SKILL_SHEET_DATA_JSON","canonical_name":"Data Json","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DATA_JSON.md","primary_playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","focus_code":"DATA-STRUCT-001"},{"sheet_id":"SKILL_SHEET_DATA_CSV","canonical_name":"Data Csv","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DATA_CSV.md","primary_playbook_ref":"./spells/playbooks/SKILL_STRUCTURED_CSV_EXPORT.md","focus_code":"DATA-STRUCT-002"},{"sheet_id":"SKILL_SHEET_CONFIG_YAML","canonical_name":"Config Yaml","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CONFIG_YAML.md","primary_playbook_ref":"./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md","focus_code":"DATA-STRUCT-004"},{"sheet_id":"SKILL_SHEET_CONFIG_TOML","canonical_name":"Config Toml","track":"data_serialization","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CONFIG_TOML.md","primary_playbook_ref":"./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md","focus_code":"DATA-STRUCT-005"},{"sheet_id":"SKILL_SHEET_DATA_XLSX","canonical_name":"Data Xlsx","track":"spreadsheets","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DATA_XLSX.md","primary_playbook_ref":"./spells/playbooks/SKILL_XLSX_FILE.md","focus_code":"DATA-STRUCT-003"},{"sheet_id":"SKILL_SHEET_PRESENTATION_PPTX","canonical_name":"Presentation Pptx","track":"presentations","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_PRESENTATION_PPTX.md","primary_playbook_ref":"./spells/playbooks/SKILL_PPTX_SKILL.md","focus_code":"PRES-PIPE-001"},{"sheet_id":"SKILL_SHEET_DIAGRAM_MERMAID","canonical_name":"Diagram Mermaid","track":"diagrams","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DIAGRAM_MERMAID.md","primary_playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md","focus_code":"DIAG-PIPE-001"},{"sheet_id":"SKILL_SHEET_DIAGRAM_PLANTUML","canonical_name":"Diagram Plantuml","track":"diagrams","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_DIAGRAM_PLANTUML.md","primary_playbook_ref":"./spells/playbooks/SKILL_DIAGRAM_PLANTUML_AUTOGEN.md","focus_code":"DIAG-PIPE-002"},{"sheet_id":"SKILL_SHEET_CODE_PYTHON","canonical_name":"Code Python","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_PYTHON.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md","focus_code":"CODE-PIPE-001"},{"sheet_id":"SKILL_SHEET_CODE_BASH","canonical_name":"Code Bash","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_BASH.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_BASH_GENERAL.md","focus_code":"CODE-PIPE-002"},{"sheet_id":"SKILL_SHEET_CODE_DOCKER","canonical_name":"Code Docker","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_DOCKER.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md","focus_code":"CODE-PIPE-003"},{"sheet_id":"SKILL_SHEET_CODE_NOTEBOOK","canonical_name":"Code Notebook","track":"code_generation","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_CODE_NOTEBOOK.md","primary_playbook_ref":"./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md","focus_code":"CODE-PIPE-004"},{"sheet_id":"SKILL_SHEET_MEDIA_IMAGE","canonical_name":"Media Image","track":"media_editing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_MEDIA_IMAGE.md","primary_playbook_ref":"./spells/playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md","focus_code":"MEDIA-PIPE-001"},{"sheet_id":"SKILL_SHEET_MEDIA_VIDEO","canonical_name":"Media Video","track":"media_editing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_MEDIA_VIDEO.md","primary_playbook_ref":"./spells/playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md","focus_code":"MEDIA-PIPE-002"},{"sheet_id":"SKILL_SHEET_MEDIA_GIF","canonical_name":"Media Gif","track":"media_editing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_MEDIA_GIF.md","primary_playbook_ref":"./spells/playbooks/SKILL_IMAGE_GIF_OPTIMIZE.md","focus_code":"MEDIA-PIPE-003"},{"sheet_id":"SKILL_SHEET_SCHEMA_DESIGN","canonical_name":"Schema Design","track":"schema_design","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SCHEMA_DESIGN.md","primary_playbook_ref":"./spells/playbooks/SKILL_OPENAPI_SPEC.md","focus_code":"SCHEMA-PIPE-001"},{"sheet_id":"SKILL_SHEET_SCHEMA_JSON","canonical_name":"Schema Json","track":"schema_design","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SCHEMA_JSON.md","primary_playbook_ref":"./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md","focus_code":"SCHEMA-PIPE-002"},{"sheet_id":"SKILL_SHEET_ROUTING_ARTIFACT","canonical_name":"Routing Artifact","track":"artifact_routing","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_ROUTING_ARTIFACT.md","primary_playbook_ref":"./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md","focus_code":"ROUTE-PIPE-001"},{"sheet_id":"SKILL_SHEET_PROMPT_CONTRACT","canonical_name":"Prompt Contract","track":"prompt_contracts","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_PROMPT_CONTRACT.md","primary_playbook_ref":"./spells/playbooks/SKILL_LLM_SESSION_STATE.md","focus_code":"PROMPT-PIPE-001"},{"sheet_id":"SKILL_SHEET_TRANSFORM_HTML","canonical_name":"Transform Html","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_TRANSFORM_HTML.md","primary_playbook_ref":"./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md","focus_code":"TRANSFORM-001"},{"sheet_id":"SKILL_SHEET_TRANSFORM_XML","canonical_name":"Transform Xml","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_TRANSFORM_XML.md","primary_playbook_ref":"./spells/playbooks/SKILL_STRUCTURED_XML_EXPORT.md","focus_code":"TRANSFORM-002"},{"sheet_id":"SKILL_SHEET_TRANSFORM_ARCHIVE","canonical_name":"Transform Archive","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_TRANSFORM_ARCHIVE.md","primary_playbook_ref":"./spells/playbooks/SKILL_ZIP_ARCHIVE.md","focus_code":"TRANSFORM-003"},{"sheet_id":"SKILL_SHEET_VALIDATION_QA","canonical_name":"Validation Qa","track":"validation_qa","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_VALIDATION_QA.md","primary_playbook_ref":"./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md","focus_code":"VALIDATE-001"},{"sheet_id":"SKILL_SHEET_SKILL_AUTHORING","canonical_name":"Skill Authoring","track":"skill_authoring","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SKILL_AUTHORING.md","primary_playbook_ref":"./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md","focus_code":"AUTHOR-001"},{"sheet_id":"SKILL_SHEET_METACOGNITIVE_SUPPORT","canonical_name":"Metacognitive Support","track":"metacognitive_support","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_METACOGNITIVE_SUPPORT.md","primary_playbook_ref":"./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md","focus_code":"META-PIPE-001"},{"sheet_id":"SKILL_SHEET_EVIDENCE_REVIEW","canonical_name":"Evidence ledger","track":"validation_qa","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_EVIDENCE_REVIEW.md","primary_playbook_ref":"./spells/playbooks/SKILL_EVIDENCE_REVIEW.md","focus_code":"EVIDENCE-001"},{"sheet_id":"SKILL_SHEET_SPEC_COMPILE","canonical_name":"Spec compiler","track":"prompt_contracts","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SPEC_COMPILE.md","primary_playbook_ref":"./spells/playbooks/SKILL_SPEC_COMPILE.md","focus_code":"SPEC-001"},{"sheet_id":"SKILL_SHEET_SCENARIO_MODEL","canonical_name":"Scenario modeling","track":"transformation_pipelines","sheet_ref":"./spells/skill_sheets/SKILL_SHEET_SCENARIO_MODEL.md","primary_playbook_ref":"./spells/playbooks/SKILL_SCENARIO_MODEL.md","focus_code":"MODEL-001"}]},"aliases":{"docx":["docx","word"],"md":["md","markdown"],"pdf":["pdf"],"xlsx":["xlsx","spreadsheet","workbook","excel"],"csv":["csv"],"json":["json"],"yaml":["yaml"],"yml":["yml"],"toml":["toml"],"pptx":["pptx","slides","presentation","deck"],"mmd":["mmd","mermaid"],"puml":["puml","plantuml"],"png":["png","image"],"jpg":["jpg","jpeg"],"svg":["svg","vector"],"gif":["gif","animated gif"],"mp4":["mp4","video"],"webm":["webm"],"py":["py","python"],"sh":["sh","bash","shell"],"docker":["docker","container","containerize"],"compose":["compose","docker-compose"],"ipynb":["ipynb","notebook","jupyter notebook"],"prompt-contract":["prompt-contract","prompt contract"],"html":["html","webpage"],"json-schema":["json-schema","json schema","schema"],"openapi":["openapi","swagger","api schema"],"validation-report":["validation-report","validation report","qa report"],"qa-gate":["qa-gate","qa gate"],"skill-template":["skill-template","skill template","skill sheet"],"session-state":["session-state","session state","workflow memory"],"correction-log":["correction-log","correction log","correction loop"],"evidence-review":["evidence-review","evidence review","evidence ledger","citation audit","source review","check citations","verify a claim"],"specification":["specification","spec compiler","compile a spec","product spec","technical brief"],"scenario-model":["scenario-model","scenario model","terrain","simulation","sensitivity analysis","compare scenarios"]},"formats":{"bash":"code.schema.json","compose":"container.schema.json","csv":"csv.schema.json","docker":"container.schema.json","docx":"docx.schema.json","evidence-review":"evidence_review.schema.json","gif":"media.schema.json","html":"html.schema.json","ini":"config.schema.json","ipynb":"notebook.schema.json","jpeg":"media.schema.json","jpg":"media.schema.json","json":"json.schema.json","markdown":"markdown.schema.json","md":"markdown.schema.json","mermaid":"diagram.schema.json","mmd":"diagram.schema.json","mp4":"media.schema.json","pdf":"pdf.schema.json","plantuml":"diagram.schema.json","png":"media.schema.json","pptx":"pptx.schema.json","prompt-contract":"prompt_contract.schema.json","puml":"diagram.schema.json","py":"code.schema.json","python":"code.schema.json","scenario-model":"scenario_model.schema.json","sh":"code.schema.json","specification":"specification.schema.json","svg":"media.schema.json","toml":"config.schema.json","webm":"media.schema.json","xlsx":"xlsx.schema.json","yaml":"config.schema.json","yml":"config.schema.json"},"labs":{"evidence-review":"evidence","scenario-model":"terrain","specification":"spec"},"version":"4.0.0","schemas":{"artifact_envelope.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.example/schemas/artifact_envelope.schema.json","title":"ArtifactEnvelope","type":"object","required":["skill_id","artifact_type","payload","validation"],"properties":{"skill_id":{"type":"string","description":"Skill identifier used to generate this artifact."},"artifact_type":{"type":"string","description":"Output artifact type, for example docx, pdf, xlsx, json."},"payload":{"description":"Artifact content or structured payload.","type":["object","array","string","number","boolean","null"]},"validation":{"type":"object","required":["qa_gates_checked","status"],"properties":{"qa_gates_checked":{"type":"array","items":{"type":"string"}},"status":{"type":"string","enum":["pass","warn","fail"]},"notes":{"type":"array","items":{"type":"string"}}},"additionalProperties":false},"trace":{"type":"object","properties":{"created_at":{"type":"string","format":"date-time"},"model":{"type":"string"},"manifest_version":{"type":"string"}},"additionalProperties":false}},"additionalProperties":false},"code.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/code.schema.json","title":"Code Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","language","entrypoint","syntax_checked","unresolved_placeholders","dependencies"],"properties":{"artifact_type":{"type":"string","enum":["py","sh"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(py|sh)$"},"language":{"type":"string","enum":["python","bash"]},"entrypoint":{"type":"string","minLength":1},"syntax_checked":{"type":"boolean","const":true},"unresolved_placeholders":{"type":"boolean","const":false},"dependencies":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}}}},"config.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/config.schema.json","title":"Config Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","syntax_validated","tabs_forbidden","secrets_redacted"],"properties":{"artifact_type":{"type":"string","enum":["yaml","yml","toml","ini"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(ya?ml|toml|ini)$"},"mime_type":{"type":"string","enum":["application/yaml","application/toml","text/plain"]},"syntax_validated":{"type":"boolean","const":true},"tabs_forbidden":{"type":"boolean","const":true},"secrets_redacted":{"type":"boolean","const":true},"schema_validated":{"type":"boolean","default":false},"top_level_keys":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}}}},"container.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/container.schema.json","title":"Container Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","base_image_pinned","non_root_user","secrets_excluded","lint_checked"],"properties":{"artifact_type":{"type":"string","enum":["docker","compose"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","minLength":1,"pattern":"^[^\\/]+$"},"base_image_pinned":{"type":"boolean","const":true},"non_root_user":{"type":"boolean","const":true},"secrets_excluded":{"type":"boolean","const":true},"lint_checked":{"type":"boolean","const":true},"multi_stage":{"type":"boolean","default":false},"exposed_ports":{"type":"array","uniqueItems":true,"items":{"type":"integer","minimum":1,"maximum":65535}}}},"csv.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/csv.schema.json","title":"CSV Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","encoding","has_header_row","column_count","row_count","uniform_row_width"],"properties":{"artifact_type":{"const":"csv"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.csv$"},"mime_type":{"const":"text/csv"},"encoding":{"const":"utf-8"},"delimiter":{"type":"string","enum":[",",";","\t"],"default":","},"has_header_row":{"type":"boolean","const":true},"column_count":{"type":"integer","minimum":1},"row_count":{"type":"integer","minimum":0},"uniform_row_width":{"type":"boolean","const":true}}},"diagram.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/diagram.schema.json","title":"Diagram Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","diagram_engine","diagram_type","title","node_count","edge_count","syntax_validated"],"properties":{"artifact_type":{"type":"string","enum":["mmd","puml"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(mmd|puml)$"},"diagram_engine":{"type":"string","enum":["mermaid","plantuml"]},"diagram_type":{"type":"string","enum":["flowchart","sequence","state","class","er","architecture"]},"title":{"type":"string","minLength":1},"node_count":{"type":"integer","minimum":1},"edge_count":{"type":"integer","minimum":0},"syntax_validated":{"type":"boolean","const":true}}},"docx.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/docx.schema.json","title":"DOCX Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","author","title","sections","smart_quotes_encoded"],"properties":{"artifact_type":{"const":"docx"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.docx$"},"mime_type":{"const":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},"author":{"type":"string","minLength":1},"title":{"type":"string","minLength":1},"smart_quotes_encoded":{"type":"boolean","const":true},"sections":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["heading","paragraph_count"],"properties":{"heading":{"type":"string","minLength":1},"paragraph_count":{"type":"integer","minimum":1}}}}}},"evidence_review.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/evidence_review.schema.json","title":"Evidence Review Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","source","claim","exact_match","human_approved","tasks","history"],"properties":{"artifact_type":{"const":"evidence-review"},"schema_version":{"const":"1.0.0"},"source":{"type":"object","additionalProperties":false,"required":["id","revision","locator","quote"],"properties":{"id":{"type":"string","minLength":1},"revision":{"type":"string","minLength":1},"locator":{"type":"string","minLength":1},"quote":{"type":"string","minLength":1}}},"claim":{"type":"object","additionalProperties":false,"required":["text","quantity","unit"],"properties":{"text":{"type":"string","minLength":1},"quantity":{"type":"integer","minimum":1},"unit":{"type":"string","minLength":1}}},"exact_match":{"type":"boolean","const":true},"human_approved":{"type":"boolean","const":true},"tasks":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","depends_on","owner","quantity","unit","calculation"],"properties":{"id":{"type":"string","minLength":1},"depends_on":{"type":"string","minLength":1},"owner":{"type":"string","minLength":1},"calculation":{"type":"string","minLength":1},"quantity":{"type":"integer","minimum":1},"unit":{"type":"string","minLength":1}}}},"history":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["revision","event"],"properties":{"revision":{"type":"string","minLength":1},"event":{"type":"string","enum":["issued","edited","restaged","mismatch","matched","approved","reopened"]}}}}}},"html.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/html.schema.json","title":"HTML Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","lang","has_semantic_landmarks","reduced_motion_supported","wcag_aa_contrast_verified"],"properties":{"artifact_type":{"const":"html"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.html$"},"mime_type":{"const":"text/html"},"title":{"type":"string","minLength":1},"lang":{"type":"string","pattern":"^[a-z]{2}(-[A-Z]{2})?$"},"has_semantic_landmarks":{"type":"boolean","const":true},"reduced_motion_supported":{"type":"boolean","const":true},"wcag_aa_contrast_verified":{"type":"boolean","const":true},"self_contained":{"type":"boolean","default":true}}},"json.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/json.schema.json","title":"Generic JSON Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","record_count","strict_contract"],"properties":{"artifact_type":{"const":"json"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.json$"},"mime_type":{"const":"application/json"},"record_count":{"type":"integer","minimum":0},"strict_contract":{"type":"boolean","const":true},"checksum_sha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"}}},"markdown.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/markdown.schema.json","title":"Markdown Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","single_h1","code_fences_labeled","links_verified"],"properties":{"artifact_type":{"const":"md"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.md$"},"mime_type":{"const":"text/markdown"},"title":{"type":"string","minLength":1},"single_h1":{"type":"boolean","const":true},"code_fences_labeled":{"type":"boolean","const":true},"links_verified":{"type":"boolean","const":true},"frontmatter_present":{"type":"boolean","default":false}}},"media.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/media.schema.json","title":"Media Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","width_px","height_px","optimized"],"properties":{"artifact_type":{"type":"string","enum":["png","jpg","svg","gif","mp4","webm"]},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.(png|jpg|jpeg|svg|gif|mp4|webm)$"},"mime_type":{"type":"string","enum":["image/png","image/jpeg","image/svg+xml","image/gif","video/mp4","video/webm"]},"width_px":{"type":"integer","minimum":1},"height_px":{"type":"integer","minimum":1},"optimized":{"type":"boolean","const":true},"codec":{"type":"string","minLength":1},"duration_seconds":{"type":"number","minimum":0},"frame_count":{"type":"integer","minimum":1},"loop_count":{"type":"integer","minimum":0}}},"notebook.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/notebook.schema.json","title":"Notebook Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","nbformat","kernel_name","cell_count","execution_order_verified","outputs_sanitized"],"properties":{"artifact_type":{"const":"ipynb"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.ipynb$"},"mime_type":{"const":"application/x-ipynb+json"},"nbformat":{"type":"integer","minimum":4,"maximum":5},"kernel_name":{"type":"string","minLength":1},"cell_count":{"type":"integer","minimum":1},"execution_order_verified":{"type":"boolean","const":true},"outputs_sanitized":{"type":"boolean","const":true},"parameterized":{"type":"boolean","default":false}}},"pdf.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/pdf.schema.json","title":"PDF Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","author","page_count","text_selectable"],"properties":{"artifact_type":{"const":"pdf"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.pdf$"},"mime_type":{"const":"application/pdf"},"title":{"type":"string","minLength":1},"author":{"type":"string","minLength":1},"page_count":{"type":"integer","minimum":1},"text_selectable":{"type":"boolean"},"ocr_used":{"type":"boolean","default":false}}},"pptx.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/pptx.schema.json","title":"PPTX Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","title","author","aspect_ratio","slide_count","slides"],"properties":{"artifact_type":{"const":"pptx"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.pptx$"},"mime_type":{"const":"application/vnd.openxmlformats-officedocument.presentationml.presentation"},"title":{"type":"string","minLength":1},"author":{"type":"string","minLength":1},"aspect_ratio":{"type":"string","enum":["16:9","4:3","16:10"]},"slide_count":{"type":"integer","minimum":1},"slides":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["index","title","layout"],"properties":{"index":{"type":"integer","minimum":1},"title":{"type":"string","minLength":1},"layout":{"type":"string","minLength":1},"has_notes":{"type":"boolean"}}}}}},"prompt_contract.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/prompt_contract.schema.json","title":"Prompt Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","contract_id","role","objectives","constraints","acceptance_criteria","fail_closed"],"properties":{"artifact_type":{"const":"prompt-contract"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"contract_id":{"type":"string","pattern":"^[A-Z0-9_-]+$"},"role":{"type":"string","minLength":1},"objectives":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"constraints":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"acceptance_criteria":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"fail_closed":{"type":"boolean","const":true}}},"qa_gates.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/qa_gates.schema.json","title":"QA Gates Ontology Contract","type":"object","additionalProperties":false,"required":["qa_checks"],"properties":{"qa_checks":{"type":"object","required":["QA_GATE_SHOWCASE_CONTAMINATION"],"additionalProperties":false,"patternProperties":{"^QA_GATE_[A-Z0-9_]+$":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["error_code","description","resolution"],"properties":{"error_code":{"type":"string","pattern":"^ERR_[A-Z0-9_]+$"},"description":{"type":"string","minLength":1},"resolution":{"type":"string","minLength":1}}}}}}}},"router_rules.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/router_rules.schema.json","title":"RouterRulesContract","type":"object","additionalProperties":false,"required":["routing_table","fallback_action"],"properties":{"routing_table":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["node","intent_triggers","output_types","transformation_types","target_skill_ids","playbook_ref","confidence_threshold"],"properties":{"node":{"type":"string","pattern":"^[A-Z0-9_]+$"},"intent_triggers":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"output_types":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"transformation_types":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"target_skill_ids":{"type":"array","minItems":1,"items":{"type":"string","pattern":"^SKILL_[A-Z0-9_]+$"}},"playbook_ref":{"type":"string","pattern":"^\\./spells/playbooks/.+\\.md$"},"confidence_threshold":{"type":"number","minimum":0.01,"maximum":1.0}}}},"fallback_action":{"type":"string","minLength":1}}},"scenario_model.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/scenario_model.schema.json","title":"Scenario Comparison Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","model_id","assumptions","scenarios"],"properties":{"artifact_type":{"const":"scenario-model"},"schema_version":{"const":"1.0.0"},"model_id":{"type":"string","minLength":1},"assumptions":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"scenarios":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["label","inputs","outputs"],"properties":{"label":{"type":"string","minLength":1},"inputs":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","value","unit"],"properties":{"name":{"type":"string","minLength":1},"value":{"type":"number"},"unit":{"type":"string","minLength":1}}}},"outputs":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","value","unit"],"properties":{"name":{"type":"string","minLength":1},"value":{"type":"number"},"unit":{"type":"string","minLength":1}}}}}}}}},"skill_registry.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/skill_registry.schema.json","title":"SkillRegistryContract","type":"object","additionalProperties":false,"required":["version","showcase","skills"],"properties":{"version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"showcase":{"type":"string","minLength":1},"skills":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["skill_id","canonical_name","category","description","playbook_ref","artifact_types","qa_gate_id"],"properties":{"skill_id":{"type":"string","pattern":"^SKILL_[A-Z0-9_]+$"},"canonical_name":{"type":"string","minLength":1},"category":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},"description":{"type":"string","minLength":1},"playbook_ref":{"type":"string","pattern":"^\\./spells/playbooks/.+\\.md$"},"artifact_types":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"qa_gate_id":{"type":"string","pattern":"^QA_GATE_[A-Z0-9_]+$"}}}}}},"skill_sheets_index.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/skill_sheets_index.schema.json","title":"Skill Sheets Index Contract","type":"object","additionalProperties":false,"required":["skill_sheets"],"properties":{"skill_sheets":{"type":"array","minItems":12,"items":{"type":"object","additionalProperties":false,"required":["sheet_id","canonical_name","track","sheet_ref","primary_playbook_ref","focus_code"],"properties":{"sheet_id":{"type":"string","pattern":"^SKILL_SHEET_[A-Z][A-Z0-9_]*$"},"canonical_name":{"type":"string","minLength":1},"track":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},"sheet_ref":{"type":"string","pattern":"^\\./spells/skill_sheets/SKILL_SHEET_[A-Z][A-Z0-9_]*\\.md$"},"primary_playbook_ref":{"type":"string","pattern":"^\\./spells/playbooks/.+\\.md$"},"focus_code":{"type":"string","pattern":"^[A-Z][A-Z0-9-]*-\\d{3}$"}}}}}},"specification.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://showcase.local/schemas/specification.schema.json","title":"Product Specification Contract","description":"A product brief with implementation choices and executable acceptance steps. Check compatibility in the compiler before export.","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","title","objective","stack","architecture","storage","identity","max_bundle_kb","exclusions","acceptance_criteria"],"properties":{"artifact_type":{"const":"specification"},"schema_version":{"const":"1.0.0"},"title":{"type":"string","pattern":"\\S","maxLength":80},"objective":{"type":"string","pattern":"\\S","maxLength":300},"stack":{"type":"string","pattern":"\\S"},"architecture":{"enum":["Offline HTML file","Hosted web app"]},"storage":{"enum":["Local JSON file","Live database"]},"identity":{"enum":["No sign-in","Online SSO"]},"max_bundle_kb":{"description":"Maximum uncompressed client assets for the first load in decimal kilobytes.","type":"integer","minimum":1,"maximum":100000},"exclusions":{"type":"array","minItems":1,"items":{"type":"string","pattern":"\\S"}},"acceptance_criteria":{"type":"array","minItems":5,"items":{"type":"string","pattern":"\\S"}}}},"xlsx.schema.json":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://aces.local/schemas/xlsx.schema.json","title":"XLSX Artifact Contract","type":"object","additionalProperties":false,"required":["artifact_type","schema_version","file_name","mime_type","sheet_names","input_color_rgb","formula_color_rgb","contains_formula_errors"],"properties":{"artifact_type":{"const":"xlsx"},"schema_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},"file_name":{"type":"string","pattern":"^[^\\/]+\\.xlsx$"},"mime_type":{"const":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},"sheet_names":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"input_color_rgb":{"const":"0000FF"},"formula_color_rgb":{"const":"000000"},"contains_formula_errors":{"type":"boolean","const":false}}}}}</script>
   <script>
     (function () {
       'use strict';
@@ -1184,11 +429,13 @@
           const schemaEntries = await Promise.all(
             schemaNames.map(async (name) => {
               const res = await fetch('./schemas/' + name);
-              return [name, res.ok ? await res.json() : fallback.schemas[name]];
+              if (!res.ok) throw new Error('Incomplete schema set');
+              return [name, await res.json()];
             })
           );
           return {
             bundle: {
+              ...fallback,
               categories_md: await categoriesRes.text(),
               registry: await registryRes.json(),
               router: await routerRes.json(),
@@ -1204,57 +451,88 @@
       }
 
       function normalizeTokens(text) {
-        return String(text || '')
-          .toLowerCase()
-          .replace(/[^a-z0-9_-]+/g, ' ')
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
+        const words = text.toLowerCase().match(/[a-z0-9_-]+/g) || [];
+        return new Set([...words, ...words.flatMap(word => word.split('-'))]);
       }
 
-      function matchesTerm(promptLower, promptTokens, candidate) {
-        const term = String(candidate || '').toLowerCase().trim();
-        if (!term) return false;
-        if (term.includes(' ')) {
-          if (promptLower.includes(term)) return true;
-          const parts = term.split(/\s+/);
-          return parts.every((part) => promptTokens.some((tok) => tok === part || tok.startsWith(part)));
+      // Match the output side of a conversion before scoring the source formats.
+      function destination(prompt, nodes, aliases) {
+        const terms = new Map();
+        for (const kind of nodes.flatMap(n => n.output_types)) {
+          for (const alias of aliases[kind] || [kind]) terms.set(alias, kind);
         }
-        return promptTokens.some((tok) => tok === term || (term.length >= 4 && tok.startsWith(term)) || (tok.length >= 4 && term.startsWith(tok)));
+        const choices = [...terms.keys()].sort((a,b) => b.length - a.length)
+          .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        if (!choices) return '';
+        const pattern = new RegExp('(?<![a-z0-9])(?:' + choices + ')(?![a-z0-9])', 'g');
+        function mentions(text) {
+          const all = text.match(pattern) || [];
+          const specific = all.filter(m => !['image','video','schema'].includes(m));
+          return [...new Set((specific.length ? specific : all).map(m => terms.get(m)))];
+        }
+        const arrowParts = prompt.split(/->|→/);
+        const convMatch = /\b(?:convert|transform|export|translate)\b/.exec(prompt);
+        const conversion = arrowParts.length > 1 || Boolean(convMatch);
+        if (arrowParts.length > 1) {
+          const afterArrow = arrowParts.at(-1).split(/\b(?:to|into|as)\b/)[0];
+          const targets = mentions(afterArrow.split(/\bfrom\b/)[0]);
+          if (targets.length || mentions(arrowParts.at(-2)).length) {
+            return targets.length === 1 ? targets[0] : null;
+          }
+        }
+        const clause = convMatch ? prompt.slice(convMatch.index) : prompt;
+        const parts = clause.split(/\b(?:to|into|as)\b/);
+        if (parts.length > 1) {
+          if (/\bfrom\b/.test(parts[0])) {
+            const beforeFirstFrom = mentions(parts[0].split(/\bfrom\b/)[0]);
+            if (beforeFirstFrom.length) {
+              return beforeFirstFrom.length === 1 ? beforeFirstFrom[0] : null;
+            }
+          }
+          const firstTargets = mentions(parts[1].split(/\bfrom\b/)[0]);
+          if (firstTargets.length) {
+            return firstTargets.length === 1 ? firstTargets[0] : null;
+          }
+          if (conversion && mentions(parts[0]).length) {
+            return null;
+          }
+          for (const segment of parts.slice(2)) {
+            const segTargets = mentions(segment.split(/\bfrom\b/)[0]);
+            if (segTargets.length) {
+              return segTargets.length === 1 ? segTargets[0] : null;
+            }
+          }
+        }
+        const fromParts = clause.split(/\bfrom\b/);
+        const names = fromParts.length > 1 ? mentions(fromParts[0]) : mentions(prompt);
+        if (names.length === 1) return names[0];
+        return conversion && (names.length > 1 || fromParts.length > 1) ? null : '';
       }
 
-      function scoreRouterNode(prompt, node) {
-        const lower = String(prompt || '').toLowerCase();
-        const tokens = normalizeTokens(lower);
-        const triggers = (node.intent_triggers || []).filter((t) => matchesTerm(lower, tokens, t));
-        const outputs = (node.output_types || []).filter((t) => matchesTerm(lower, tokens, t));
-        const transforms = (node.transformation_types || []).filter((t) => matchesTerm(lower, tokens, t));
-
-        let confidence = 0;
-        if (triggers.length > 0 && outputs.length > 0) {
-          confidence = 0.50 + 0.18 * Math.min(triggers.length, 2) + 0.08 * Math.min(outputs.length, 2) + 0.06 * Math.min(transforms.length, 2);
-        } else if (triggers.length > 0) {
-          confidence = 0.54 + 0.16 * Math.min(triggers.length, 2) + 0.14 * Math.min(transforms.length, 2);
-        } else if (outputs.length > 0) {
-          confidence = 0.50 + 0.22 * Math.min(outputs.length, 2) + 0.12 * Math.min(transforms.length, 2);
-        } else if (transforms.length > 0) {
-          confidence = 0.35 + 0.10 * Math.min(transforms.length, 2);
-        }
-        confidence = Math.min(1, Number(confidence.toFixed(2)));
-        const threshold = Number(node.confidence_threshold || 0.8);
-        return {
-          node,
-          triggers,
-          outputs,
-          transforms,
-          confidence,
-          threshold,
-          passes: confidence >= threshold
-        };
+      function scoreRouterNode(prompt, node, aliases = {}, output = '') {
+        const lower = prompt.toLowerCase();
+        const words = normalizeTokens(lower);
+        const match = term => /[ -]/.test(term)
+          ? new RegExp('(?<![a-z0-9])' + term + '(?![a-z0-9])').test(lower)
+          : words.has(term);
+        const triggers = node.intent_triggers.filter(match);
+        const transforms = node.transformation_types.filter(match);
+        const outputs = node.output_types.filter(kind => output
+          ? output === kind : (aliases[kind] || [kind]).some(match));
+        const triggerScore = triggers.length ? Math.min(.76, .62 + .14*(triggers.length-1)) : 0;
+        const actionScore = transforms.length ? Math.min(.12, .08+.04*(transforms.length-1)) : 0;
+        let score = triggerScore + actionScore + (outputs.length ? .2 : 0);
+        if (output) score = outputs.length
+          ? .85 + .05*Math.min(triggers.length,2) + (transforms.length ? .05 : 0) : score*.25;
+        const confidence = Math.min(1, Number(score.toFixed(4)));
+        const threshold = node.confidence_threshold;
+        return {node, triggers, outputs, transforms, confidence, threshold,
+          passes: output !== null && confidence >= threshold};
       }
 
       function renderTelemetry(mode) {
         const { registry, router, qa_gates, sheets_index, schemas } = state.data;
+        $('manifest-badge').textContent = '2IT Skills Showcase · v' + state.data.version;
         $('data-source-badge').textContent = mode;
         $('stat-skills').textContent = String((registry.skills || []).length);
         $('stat-categories').textContent = String(state.categories.length);
@@ -1264,481 +542,37 @@
         $('stat-schemas').textContent = String(Object.keys(schemas || {}).length);
       }
 
-      const ARTIFACT_TYPE_ALIASES = {
-        docx: ['docx', 'word'],
-        md: ['md', 'markdown'],
-        pdf: ['pdf'],
-        xlsx: ['xlsx', 'spreadsheet', 'workbook', 'excel'],
-        csv: ['csv'],
-        json: ['json'],
-        yaml: ['yaml', 'yml'],
-        yml: ['yml', 'yaml'],
-        toml: ['toml'],
-        pptx: ['pptx', 'slides', 'presentation', 'deck'],
-        mmd: ['mmd', 'mermaid'],
-        puml: ['puml', 'plantuml'],
-        png: ['png', 'image'],
-        jpg: ['jpg', 'jpeg', 'image'],
-        svg: ['svg', 'vector'],
-        gif: ['gif', 'animated gif'],
-        mp4: ['mp4', 'video'],
-        webm: ['webm', 'video'],
-        py: ['py', 'python'],
-        sh: ['sh', 'bash', 'shell'],
-        docker: ['docker', 'container', 'containerize'],
-        compose: ['compose', 'docker-compose'],
-        ipynb: ['ipynb', 'notebook', 'jupyter notebook'],
-        'prompt-contract': ['prompt-contract', 'prompt contract'],
-        html: ['html', 'webpage'],
-        'json-schema': ['json-schema', 'json schema', 'schema'],
-        openapi: ['openapi', 'swagger']
-      };
-
-      const ARTIFACT_SCHEMA_FILES = {
-        docx: 'docx.schema.json',
-        pdf: 'pdf.schema.json',
-        xlsx: 'xlsx.schema.json',
-        json: 'json.schema.json',
-        yaml: 'config.schema.json',
-        yml: 'config.schema.json',
-        toml: 'config.schema.json',
-        ini: 'config.schema.json',
-        csv: 'csv.schema.json',
-        html: 'html.schema.json',
-        md: 'markdown.schema.json',
-        markdown: 'markdown.schema.json',
-        pptx: 'pptx.schema.json',
-        mmd: 'diagram.schema.json',
-        puml: 'diagram.schema.json',
-        py: 'code.schema.json',
-        sh: 'code.schema.json',
-        python: 'code.schema.json',
-        bash: 'code.schema.json',
-        docker: 'container.schema.json',
-        compose: 'container.schema.json',
-        ipynb: 'notebook.schema.json',
-        png: 'media.schema.json',
-        jpg: 'media.schema.json',
-        jpeg: 'media.schema.json',
-        svg: 'media.schema.json',
-        gif: 'media.schema.json',
-        mp4: 'media.schema.json',
-        webm: 'media.schema.json',
-        'prompt-contract': 'prompt_contract.schema.json'
-      };
-
-      function resolveSkillForNode(node, prompt, matchedOutputs) {
-        const skills = state.data.registry.skills || [];
-        const skillMap = new Map(skills.map((s) => [s.skill_id, s]));
-        const lower = String(prompt || '').toLowerCase();
-        const tokens = normalizeTokens(lower);
-        const matchedLower = new Set((matchedOutputs || []).map((m) => String(m).toLowerCase()));
-        const compositeTargets = new Set(['ipynb', 'docker', 'compose', 'prompt-contract', 'json-schema', 'openapi']);
-
-        const ranked = [];
-        (node.target_skill_ids || []).forEach((sid, idx) => {
-          const skill = skillMap.get(sid);
-          if (!skill) return;
-          let specificity = 0;
-          let bestOutput = null;
-          for (const rawAt of skill.artifact_types || []) {
-            const at = String(rawAt).toLowerCase();
-            const aliases = ARTIFACT_TYPE_ALIASES[at] || [at];
-            const aliasMatched = aliases.some((alias) => matchesTerm(lower, tokens, alias));
-            if (matchedLower.has(at) || aliasMatched) {
-              specificity += 40;
-              if (compositeTargets.has(at)) specificity += 20;
-              if (!bestOutput) bestOutput = rawAt;
-            }
-            for (const alias of aliases) {
-              if (matchesTerm(lower, tokens, alias)) {
-                specificity += alias.includes(' ') || alias.includes('-') ? 90 : 25;
-                break;
-              }
-            }
-          }
-          const nameWords = String(skill.canonical_name || '').toLowerCase().match(/[a-z0-9]+/g) || [];
-          for (const word of nameWords) {
-            if (tokens.includes(word) && word !== 'workflow' && word !== 'generation' && word !== 'artifact') {
-              specificity += 8;
-            }
-          }
-          ranked.push({ specificity, idx, skill, bestOutput });
-        });
-
-        ranked.sort((a, b) => b.specificity - a.specificity || a.idx - b.idx);
-        const topEntry = ranked.length ? ranked[0] : null;
-        if (!topEntry) return null;
-
-        const selected = topEntry.skill;
-        const selectedOutput =
-          topEntry.bestOutput ||
-          (selected.artifact_types || []).find((at) => matchedLower.has(String(at).toLowerCase())) ||
-          (selected.artifact_types || ['json'])[0];
-        return { selected, selectedOutput };
-      }
-
-      function selectSkillSheet(skill) {
-        if (!skill) return null;
-        const sheets = (state.data.sheets_index || {}).skill_sheets || [];
-        return (
-          sheets.find((sh) => sh.primary_playbook_ref === skill.playbook_ref && sh.track === skill.category) ||
-          sheets.find((sh) => sh.primary_playbook_ref === skill.playbook_ref) ||
-          sheets.find((sh) => sh.track === skill.category) ||
-          null
-        );
-      }
-
-      function resolveSchemaNameForType(artifactType) {
-        const key = String(artifactType || '').toLowerCase();
-        const candidate = ARTIFACT_SCHEMA_FILES[key];
-        const schemas = state.data.schemas || {};
-        if (candidate && schemas[candidate]) return candidate;
-        return 'artifact_envelope.schema.json';
-      }
-
-      function buildSamplePayloadForType(artifactType) {
-        const t = String(artifactType || 'json').toLowerCase();
-        if (t === 'json') {
-          return {
-            artifact_type: 'json',
-            schema_version: '1.0.0',
-            file_name: 'export.json',
-            mime_type: 'application/json',
-            record_count: 3,
-            strict_contract: true
-          };
-        }
-        if (t === 'csv') {
-          return {
-            artifact_type: 'csv',
-            schema_version: '1.0.0',
-            file_name: 'metrics.csv',
-            mime_type: 'text/csv',
-            encoding: 'utf-8',
-            delimiter: ',',
-            has_header_row: true,
-            column_count: 4,
-            row_count: 24,
-            uniform_row_width: true
-          };
-        }
-        if (t === 'yaml' || t === 'yml' || t === 'toml' || t === 'ini') {
-          const ext = t === 'toml' ? 'toml' : t === 'ini' ? 'ini' : 'yaml';
-          const mime = t === 'toml' ? 'application/toml' : t === 'ini' ? 'text/plain' : 'application/yaml';
-          return {
-            artifact_type: t,
-            schema_version: '1.0.0',
-            file_name: `config.${ext}`,
-            mime_type: mime,
-            syntax_validated: true,
-            tabs_forbidden: true,
-            secrets_redacted: true,
-            schema_validated: true
-          };
-        }
-        if (t === 'xlsx') {
-          return {
-            artifact_type: 'xlsx',
-            schema_version: '1.0.0',
-            file_name: 'model.xlsx',
-            mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            sheet_names: ['Summary', 'Inputs'],
-            input_color_rgb: '0000FF',
-            formula_color_rgb: '000000',
-            contains_formula_errors: false
-          };
-        }
-        if (t === 'md' || t === 'markdown') {
-          return {
-            artifact_type: 'md',
-            schema_version: '1.0.0',
-            file_name: 'GUIDE.md',
-            mime_type: 'text/markdown',
-            title: 'Showcase Workflow Guide',
-            single_h1: true,
-            code_fences_labeled: true,
-            links_verified: true
-          };
-        }
-        if (t === 'docx') {
-          return {
-            artifact_type: 'docx',
-            schema_version: '1.0.0',
-            file_name: 'summary.docx',
-            mime_type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            author: '2IT Systems',
-            title: 'Artifact Summary',
-            smart_quotes_encoded: true,
-            sections: [{ heading: 'Overview', paragraph_count: 3 }]
-          };
-        }
-        if (t === 'pdf') {
-          return {
-            artifact_type: 'pdf',
-            schema_version: '1.0.0',
-            file_name: 'brief.pdf',
-            mime_type: 'application/pdf',
-            title: 'Technical Brief',
-            author: '2IT Systems',
-            page_count: 4,
-            text_selectable: true
-          };
-        }
-        if (t === 'html') {
-          return {
-            artifact_type: 'html',
-            schema_version: '1.0.0',
-            file_name: 'showcase.html',
-            mime_type: 'text/html',
-            title: 'Showcase Artifact',
-            lang: 'en',
-            has_semantic_landmarks: true,
-            reduced_motion_supported: true,
-            wcag_aa_contrast_verified: true,
-            self_contained: true
-          };
-        }
-        if (t === 'pptx') {
-          return {
-            artifact_type: 'pptx',
-            schema_version: '1.0.0',
-            file_name: 'overview.pptx',
-            mime_type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-            title: 'Architecture Overview',
-            author: '2IT Systems',
-            aspect_ratio: '16:9',
-            slide_count: 2,
-            slides: [
-              { index: 1, title: 'Title Slide', layout: 'title', has_notes: true },
-              { index: 2, title: 'Execution Loop', layout: 'two_column', has_notes: false }
-            ]
-          };
-        }
-        if (t === 'mmd' || t === 'puml') {
-          return {
-            artifact_type: t,
-            schema_version: '1.0.0',
-            file_name: `pipeline.${t}`,
-            diagram_engine: t === 'puml' ? 'plantuml' : 'mermaid',
-            diagram_type: 'sequence',
-            title: 'Deterministic Routing Loop',
-            node_count: 5,
-            edge_count: 4,
-            syntax_validated: true
-          };
-        }
-        if (t === 'py' || t === 'sh') {
-          return {
-            artifact_type: t,
-            schema_version: '1.0.0',
-            file_name: t === 'sh' ? 'validate.sh' : 'pipeline.py',
-            language: t === 'sh' ? 'bash' : 'python',
-            entrypoint: 'main',
-            syntax_checked: true,
-            unresolved_placeholders: false,
-            dependencies: []
-          };
-        }
-        if (t === 'docker' || t === 'compose') {
-          return {
-            artifact_type: t,
-            schema_version: '1.0.0',
-            file_name: t === 'compose' ? 'compose.yaml' : 'container.spec',
-            base_image_pinned: true,
-            non_root_user: true,
-            secrets_excluded: true,
-            lint_checked: true,
-            multi_stage: true,
-            exposed_ports: [8000]
-          };
-        }
-        if (t === 'ipynb') {
-          return {
-            artifact_type: 'ipynb',
-            schema_version: '1.0.0',
-            file_name: 'analysis.ipynb',
-            mime_type: 'application/x-ipynb+json',
-            nbformat: 4,
-            kernel_name: 'python3',
-            cell_count: 6,
-            execution_order_verified: true,
-            outputs_sanitized: true,
-            parameterized: true
-          };
-        }
-        if (['png', 'jpg', 'svg', 'gif', 'mp4', 'webm'].includes(t)) {
-          const mimes = {
-            png: 'image/png',
-            jpg: 'image/jpeg',
-            svg: 'image/svg+xml',
-            gif: 'image/gif',
-            mp4: 'video/mp4',
-            webm: 'video/webm'
-          };
-          const media = {
-            artifact_type: t,
-            schema_version: '1.0.0',
-            file_name: `asset.${t}`,
-            mime_type: mimes[t],
-            width_px: 1280,
-            height_px: 720,
-            optimized: true
-          };
-          if (t === 'gif') {
-            media.frame_count = 24;
-            media.loop_count = 0;
-          }
-          return media;
-        }
-        if (t === 'prompt-contract') {
-          return {
-            artifact_type: 'prompt-contract',
-            schema_version: '1.0.0',
-            contract_id: 'CONTRACT_01',
-            role: 'Deterministic Validator',
-            objectives: ['Verify artifact contracts'],
-            constraints: ['Fail closed on violations'],
-            acceptance_criteria: ['Schema errors == 0'],
-            fail_closed: true
-          };
-        }
-        return {
-          summary: 'Sample validated showcase artifact',
-          artifact_format: t,
-          items: [{ id: 'ART-001', status: 'verified' }]
-        };
-      }
-
-      function loadScaffoldedEnvelope(skill, outputType, scrollToValidator) {
-        if (!skill) return;
-        const chosenType = outputType || (skill.artifact_types || ['json'])[0];
-        const schemaName = resolveSchemaNameForType(chosenType);
-        const payload = buildSamplePayloadForType(chosenType);
-        const envelope = {
-          skill_id: skill.skill_id,
-          artifact_type: chosenType,
-          payload,
-          validation: {
-            qa_gates_checked: [skill.qa_gate_id, 'QA_GATE_SHOWCASE_CONTAMINATION'],
-            status: 'pass',
-            notes: [`Scaffolded for ${skill.skill_id} against ${schemaName}`]
-          },
-          trace: {
-            created_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
-            model: 'deterministic-router-v4',
-            manifest_version: '4.0.0'
-          }
-        };
-        if (state.data.schemas && state.data.schemas[schemaName]) {
-          state.selectedSchema = schemaName;
-          $('schema-select').value = schemaName;
-          renderSchemaDetails();
-        }
-        $('envelope-input').value = JSON.stringify(envelope, null, 2);
-        validateEnvelopePayload();
-        if (scrollToValidator) {
-          $('contracts').scrollIntoView();
-        }
-      }
-
-      function jumpToSkillInspector(skillId) {
-        state.selectedCategory = 'all';
-        state.selectedArtifact = 'all';
-        state.searchQuery = '';
-        $('skill-search').value = '';
-        $('artifact-filter').value = 'all';
-        state.selectedSkillId = skillId;
-        renderCategoryBar();
-        renderSkillsGrid();
-        renderInspector();
-        $('skill-explorer').scrollIntoView();
-      }
-
       function renderRouting(prompt) {
         const router = state.data.router || {};
         const nodes = router.routing_table || [];
-        const scored = nodes.map((n) => scoreRouterNode(prompt, n)).sort((a, b) => b.confidence - a.confidence);
+        const aliases = state.data.aliases;
+        const output = destination(prompt.toLowerCase(), nodes, aliases);
+        const scored = nodes.map(n => scoreRouterNode(prompt, n, aliases, output))
+          .sort((a,b) => Number(b.passes)-Number(a.passes) || b.confidence-a.confidence ||
+            b.outputs.length-a.outputs.length || b.triggers.length-a.triggers.length);
         const top = scored[0];
         const decisionEl = $('routing-decision');
-
-        if (!prompt.trim() || !top || !top.passes) {
-          const topScoreText = top ? `Highest candidate: ${escapeHtml(top.node.node)} (${top.confidence.toFixed(2)} &lt; ${top.threshold.toFixed(2)})` : 'No candidate matched.';
+        if (!top?.passes) {
           decisionEl.innerHTML = `
-            <div class="status-pill warn">FALLBACK · BELOW THRESHOLD</div>
-            <h3>${escapeHtml(router.fallback_action || 'REQUEST_CLARIFICATION_WITH_EXPECTED_OUTPUT_TYPE')}</h3>
-            <p class="section-desc">${topScoreText}. Supply an explicit artifact format (for example <code>json</code>, <code>yaml</code>, <code>pdf</code>, <code>docker</code>, <code>ipynb</code>, or <code>session-state</code>) to route deterministically.</p>
-          `;
+            <div class="status-pill warn">CLARIFICATION NEEDED</div>
+            <h3>What should the final output be?</h3>
+            <p class="section-desc">${output === null ? 'The destination is ambiguous.' : 'No rule cleared its threshold.'}
+            Name one format or workflow. Try “Convert a CSV to JSON” or “Compile a product spec”.</p>`;
         } else {
-          const resolved = resolveSkillForNode(top.node, prompt, top.outputs);
-          const primarySkill = resolved ? resolved.selected : null;
-          const primaryOutput = resolved ? resolved.selectedOutput : 'json';
-          const primarySheet = selectSkillSheet(primarySkill);
-          const targetSchema = resolveSchemaNameForType(primaryOutput);
-
-          const targetButtons = (top.node.target_skill_ids || [])
-            .map((sid) => {
-              const isPrimary = primarySkill && sid === primarySkill.skill_id;
-              return `<button type="button" class="chip-btn route-skill-jump" data-skill-id="${escapeHtml(sid)}" aria-pressed="${isPrimary}">${escapeHtml(sid)}${isPrimary ? ' ★' : ''}</button>`;
-            })
-            .join('');
-          const signals = [
-            ...top.triggers.map((t) => `<span class="tag accent">trigger: ${escapeHtml(t)}</span>`),
-            ...top.outputs.map((o) => `<span class="tag">output: ${escapeHtml(o)}</span>`),
-            ...top.transforms.map((tr) => `<span class="tag warm">transform: ${escapeHtml(tr)}</span>`)
-          ].join('');
-
-          const pipelineHtml = primarySkill
-            ? `
-              <div class="pipeline-grid" aria-label="Resolved 5-stage execution pipeline">
-                <div class="pipeline-step">
-                  <div class="kv-term">Primary Skill</div>
-                  <div class="pipeline-step-val">${escapeHtml(primarySkill.skill_id)}</div>
-                </div>
-                <div class="pipeline-step">
-                  <div class="kv-term">Matched Sheet</div>
-                  <div class="pipeline-step-val">${escapeHtml(primarySheet ? `${primarySheet.sheet_id} (${primarySheet.focus_code})` : 'None')}</div>
-                </div>
-                <div class="pipeline-step">
-                  <div class="kv-term">Target Schema</div>
-                  <div class="pipeline-step-val">./schemas/${escapeHtml(targetSchema)}</div>
-                </div>
-                <div class="pipeline-step">
-                  <div class="kv-term">QA Gate</div>
-                  <div class="pipeline-step-val">${escapeHtml(primarySkill.qa_gate_id)}</div>
-                </div>
-              </div>
-              <div class="action-row" style="margin-bottom: 12px;">
-                <button type="button" class="primary" id="scaffold-routed-btn">Scaffold &amp; Validate Envelope</button>
-                <button type="button" id="inspect-primary-btn">Inspect ${escapeHtml(primarySkill.skill_id)}</button>
-              </div>
-            `
-            : '';
-
+          const candidates = top.node.target_skill_ids.map(id => state.data.registry.skills.find(s => s.skill_id === id));
+          const matching = candidates.filter(s => s.artifact_types.some(kind => top.outputs.includes(kind)));
+          const skills = matching.length ? matching : candidates;
+          const signals = [...new Set([...top.triggers, ...top.outputs, ...top.transforms])];
+          const lab = output && state.data.labs[output];
           decisionEl.innerHTML = `
-            <div class="status-pill pass">ROUTED · ${top.confidence.toFixed(2)} &ge; ${top.threshold.toFixed(2)}</div>
-            <h3>${escapeHtml(top.node.node)}</h3>
-            <p class="mono-meta" style="margin: 0 0 10px;">Node Playbook: ${escapeHtml(top.node.playbook_ref)} · Output: <strong>${escapeHtml(primaryOutput)}</strong></p>
-            ${pipelineHtml}
-            <div class="kv-term">Node Candidate Skills (click to inspect)</div>
-            <div class="tag-row" style="margin-bottom: 12px;">${targetButtons}</div>
-            <div class="kv-term">Matched Signals</div>
-            <div class="tag-row">${signals}</div>
-          `;
-
-          if (primarySkill) {
-            $('scaffold-routed-btn').addEventListener('click', () => {
-              state.selectedSkillId = primarySkill.skill_id;
-              renderSkillsGrid();
-              renderInspector();
-              loadScaffoldedEnvelope(primarySkill, primaryOutput, true);
-            });
-            $('inspect-primary-btn').addEventListener('click', () => jumpToSkillInspector(primarySkill.skill_id));
-          }
-
-          decisionEl.querySelectorAll('.route-skill-jump').forEach((btn) => {
-            btn.addEventListener('click', () => jumpToSkillInspector(btn.getAttribute('data-skill-id')));
-          });
+            <div class="status-pill pass">ROUTED · ${top.confidence.toFixed(2)} / ${top.threshold.toFixed(2)} threshold</div>
+            <h3>${escapeHtml(top.node.node.replaceAll('_',' '))}</h3>
+            <div class="kv-term">Inspect ${skills.length === 1 ? 'skill' : 'matching skills'}</div>
+            <div class="tag-row">${skills.map(s => `<a class="button" href="#skill-explorer/${escapeHtml(s.skill_id)}">${escapeHtml(s.canonical_name)} →</a>`).join('')}</div>
+            <div class="kv-term">Matched terms</div>
+            <div class="tag-row">${signals.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+            <p class="muted">This route is a plan. No artifact has been generated or checked.</p>
+            ${lab ? `<p style="margin-top:18px"><a class="button primary" href="labs/${lab}.html">Open lab <svg class="icon"><use href="#launch"/></svg></a></p>` : ''}`;
         }
 
         $('node-score-list').innerHTML = scored
@@ -1773,11 +607,6 @@
       }
 
       function renderCategoryBar() {
-        const bar = $('category-bar');
-        const activeCat =
-          document.activeElement && bar.contains(document.activeElement)
-            ? document.activeElement.getAttribute('data-cat')
-            : null;
         const skills = state.data.registry.skills || [];
         const counts = {};
         for (const s of skills) {
@@ -1789,21 +618,18 @@
         for (const cat of state.categories) {
           const count = counts[cat.id] || 0;
           buttons.push(
-            `<button type="button" class="chip-btn" data-cat="${escapeHtml(cat.id)}" title="${escapeHtml(cat.description)}" aria-pressed="${state.selectedCategory === cat.id}">${escapeHtml(cat.id)} (${count})</button>`
+            `<button type="button" class="chip-btn" data-cat="${escapeHtml(cat.id)}" title="${escapeHtml(cat.description)}" aria-pressed="${state.selectedCategory === cat.id}">${escapeHtml(cat.id.replaceAll("_", " "))} (${count})</button>`
           );
         }
+        const bar = $('category-bar');
         bar.innerHTML = buttons.join('');
         bar.querySelectorAll('button').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.selectedCategory = btn.getAttribute('data-cat');
-            renderCategoryBar();
+            for (const item of bar.querySelectorAll('button')) item.setAttribute('aria-pressed',item===btn);
             renderSkillsGrid();
           });
         });
-        if (activeCat) {
-          const targetBtn = bar.querySelector(`button[data-cat="${CSS.escape(activeCat)}"]`);
-          if (targetBtn) targetBtn.focus();
-        }
       }
 
       function getFilteredSkills() {
@@ -1819,22 +645,13 @@
       }
 
       function renderSkillsGrid() {
-        const grid = $('skills-grid');
-        const activeSkillId =
-          document.activeElement && grid.contains(document.activeElement)
-            ? document.activeElement.getAttribute('data-skill-id')
-            : null;
         const allSkills = state.data.registry.skills || [];
         const filtered = getFilteredSkills();
-        $('results-status').textContent = `Showing ${filtered.length} of ${allSkills.length} registered skills across ${state.categories.length} categories.`;
+        $('results-status').textContent = `Showing ${filtered.length} of ${allSkills.length} skills`;
 
+        $('skill-inspector').hidden = !filtered.length;
         if (!filtered.length) {
-          grid.innerHTML = '<div class="empty-state">No skills matched the current filter criteria. Try clearing search or choosing All categories.</div>';
-          $('skill-inspector').innerHTML = `
-            <span class="skill-id">NO MATCH</span>
-            <h3 style="margin-top: 4px;">No active skill selected</h3>
-            <p class="section-desc">Adjust your search term, artifact filter, or category selection to inspect a registered skill contract.</p>
-          `;
+          $('skills-grid').innerHTML = '<div class="empty-state">No skills matched the current filter criteria. Try clearing search or choosing All categories.</div>';
           return;
         }
 
@@ -1843,7 +660,7 @@
           renderInspector();
         }
 
-        grid.innerHTML = filtered
+        $('skills-grid').innerHTML = filtered
           .map((skill) => {
             const selected = skill.skill_id === state.selectedSkillId;
             const tags = (skill.artifact_types || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('');
@@ -1851,7 +668,7 @@
               <button type="button" class="skill-card" data-skill-id="${escapeHtml(skill.skill_id)}" aria-pressed="${selected}">
                 <div class="skill-card-top">
                   <span class="skill-id">${escapeHtml(skill.skill_id)}</span>
-                  <span class="tag accent">${escapeHtml(skill.category)}</span>
+                  <span class="tag accent">${escapeHtml(skill.category.replaceAll("_", " "))}</span>
                 </div>
                 <div class="skill-title">${escapeHtml(skill.canonical_name)}</div>
                 <p class="skill-desc">${escapeHtml(skill.description)}</p>
@@ -1861,18 +678,14 @@
           })
           .join('');
 
-        grid.querySelectorAll('.skill-card').forEach((card) => {
+        $('skills-grid').querySelectorAll('.skill-card').forEach((card) => {
           card.addEventListener('click', () => {
             state.selectedSkillId = card.getAttribute('data-skill-id');
-            renderSkillsGrid();
+            for (const item of $('skills-grid').querySelectorAll('.skill-card')) item.setAttribute('aria-pressed', item === card);
             renderInspector();
+            if (matchMedia('(max-width:740px)').matches) $('skill-inspector').scrollIntoView({block:'start'});
           });
         });
-
-        if (activeSkillId) {
-          const targetCard = grid.querySelector(`.skill-card[data-skill-id="${CSS.escape(activeSkillId)}"]`);
-          if (targetCard) targetCard.focus();
-        }
       }
 
       function renderInspector() {
@@ -1881,31 +694,21 @@
         if (!skill) return;
 
         const categoryInfo = state.categories.find((c) => c.id === skill.category);
-        const primarySheet = selectSkillSheet(skill);
-        const trackSheets = (state.data.sheets_index.skill_sheets || []).filter((sh) => sh.track === skill.category);
-        const orderedSheets = primarySheet
-          ? [primarySheet, ...trackSheets.filter((sh) => sh.sheet_id !== primarySheet.sheet_id)]
-          : trackSheets;
+        const sheets = state.data.sheets_index.skill_sheets.filter(sh => sh.primary_playbook_ref === skill.playbook_ref && sh.track === skill.category);
+        const lab = state.data.labs[skill.artifact_types[0]];
         const qaList = (state.data.qa_gates.qa_checks || {})[skill.qa_gate_id] || [];
         const routeNodes = (state.data.router.routing_table || []).filter((n) => (n.target_skill_ids || []).includes(skill.skill_id));
-        const primaryType = (skill.artifact_types || ['json'])[0];
-        const cliCmd = `python3 scripts/route_intent.py --prompt "${skill.canonical_name}" --output-type ${primaryType} --emit-envelope --json`;
 
-        const sheetsHtml = orderedSheets.length
-          ? orderedSheets
-              .map((sh) => {
-                const isPrimary = primarySheet && sh.sheet_id === primarySheet.sheet_id;
-                return `
+        const sheetsHtml = sheets.length
+          ? sheets
+              .map(
+                (sh) => `
                   <div class="sheet-pill">
-                    <span>
-                      <strong>${escapeHtml(sh.sheet_id)}</strong>
-                      ${isPrimary ? '<span class="tag accent" style="margin-left:4px;">Primary</span>' : ''}
-                      <br /><span class="mono-meta">${escapeHtml(sh.sheet_ref)}</span>
-                    </span>
+                    <span><strong>${escapeHtml(sh.sheet_id)}</strong><br /><a href="${escapeHtml(sh.sheet_ref)}">Open sheet →</a></span>
                     <span class="tag warm">${escapeHtml(sh.focus_code)}</span>
                   </div>
-                `;
-              })
+                `
+              )
               .join('')
           : '<p class="mono-meta">No category sheet matched.</p>';
 
@@ -1926,12 +729,8 @@
           <span class="skill-id">${escapeHtml(skill.skill_id)}</span>
           <h3 style="margin-top: 4px;">${escapeHtml(skill.canonical_name)}</h3>
           <p class="section-desc">${escapeHtml(skill.description)}</p>
-          <div class="action-row" style="margin-top: 12px;">
-            <button type="button" class="primary" id="inspector-scaffold-btn">Scaffold Envelope</button>
-            <button type="button" id="inspector-copy-cli-btn">Copy CLI Command</button>
-          </div>
-          <div class="copy-feedback" id="inspector-copy-feedback" aria-live="polite"></div>
 
+          ${lab ? `<a class="button primary" style="margin-top:16px" href="labs/${lab}.html">Open lab <svg class="icon"><use href="#launch"/></svg></a>` : ''}
           <div class="inspector-block">
             <dl class="kv-list">
               <div class="kv-item">
@@ -1940,11 +739,7 @@
               </div>
               <div class="kv-item">
                 <dt class="kv-term">Playbook Reference</dt>
-                <dd class="kv-val mono-meta">${escapeHtml(skill.playbook_ref)}</dd>
-              </div>
-              <div class="kv-item">
-                <dt class="kv-term">Target Schema</dt>
-                <dd class="kv-val mono-meta">./schemas/${escapeHtml(resolveSchemaNameForType(primaryType))}</dd>
+                <dd class="kv-val mono-meta"><a href="${escapeHtml(skill.playbook_ref)}">${escapeHtml(skill.playbook_ref)}</a></dd>
               </div>
               <div class="kv-item">
                 <dt class="kv-term">Routing Nodes</dt>
@@ -1971,21 +766,6 @@
             </div>
           </div>
         `;
-
-        $('inspector-scaffold-btn').addEventListener('click', () => loadScaffoldedEnvelope(skill, primaryType, true));
-        $('inspector-copy-cli-btn').addEventListener('click', async () => {
-          const feedbackEl = $('inspector-copy-feedback');
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(cliCmd);
-              feedbackEl.textContent = 'Copied CLI command to clipboard.';
-            } else {
-              feedbackEl.textContent = cliCmd;
-            }
-          } catch (_err) {
-            feedbackEl.textContent = cliCmd;
-          }
-        });
       }
 
       function renderLoopTabs() {
@@ -2001,14 +781,11 @@
             state.activeLoopIndex = Number(tab.getAttribute('data-index'));
             renderLoopTabs();
             renderLoopPanel();
-            $('tab-' + LOOP_STAGES[state.activeLoopIndex].id).focus();
           });
           tab.addEventListener('keydown', (e) => {
             let next = null;
             if (e.key === 'ArrowRight') next = (state.activeLoopIndex + 1) % LOOP_STAGES.length;
             if (e.key === 'ArrowLeft') next = (state.activeLoopIndex - 1 + LOOP_STAGES.length) % LOOP_STAGES.length;
-            if (e.key === 'Home') next = 0;
-            if (e.key === 'End') next = LOOP_STAGES.length - 1;
             if (next !== null) {
               e.preventDefault();
               state.activeLoopIndex = next;
@@ -2043,36 +820,14 @@
         renderSchemaDetails();
       }
 
-      function inferSampleTypeForSchema(schemaName) {
-        const map = {
-          'code.schema.json': 'py',
-          'config.schema.json': 'yaml',
-          'container.schema.json': 'docker',
-          'csv.schema.json': 'csv',
-          'diagram.schema.json': 'mmd',
-          'docx.schema.json': 'docx',
-          'html.schema.json': 'html',
-          'json.schema.json': 'json',
-          'markdown.schema.json': 'md',
-          'media.schema.json': 'gif',
-          'notebook.schema.json': 'ipynb',
-          'pdf.schema.json': 'pdf',
-          'pptx.schema.json': 'pptx',
-          'prompt_contract.schema.json': 'prompt-contract',
-          'xlsx.schema.json': 'xlsx'
-        };
-        return map[schemaName] || null;
-      }
-
       function renderSchemaDetails() {
         const schema = (state.data.schemas || {})[state.selectedSchema];
         if (!schema) return;
         const required = schema.required || [];
         const props = schema.properties || {};
-        const sampleType = inferSampleTypeForSchema(state.selectedSchema);
         const propItems = Object.entries(props)
           .map(([key, def]) => {
-            const typeLabel = def.const !== undefined ? `const: ${JSON.stringify(def.const)}` : Array.isArray(def.type) ? def.type.join(' | ') : def.type || 'any';
+            const typeLabel = 'const' in def ? `const: ${JSON.stringify(def.const)}` : Array.isArray(def.type) ? def.type.join(' | ') : def.type || 'any';
             const reqTag = required.includes(key) ? '<span class="tag accent">required</span>' : '<span class="tag">optional</span>';
             return `
               <li class="prop-item">
@@ -2091,233 +846,92 @@
             <div class="kv-term">Schema Title &amp; ID</div>
             <div class="kv-val"><strong>${escapeHtml(schema.title || state.selectedSchema)}</strong><br /><span class="mono-meta">${escapeHtml(schema.$id || '')}</span></div>
           </div>
-          ${
-            sampleType
-              ? `<div class="action-row"><button type="button" id="load-schema-sample-btn">Load Sample for ${escapeHtml(state.selectedSchema)}</button></div>`
-              : ''
-          }
           <div class="kv-term" style="margin-top: 12px;">Properties (${Object.keys(props).length}) · additionalProperties: ${String(schema.additionalProperties !== false)}</div>
           <ul class="prop-list">${propItems}</ul>
         `;
-
-        const sampleBtn = $('load-schema-sample-btn');
-        if (sampleBtn && sampleType) {
-          sampleBtn.addEventListener('click', () => {
-            const skills = state.data.registry.skills || [];
-            const matchingSkill =
-              skills.find((s) => (s.artifact_types || []).map((a) => a.toLowerCase()).includes(sampleType)) || skills[0];
-            loadScaffoldedEnvelope(matchingSkill, sampleType, false);
-          });
-        }
-      }
-
-      function matchesSchemaType(value, expected) {
-        const allowed = Array.isArray(expected) ? expected : [expected];
-        return allowed.some((kind) => {
-          if (kind === 'object') return typeof value === 'object' && value !== null && !Array.isArray(value);
-          if (kind === 'array') return Array.isArray(value);
-          if (kind === 'string') return typeof value === 'string';
-          if (kind === 'integer') return typeof value === 'number' && Number.isInteger(value);
-          if (kind === 'number') return typeof value === 'number' && Number.isFinite(value);
-          if (kind === 'boolean') return typeof value === 'boolean';
-          if (kind === 'null') return value === null;
-          return false;
-        });
-      }
-
-      function validateJsonSchema(instance, schema, path = '$') {
-        const errors = [];
-        if (!schema || typeof schema !== 'object') return errors;
-
-        if (schema.type !== undefined && !matchesSchemaType(instance, schema.type)) {
-          const actual = instance === null ? 'null' : Array.isArray(instance) ? 'array' : typeof instance;
-          errors.push(`${path}: expected type ${JSON.stringify(schema.type)}, got ${actual}.`);
-          return errors;
-        }
-        if ('const' in schema && instance !== schema.const) {
-          errors.push(`${path}: expected const ${JSON.stringify(schema.const)}, got ${JSON.stringify(instance)}.`);
-        }
-        if (Array.isArray(schema.enum) && !schema.enum.includes(instance)) {
-          errors.push(`${path}: value ${JSON.stringify(instance)} is not in enum ${JSON.stringify(schema.enum)}.`);
-        }
-        if (typeof instance === 'string') {
-          if (typeof schema.minLength === 'number' && instance.length < schema.minLength) {
-            errors.push(`${path}: length ${instance.length} < minLength ${schema.minLength}.`);
-          }
-          if (typeof schema.maxLength === 'number' && instance.length > schema.maxLength) {
-            errors.push(`${path}: length ${instance.length} > maxLength ${schema.maxLength}.`);
-          }
-          if (typeof schema.pattern === 'string') {
-            const re = new RegExp(schema.pattern);
-            if (!re.test(instance)) {
-              errors.push(`${path}: value ${JSON.stringify(instance)} does not match pattern ${schema.pattern}.`);
-            }
-          }
-          if (schema.format === 'date-time') {
-            const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-            if (!iso.test(instance) || Number.isNaN(Date.parse(instance))) {
-              errors.push(`${path}: invalid ISO-8601 date-time ${JSON.stringify(instance)}.`);
-            }
-          }
-        }
-        if (typeof instance === 'number') {
-          if (typeof schema.minimum === 'number' && instance < schema.minimum) {
-            errors.push(`${path}: value ${instance} < minimum ${schema.minimum}.`);
-          }
-          if (typeof schema.maximum === 'number' && instance > schema.maximum) {
-            errors.push(`${path}: value ${instance} > maximum ${schema.maximum}.`);
-          }
-        }
-        if (Array.isArray(instance)) {
-          if (typeof schema.minItems === 'number' && instance.length < schema.minItems) {
-            errors.push(`${path}: length ${instance.length} < minItems ${schema.minItems}.`);
-          }
-          if (typeof schema.maxItems === 'number' && instance.length > schema.maxItems) {
-            errors.push(`${path}: length ${instance.length} > maxItems ${schema.maxItems}.`);
-          }
-          if (schema.uniqueItems) {
-            const seen = new Set(instance.map((item) => JSON.stringify(item)));
-            if (seen.size !== instance.length) {
-              errors.push(`${path}: array items must be unique.`);
-            }
-          }
-          if (schema.items && typeof schema.items === 'object') {
-            instance.forEach((item, idx) => {
-              errors.push(...validateJsonSchema(item, schema.items, `${path}[${idx}]`));
-            });
-          }
-        }
-        if (typeof instance === 'object' && instance !== null && !Array.isArray(instance)) {
-          for (const req of schema.required || []) {
-            if (!(req in instance)) errors.push(`${path}: missing required property '${req}'.`);
-          }
-          const props = schema.properties || {};
-          const patternProps = schema.patternProperties || {};
-          for (const [key, val] of Object.entries(instance)) {
-            let matched = false;
-            if (key in props && typeof props[key] === 'object') {
-              errors.push(...validateJsonSchema(val, props[key], `${path}.${key}`));
-              matched = true;
-            }
-            for (const [pat, subschema] of Object.entries(patternProps)) {
-              if (new RegExp(pat).test(key)) {
-                errors.push(...validateJsonSchema(val, subschema, `${path}.${key}`));
-                matched = true;
-              }
-            }
-            if (!matched && schema.additionalProperties === false) {
-              errors.push(`${path}: unexpected additional property '${key}'.`);
-            }
-          }
-        }
-        return errors;
       }
 
       function buildValidSampleEnvelope() {
-        const skills = state.data.registry.skills || [];
-        const skill = skills.find((s) => s.skill_id === state.selectedSkillId) || skills[0];
-        const primaryType = (skill.artifact_types || ['json'])[0];
-        return JSON.stringify(
-          {
-            skill_id: skill.skill_id,
-            artifact_type: primaryType,
-            payload: buildSamplePayloadForType(primaryType),
-            validation: {
-              qa_gates_checked: [skill.qa_gate_id, 'QA_GATE_SHOWCASE_CONTAMINATION'],
-              status: 'pass',
-              notes: ['Validated against schema contract']
-            },
-            trace: {
-              created_at: '2026-12-18T00:00:00Z',
-              model: 'deterministic-router-v4',
-              manifest_version: '4.0.0'
-            }
-          },
-          null,
-          2
-        );
+        return JSON.stringify({
+          skill_id:'SKILL_DATA_JSON', artifact_type:'json',
+          payload:{artifact_type:'json',schema_version:'1.0.0',file_name:'records.json',
+            mime_type:'application/json',record_count:12,strict_contract:true},
+          validation:{qa_gates_checked:['QA_GATE_SCHEMA_COMPLIANCE'],status:'pass'},
+          trace:{created_at:'2026-12-17T00:00:00Z',manifest_version:state.data.version}
+        },null,2);
       }
 
       function buildInvalidSampleEnvelope() {
-        return JSON.stringify(
-          {
-            skill_id: 'SKILL_UNKNOWN_ID',
-            artifact_type: 'json',
-            payload: {
-              artifact_type: 'json',
-              schema_version: 'bad',
-              file_name: 'export.txt',
-              mime_type: 'text/plain',
-              record_count: -1,
-              strict_contract: false
-            },
-            validation: {
-              qa_gates_checked: ['QA_GATE_UNKNOWN'],
-              status: 'ok'
-            },
-            unexpected_extra_key: true
-          },
-          null,
-          2
-        );
+        const sample = JSON.parse(buildValidSampleEnvelope());
+        sample.payload.record_count = -2;
+        sample.trace.model = 17;
+        sample.validation.notes = 'Expected an array';
+        return JSON.stringify(sample,null,2);
       }
 
       function validateEnvelopePayload() {
-        const outEl = $('envelope-result');
+        const result = $('envelope-result');
+        result.className = 'validation-output fail';
         let doc;
         try {
           doc = JSON.parse($('envelope-input').value);
         } catch (err) {
-          outEl.className = 'validation-output fail';
-          outEl.innerHTML = `<strong>Invalid JSON syntax:</strong> ${escapeHtml(err.message)}`;
+          result.textContent = 'Invalid JSON. ' + err.message;
           return;
         }
-
-        const schemas = state.data.schemas || {};
-        const envSchema = schemas['artifact_envelope.schema.json'];
-        const checkedSchemas = [];
-        const errors = [];
-
-        if (envSchema) {
-          checkedSchemas.push('artifact_envelope.schema.json');
-          errors.push(...validateJsonSchema(doc, envSchema, '$'));
-        }
-
-        if (typeof doc === 'object' && doc !== null && !Array.isArray(doc)) {
-          const knownSkills = new Set((state.data.registry.skills || []).map((s) => s.skill_id));
-          if (typeof doc.skill_id !== 'string' || !doc.skill_id.trim()) {
-            errors.push("'skill_id' must be a non-empty string.");
-          } else if (!knownSkills.has(doc.skill_id)) {
-            errors.push(`'skill_id' ('${doc.skill_id}') is not registered in skill_registry.json.`);
-          }
-          if (typeof doc.artifact_type !== 'string' || !doc.artifact_type.trim()) {
-            errors.push("'artifact_type' must be a non-empty string.");
-          }
-          if (doc.validation && typeof doc.validation === 'object' && Array.isArray(doc.validation.qa_gates_checked)) {
-            const knownGates = new Set(Object.keys((state.data.qa_gates || {}).qa_checks || {}));
-            for (const g of doc.validation.qa_gates_checked) {
-              if (!knownGates.has(g)) errors.push(`Unknown QA gate '${g}' in validation.qa_gates_checked.`);
-            }
-          }
-          if (doc.payload && typeof doc.payload === 'object' && !Array.isArray(doc.payload) && typeof doc.payload.artifact_type === 'string') {
-            const payloadSchemaFile = ARTIFACT_SCHEMA_FILES[doc.payload.artifact_type.toLowerCase()];
-            if (payloadSchemaFile && schemas[payloadSchemaFile]) {
-              checkedSchemas.push(payloadSchemaFile);
-              errors.push(...validateJsonSchema(doc.payload, schemas[payloadSchemaFile], '$.payload'));
-            }
-          }
-        }
-
+        const errors = Contracts.validate(doc, state.data);
         if (errors.length) {
-          outEl.className = 'validation-output fail';
-          outEl.innerHTML = `<strong>Validation failed (${errors.length} issue${errors.length > 1 ? 's' : ''}):</strong><ul style="margin:6px 0 0 18px;">${errors.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}</ul>`;
-        } else {
-          outEl.className = 'validation-output pass';
-          outEl.innerHTML = `<strong>PASS:</strong> Validated against <code>${checkedSchemas.map(escapeHtml).join('</code> + <code>')}</code>, registered <code>skill_id</code>, and active QA gate references.`;
+          result.innerHTML = '<strong>Validation failed</strong><ul>' +
+            errors.slice(0,20).map(e=>'<li>'+escapeHtml(e)+'</li>').join('') + '</ul>';
+          if (errors.length > 20) result.append('Showing 20 of ' + errors.length + ' issues.');
+          return;
+        }
+        const schema = doc.payload?.artifact_type && state.data.formats[doc.artifact_type];
+        const status = doc.validation.status;
+        result.className = 'validation-output ' + (status === 'pass' ? 'pass' : 'warn');
+        result.textContent = (schema ? 'Envelope and payload match their schemas.' : 'Envelope only. No typed payload to check.') +
+          ' Declared QA status is ' + status + '. These checks cover structure and references. Review the content separately.';
+        if (schema) {
+          state.selectedSchema = schema;
+          $('schema-select').value = schema;
+          renderSchemaDetails();
         }
       }
 
+      function navigate() {
+        const [target, id] = location.hash.slice(1).split('/');
+        if (target === 'main-content') return;
+        const pages = [...document.querySelectorAll('[data-page]')];
+        const page = pages.find(el => el.id === target) || $('showcase');
+        pages.forEach(el => el.hidden = el !== page);
+        const heading = page.querySelector('h1,h2');
+        heading.tabIndex = -1;
+        for (const link of $('nav').querySelectorAll('a')) {
+          const active = page.id === 'skill-atlas' ? 'showcase' : page.id;
+          if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        }
+        if (page.id === 'skill-explorer' && state.data.registry.skills.some(s => s.skill_id === id)) {
+          state.selectedSkillId = id;
+          $('reset-filters-btn').click();
+          renderInspector();
+          const active = $('skills-grid').querySelector('[aria-pressed=true]');
+          if (active) $('skills-grid').prepend(active);
+        }
+        document.title = '2IT Skills · ' + (page.id === 'showcase' ? 'Interactive showcase' : page.querySelector('h2').textContent);
+        if (page.id === 'skill-explorer' && id) {
+          $('skill-inspector').scrollIntoView({block:'center'});
+        } else {
+          window.scrollTo(0,0);
+        }
+        if (location.hash) heading.focus({preventScroll:true});
+      }
+
       function wireEvents() {
+        document.querySelector('.skip-link').addEventListener('click', e => {
+          e.preventDefault();
+          $('main-content').focus();
+        });
         $('router-form').addEventListener('submit', (e) => {
           e.preventDefault();
           renderRouting($('intent-input').value);
@@ -2362,6 +976,22 @@
           renderSchemaDetails();
         });
 
+        $('file-input').addEventListener('change', async e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          e.target.value = '';
+          try {
+            $('envelope-input').value = await file.text();
+            validateEnvelopePayload();
+          } catch {
+            $('envelope-result').className = 'validation-output fail';
+            $('envelope-result').textContent = 'Unable to read this file.';
+          }
+        });
+        $('envelope-input').addEventListener('input', () => {
+          $('envelope-result').className = 'validation-output';
+          $('envelope-result').textContent = 'Edited. Validate again to check the current version.';
+        });
         $('validate-envelope-btn').addEventListener('click', validateEnvelopePayload);
         $('load-valid-envelope-btn').addEventListener('click', () => {
           $('envelope-input').value = buildValidSampleEnvelope();
@@ -2372,19 +1002,26 @@
           validateEnvelopePayload();
         });
         $('format-envelope-btn').addEventListener('click', () => {
+          const result = $('envelope-result');
           try {
             const parsed = JSON.parse($('envelope-input').value);
             $('envelope-input').value = JSON.stringify(parsed, null, 2);
-            validateEnvelopePayload();
-          } catch (_err) {
-            validateEnvelopePayload();
+            result.className = 'validation-output';
+            result.textContent = 'Formatted JSON. Validate to check against the contract.';
+          } catch (err) {
+            result.className = 'validation-output fail';
+            result.textContent = 'Invalid JSON. ' + err.message;
           }
         });
 
         document.addEventListener('keydown', (e) => {
           const activeTag = document.activeElement ? document.activeElement.tagName : '';
-          if (e.key === '/' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+          if (e.key === '/' && !$('guide').open && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
             e.preventDefault();
+            if ($('skill-explorer').hidden) {
+              history.pushState(null,'','#skill-explorer');
+              navigate();
+            }
             $('skill-search').focus();
           } else if (e.key === 'Escape' && document.activeElement === $('skill-search')) {
             state.searchQuery = '';
@@ -2413,7 +1050,13 @@
         populateSchemaSelect();
         $('envelope-input').value = buildValidSampleEnvelope();
         validateEnvelopePayload();
+        state.selectedSchema = 'artifact_envelope.schema.json';
+        $('schema-select').value = state.selectedSchema;
+        renderSchemaDetails();
         wireEvents();
+        window.addEventListener('hashchange', navigate);
+        navigate();
+        window.renderAtlas(bundle);
       }
 
       init();

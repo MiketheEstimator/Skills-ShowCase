@@ -306,6 +306,67 @@ class ExtendedSchemasAndValidatorTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertTrue(json.loads(proc.stdout)["valid"])
 
+    def test_strict_registry_guards_malformed_fields(self) -> None:
+        import validate_artifact as va
+
+        valid_payload = {
+            "artifact_type": "json",
+            "schema_version": "1.0.0",
+            "data": {"ok": True},
+        }
+        malformed_cases = [
+            {
+                "skill_id": "SKILL_DATA_JSON",
+                "artifact_type": "json",
+                "payload": valid_payload,
+                "validation": None,
+            },
+            {
+                "skill_id": "SKILL_DATA_JSON",
+                "artifact_type": "json",
+                "payload": valid_payload,
+                "validation": 42,
+            },
+            {
+                "skill_id": ["SKILL_DATA_JSON"],
+                "artifact_type": "json",
+                "payload": valid_payload,
+                "validation": {"qa_gates_checked": ["QA_GATE_JSON_SCHEMA"], "status": "pass"},
+            },
+            {
+                "skill_id": "SKILL_DATA_JSON",
+                "artifact_type": {"bad": 1},
+                "payload": valid_payload,
+                "validation": {"qa_gates_checked": ["QA_GATE_JSON_SCHEMA"], "status": "pass"},
+            },
+            {
+                "skill_id": "SKILL_DATA_JSON",
+                "artifact_type": "json",
+                "payload": valid_payload,
+                "validation": {"qa_gates_checked": [{"bad": 1}, "QA_GATE_FAKE"], "status": "pass"},
+            },
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for idx, doc in enumerate(malformed_cases):
+                errors, _ = va.validate_artifact_data(doc, strict_registry=True, root=ROOT)
+                self.assertTrue(errors, f"Expected errors for malformed case {idx}: {doc}")
+
+                art_file = Path(tmp) / f"malformed_{idx}.json"
+                art_file.write_text(json.dumps(doc), encoding="utf-8")
+                proc = subprocess.run(
+                    [sys.executable, str(SCRIPTS_DIR / "validate_artifact.py"), str(art_file), "--strict-registry", "--json"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 1, f"Case {idx} should fail cleanly: {proc.stderr}")
+                self.assertNotIn("Traceback", proc.stderr)
+                parsed = json.loads(proc.stdout)
+                self.assertFalse(parsed["valid"])
+                self.assertTrue(parsed["errors"])
+
 
 class ExtendedSkillRoutingAndUiParityTests(unittest.TestCase):
     def test_new_skills_route_to_exact_sheets_and_schemas(self) -> None:
@@ -330,73 +391,161 @@ class ExtendedSkillRoutingAndUiParityTests(unittest.TestCase):
         for marker in [
             'aria-controls="loop-panel"',
             'id="format-envelope-btn"',
-            "resolveSkillForNode",
-            "buildSamplePayloadForType",
-            "validateJsonSchema",
+            'src="assets/contracts.js"',
+            'src="assets/atlas.js"',
+            'id="showcase-fallback"',
         ]:
             self.assertIn(marker, html)
+
+        sync_proc = subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "sync_showcase.py"), "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(sync_proc.returncode, 0, sync_proc.stderr or sync_proc.stdout)
 
         if not shutil.which("node"):
             return
 
-        script_blocks = re.findall(r"<script(?![^>]*type=)[^>]*>(.*?)</script>", html, re.DOTALL)
+        script_blocks = re.findall(r"<script(?![^>]*type=)(?![^>]*src=)[^>]*>(.*?)</script>", html, re.DOTALL)
         self.assertEqual(len(script_blocks), 1)
         js = script_blocks[0]
         pure_helpers = js[js.index("function normalizeTokens"):js.index("function renderTelemetry")]
-        schema_helpers = js[js.index("const ARTIFACT_TYPE_ALIASES"):js.index("function loadScaffoldedEnvelope")]
-        validator_helpers = js[js.index("function matchesSchemaType"):js.index("function buildValidSampleEnvelope")]
+
+        fallback_match = re.search(
+            r'<script id="showcase-fallback" type="application/json">(.*?)</script>',
+            html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(fallback_match)
 
         node_test = (
             pure_helpers
-            + "\n"
-            + schema_helpers
-            + "\n"
-            + validator_helpers
             + """
 const fs = require('fs');
+const html = fs.readFileSync('index.html', 'utf8');
+const fallbackJson = html.match(/<script id="showcase-fallback" type="application\\/json">([\\s\\S]*?)<\\/script>/)[1];
+const fallback = JSON.parse(fallbackJson);
 const registry = JSON.parse(fs.readFileSync('skill_registry.json', 'utf8'));
 const router = JSON.parse(fs.readFileSync('maps/router_rules.json', 'utf8'));
-const sheets_index = JSON.parse(fs.readFileSync('spells/skill_sheets/index.json', 'utf8'));
-const schemas = {};
-for (const name of fs.readdirSync('schemas')) {
-  if (name.endsWith('.schema.json')) {
-    schemas[name] = JSON.parse(fs.readFileSync('schemas/' + name, 'utf8'));
+const qa_gates = JSON.parse(fs.readFileSync('ontology/qa_gates.json', 'utf8'));
+const sheetsIndex = JSON.parse(fs.readFileSync('spells/skill_sheets/index.json', 'utf8'));
+const Contracts = require('./assets/contracts.js');
+
+const data = {
+  schemas: fallback.schemas,
+  formats: fallback.formats,
+  registry,
+  qa_gates,
+};
+
+const samples = [
+  ['yaml', 'SKILL_CONFIG_YAML', {
+    artifact_type: 'yaml',
+    schema_version: '1.0.0',
+    file_name: 'ci.yaml',
+    mime_type: 'application/yaml',
+    syntax_validated: true,
+    tabs_forbidden: true,
+    secrets_redacted: true,
+  }],
+  ['toml', 'SKILL_CONFIG_TOML', {
+    artifact_type: 'toml',
+    schema_version: '1.0.0',
+    file_name: 'pyproject.toml',
+    mime_type: 'application/toml',
+    syntax_validated: true,
+    tabs_forbidden: true,
+    secrets_redacted: true,
+  }],
+  ['docker', 'SKILL_CODE_DOCKER', {
+    artifact_type: 'docker',
+    schema_version: '1.0.0',
+    file_name: 'Dockerfile',
+    base_image_pinned: true,
+    non_root_user: true,
+    secrets_excluded: true,
+    lint_checked: true,
+  }],
+  ['ipynb', 'SKILL_CODE_NOTEBOOK', {
+    artifact_type: 'ipynb',
+    schema_version: '1.0.0',
+    file_name: 'analysis.ipynb',
+    mime_type: 'application/x-ipynb+json',
+    nbformat: 4,
+    kernel_name: 'python3',
+    cell_count: 3,
+    execution_order_verified: true,
+    outputs_sanitized: true,
+  }],
+  ['gif', 'SKILL_MEDIA_GIF', {
+    artifact_type: 'gif',
+    schema_version: '1.0.0',
+    file_name: 'demo.gif',
+    mime_type: 'image/gif',
+    width_px: 640,
+    height_px: 360,
+    optimized: true,
+  }],
+];
+
+for (const [artifactType, skillId, payload] of samples) {
+  const skill = registry.skills.find(s => s.skill_id === skillId);
+  if (!skill) {
+    console.error('Missing skill in registry:', skillId);
+    process.exit(1);
+  }
+  const envelope = {
+    skill_id: skillId,
+    artifact_type: artifactType,
+    payload,
+    validation: {
+      qa_gates_checked: [skill.qa_gate_id],
+      status: 'pass',
+    },
+  };
+  const res = Contracts.validate(envelope, data);
+  const errors = Array.isArray(res) ? res : (res && res.errors ? res.errors : []);
+  if ((res && res.valid === false) || errors.length) {
+    console.error('Contracts.validate failed for', artifactType, res);
+    process.exit(1);
   }
 }
-const state = { data: { registry, router, sheets_index, schemas } };
 
-const sampleTypes = ['json','csv','yaml','toml','xlsx','md','docx','pdf','html','pptx','mmd','puml','py','sh','docker','compose','ipynb','png','gif','mp4','prompt-contract'];
-for (const t of sampleTypes) {
-  const schemaFile = resolveSchemaNameForType(t);
-  if (!schemas[schemaFile]) {
-    console.error('Missing schema file for', t, schemaFile);
-    process.exit(1);
-  }
-  const sample = buildSamplePayloadForType(t);
-  const errs = validateJsonSchema(sample, schemas[schemaFile], '$.payload');
-  if (errs.length) {
-    console.error('Sample failed schema validation for', t, schemaFile, errs);
-    process.exit(1);
-  }
+const badRes = Contracts.validate({ skill_id: 'SKILL_CONFIG_YAML', artifact_type: 'yaml', payload: { artifact_type: 'yaml' }, validation: { qa_gates_checked: [], status: 'pass' } }, data);
+const badErrors = Array.isArray(badRes) ? badRes : (badRes && badRes.errors ? badRes.errors : []);
+if ((!badRes || badRes.valid !== false) && !badErrors.length) {
+  console.error('Expected Contracts.validate to reject incomplete yaml payload');
+  process.exit(1);
 }
 
 const routeCases = [
-  ['Validate YAML CI configuration', 'SKILL_CONFIG_YAML', 'SKILL_SHEET_CONFIG_YAML'],
-  ['Generate a TOML config', 'SKILL_CONFIG_TOML', 'SKILL_SHEET_CONFIG_TOML'],
-  ['Package a Docker container with compose', 'SKILL_CODE_DOCKER', 'SKILL_SHEET_CODE_DOCKER'],
-  ['Create a Python notebook', 'SKILL_CODE_NOTEBOOK', 'SKILL_SHEET_CODE_NOTEBOOK'],
-  ['Optimize an animated GIF', 'SKILL_MEDIA_GIF', 'SKILL_SHEET_MEDIA_GIF']
+  ['Validate YAML CI configuration', 'yaml', 'SKILL_CONFIG_YAML', 'SKILL_SHEET_CONFIG_YAML'],
+  ['Generate a TOML config', 'toml', 'SKILL_CONFIG_TOML', 'SKILL_SHEET_CONFIG_TOML'],
+  ['Containerize a Python app with Docker', 'docker', 'SKILL_CODE_DOCKER', 'SKILL_SHEET_CODE_DOCKER'],
+  ['Create a Python notebook', 'ipynb', 'SKILL_CODE_NOTEBOOK', 'SKILL_SHEET_CODE_NOTEBOOK'],
+  ['Optimize an animated GIF', 'gif', 'SKILL_MEDIA_GIF', 'SKILL_SHEET_MEDIA_GIF'],
 ];
-for (const [prompt, expectedSkill, expectedSheet] of routeCases) {
-  const top = router.routing_table.map(n => scoreRouterNode(prompt, n)).sort((a, b) => b.confidence - a.confidence)[0];
+
+for (const [prompt, expectedType, expectedSkillId, expectedSheetId] of routeCases) {
+  const dest = destination(prompt, router.routing_table, fallback.aliases);
+  const scored = router.routing_table
+    .map(n => scoreRouterNode(prompt, n, fallback.aliases, dest))
+    .sort((a, b) => b.confidence - a.confidence);
+  const top = scored[0];
   if (!top || !top.passes) {
-    console.error('Prompt failed threshold in UI router:', prompt);
+    console.error('UI router failed threshold:', prompt, top);
     process.exit(1);
   }
-  const resolved = resolveSkillForNode(top.node, prompt, top.outputs);
-  const sheet = selectSkillSheet(resolved.selected);
-  if (resolved.selected.skill_id !== expectedSkill || !sheet || sheet.sheet_id !== expectedSheet) {
-    console.error('UI resolution mismatch for', prompt, resolved.selected.skill_id, sheet && sheet.sheet_id);
+  const outputs = (top.outputs || []).map(o => String(o).toLowerCase());
+  const allowedIds = new Set(top.node.target_skill_ids || []);
+  const candidates = registry.skills.filter(s => allowedIds.has(s.skill_id));
+  const matchedSkill = candidates.find(s => (s.artifact_types || []).some(t => t.toLowerCase() === expectedType && outputs.includes(t.toLowerCase())));
+  const matchedSheet = sheetsIndex.skill_sheets.find(sh => matchedSkill && sh.primary_playbook_ref === matchedSkill.playbook_ref && sh.track === matchedSkill.category);
+  if (!matchedSkill || matchedSkill.skill_id !== expectedSkillId || !matchedSheet || matchedSheet.sheet_id !== expectedSheetId) {
+    console.error('UI skill/sheet resolution mismatch:', prompt, { outputs, matchedSkill: matchedSkill && matchedSkill.skill_id, matchedSheet: matchedSheet && matchedSheet.sheet_id });
     process.exit(1);
   }
 }

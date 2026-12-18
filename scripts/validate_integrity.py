@@ -211,6 +211,10 @@ def validate_language_policy(errors: list[str], root: Path = ROOT) -> None:
         path = root / rel
         if path.exists():
             texts.append(path.read_text(encoding="utf-8").lower())
+    for folder in ("assets", "labs"):
+        for path in (root / folder).glob("*"):
+            if path.suffix in {".html", ".css", ".js", ".svg"}:
+                texts.append(path.read_text(encoding="utf-8").lower())
     sheets_dir = root / "spells" / "skill_sheets"
     if sheets_dir.exists():
         for sheet_md in sorted(sheets_dir.glob("*.md")):

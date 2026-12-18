@@ -6,7 +6,7 @@
   <title>SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory</title>
   <meta name="description" content="Interactive research observatory and 5-node cost-budget simulator for Swarmite Experiment 002 exact Bayesian adaptive causal discovery across 122 queued experiments." />
   <meta property="og:title" content="SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory" />
-  <meta property="og:description" content="Explore 122 queued experiments, matched cost-budget benchmarks, S-series diagnostic trajectories, and an interactive 5-node exact DAG simulator." />
+  <meta property="og:description" content="Explore 122 queued experiments, matched cost-budget benchmarks, S-series diagnostics, and a simplified interactive 5-node simulator." />
   <meta property="og:type" content="website" />
   <style>
     :root {
@@ -41,6 +41,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
     }
 
     body {
@@ -99,34 +100,14 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-
-    .brand-mark {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      background: var(--accent);
-      display: inline-block;
-    }
-
-    .nav-links {
+    .experiment-links, .nav-links {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    .nav-links a {
+    .topbar a {
       text-decoration: none;
       color: var(--ink-muted);
       font-size: 13px;
@@ -136,10 +117,13 @@
       transition: background-color 0.16s ease, color 0.16s ease;
     }
 
-    .nav-links a:hover {
+    .topbar a:hover {
       background: var(--surface-alt);
       color: var(--ink);
     }
+    .topbar .home-link { color: var(--accent-ink); background: var(--accent-soft); }
+    .topbar .home-link:hover { color: white; background: var(--accent); }
+    .wrap a { color: var(--accent-ink); }
 
     .source-status {
       font-family: var(--font-mono);
@@ -409,6 +393,7 @@
     .btn:active {
       transform: translateY(1px);
     }
+    .btn:disabled { opacity: 0.55; cursor: default; }
 
     .btn-primary {
       background: var(--accent);
@@ -464,6 +449,12 @@
       white-space: nowrap;
       width: fit-content;
     }
+    .inspector .badge {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      border-radius: 6px;
+      max-width: 100%;
+    }
 
     .badge-supported {
       background: var(--accent-soft);
@@ -485,7 +476,7 @@
       color: var(--info);
     }
 
-    .badge-active {
+    .badge-active, .badge-other {
       background: var(--surface-alt);
       color: var(--ink);
     }
@@ -759,6 +750,11 @@
       color: var(--ink);
     }
 
+    @media (max-width: 1100px) {
+      html { scroll-padding-top: 1rem; }
+      .topbar { position: static; }
+      .topbar-inner { gap: 6px; }
+    }
     @media (max-width: 980px) {
       .kpi-strip, .sim-metrics {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -769,6 +765,7 @@
       .inspector {
         position: static;
       }
+      .atlas-list { max-height: 45vh; }
     }
 
     @media (max-width: 560px) {
@@ -778,9 +775,21 @@
       .topbar-inner {
         padding: 10px 14px;
       }
-      .kpi-strip, .sim-metrics {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      .topbar a { padding: 7px 6px; }
+      .nav-links { gap: 3px; }
+      .source-status { display: none; }
+      .nav-links a { padding-inline: 4px; }
+      .hero { padding-top: 0; }
+      .kpi-card, .card { padding: 14px; }
+      .kpi-value { font-size: 22px; }
+      .kpi-label { letter-spacing: 0; }
+      .kpi-strip, .sim-metrics { gap: 8px; overflow-wrap: anywhere; }
+      .mini-stat .v { font-size: 16px; }
+      .controls-bar { padding: 12px; }
+      .controls-bar .btn { width: 100%; }
+      .controls-bar input, .controls-bar select { font-size: 16px; }
+      .chip-btn, .tab-btn { min-height: 40px; }
+      #benchmarks svg, #epochChartWrap svg { min-width: 420px; }
       .atlas-row {
         grid-template-columns: minmax(0, 1fr);
         gap: 4px;
@@ -808,18 +817,18 @@
 
   <nav class="topbar" aria-label="Primary sections">
     <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>Swarmite EXP-002 Observatory</span>
+      <div class="experiment-links">
+        <a class="home-link" href="../../index.html">← 2IT Skills</a>
+        <a href="../swarmite-exp001/index.html">EXP-001 Workbench →</a>
       </div>
       <div class="nav-links">
         <a href="#overview">Lineage</a>
         <a href="#benchmarks">Benchmarks</a>
-        <a href="#simulator">5-Node Lab</a>
-        <a href="#atlas">Queue Atlas</a>
+        <a href="#simulator">Lab</a>
+        <a href="#atlas">Atlas</a>
         <a href="#findings">Findings</a>
       </div>
-      <div class="source-status" id="dataSourceBadge" aria-live="polite">Snapshot: 122 experiments</div>
+      <div class="source-status" id="dataSourceBadge" aria-live="polite">122 archived experiments</div>
     </div>
   </nav>
 
@@ -828,15 +837,14 @@
       <p class="eyebrow">Exact Bayesian Adaptive Causal Discovery • Cost-Matched Protocol</p>
       <h1>SWARMITE EXP-002</h1>
       <p class="lead">
-        Interactive research atlas and exact 5-node causal discovery lab tracking 122 sequential experiments across
-        29,281 DAG hypotheses under a strict matched cost budget of 15.0, preserving both verified gains and falsified hypotheses.
+        Explore the 122 entries in the research queue, inspect the exact Bayesian benchmarks and test a strategy in the <a href="#simulator">simplified five-node lab</a>.
       </p>
 
       <div class="kpi-strip" role="region" aria-label="Experiment 002 key metrics">
         <div class="kpi-card">
           <div class="kpi-label">Queued Experiments</div>
           <div class="kpi-value" id="kpiTotal">122</div>
-          <div class="kpi-note" id="kpiBreakdown">E–N, R1–R29, and S1–S74</div>
+          <div class="kpi-note" id="kpiBreakdown">E–N, R–R26, and S1–S74</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Exact DAG Hypothesis Space</div>
@@ -874,6 +882,7 @@
               <span class="legend-item"><span class="legend-swatch" style="background:#8f530e"></span>Diagnostic</span>
               <span class="legend-item"><span class="legend-swatch" style="background:#a43620"></span>Falsified / Failed Gate</span>
               <span class="legend-item"><span class="legend-swatch" style="background:#254a70"></span>Blocked / Active</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#6b7280"></span>Other</span>
             </div>
           </div>
 
@@ -885,7 +894,7 @@
             </div>
             <div class="callout-note" style="border-left-color:var(--warn); margin-bottom:12px">
               <strong>Falsification Discipline (S10–S73)</strong>
-              Calibration retuning attempts (S70–S72) degraded held-out coverage error (-31.7% to -315.8%) and were falsified rather than tuned post-hoc, motivating observable transition acquisition in S74.
+              Retuning calibration in S70–S72 increased held-out coverage error by 29.0% to 315.8%. S74 moved on to learning from observed interventions.
             </div>
             <div class="callout-note" style="border-left-color:var(--info)">
               <strong>Reproducibility Guardrails</strong>
@@ -904,7 +913,7 @@
           <div class="tablist" role="tablist" aria-label="Benchmark views">
             <button class="tab-btn" role="tab" id="tab-exact" aria-selected="true" aria-controls="panel-exact">24-World Exact Bayes</button>
             <button class="tab-btn" role="tab" id="tab-milestones" aria-selected="false" aria-controls="panel-milestones" tabindex="-1">S-Series Milestones</button>
-            <button class="tab-btn" role="tab" id="tab-calibration" aria-selected="false" aria-controls="panel-calibration" tabindex="-1">Calibration &amp; S69–S73</button>
+            <button class="tab-btn" role="tab" id="tab-calibration" aria-selected="false" aria-controls="panel-calibration" tabindex="-1">Calibration S69–S72</button>
           </div>
         </div>
 
@@ -916,7 +925,7 @@
                 <button class="chip-btn metric-toggle" data-metric="infoCost" aria-pressed="false">Info / Cost</button>
                 <button class="chip-btn metric-toggle" data-metric="map" aria-pressed="false">Exact MAP %</button>
               </div>
-              <span class="sr-status">Source: 24 held-out hard worlds (README.md baseline table)</span>
+              <a class="sr-status" href="./README.md">Original 24-world benchmark</a>
             </div>
             <div class="equal-col">
               <div class="svg-frame" id="exactBayesChart"></div>
@@ -960,7 +969,7 @@
 
           <div id="panel-calibration" role="tabpanel" aria-labelledby="tab-calibration" hidden>
             <p class="section-sub" style="margin:0 0 14px">
-              Predictive calibration diagnostics across linear and heteroskedastic regimes (S69–S73): nominal 80% and 95% coverage targets vs empirical calibration attempts.
+              Compare raw and calibrated coverage against the 80% target. Relative improvement measures overall coverage error across regimes and targets.
             </p>
             <div class="equal-col">
               <div class="svg-frame" id="calibrationChart"></div>
@@ -987,7 +996,7 @@
         <div class="section-head">
           <div>
             <h2 id="simHeading">Interactive 5-Node Cost-Budget Causal Lab</h2>
-            <p class="section-sub">Seeded 5-node DAG experiment simulator enforcing the matched cost-budget constraint.</p>
+            <p class="section-sub">This browser demo tracks ten edge probabilities independently. The archived benchmark uses a joint posterior over 29,281 graphs. Choose a seed and keep the budget fixed to compare policies in this demo.</p>
           </div>
         </div>
 
@@ -996,8 +1005,8 @@
             <div class="field">
               <label for="simPolicy">Designer Policy</label>
               <select id="simPolicy">
-                <option value="infogain">INFOGAIN (EIG / Cost)</option>
-                <option value="linucb">LinUCB (Contextual Meta-Policy)</option>
+                <option value="infogain">INFOGAIN (Entropy / Cost)</option>
+                <option value="mixed">Mixed (Novelty Bonus)</option>
                 <option value="weaktie">WEAKTIE (Borderline Margin)</option>
                 <option value="cheapest">CHEAPEST (Low-Cost First)</option>
                 <option value="random">RANDOM (Uniform Control)</option>
@@ -1012,11 +1021,11 @@
             </div>
             <div class="field">
               <label for="simSeed">Deterministic Seed</label>
-              <input id="simSeed" type="number" min="1" max="999999" value="2026" style="width:110px" />
+              <input id="simSeed" type="number" min="1" max="999999" value="2026" required style="width:110px" />
             </div>
             <div class="field">
               <label for="simBudget">Cost Budget</label>
-              <input id="simBudget" type="number" min="6" max="25" step="0.5" value="15" style="width:95px" />
+              <input id="simBudget" type="number" min="6" max="25" step="0.5" value="15" required style="width:95px" />
             </div>
             <button class="btn btn-primary" id="simRunBtn" type="button">Run Full Episode</button>
             <button class="btn" id="simStepBtn" type="button">Step +1 Intervention</button>
@@ -1048,6 +1057,7 @@
             <div>
               <h3>5-Node Causal DAG Recovery Topology</h3>
               <div class="svg-frame" id="simDagSvg"></div>
+              <p class="sr-status">A belief of 50% or more counts as an edge. All ten start at 50%.</p>
               <div class="legend-row">
                 <span class="legend-item"><span class="legend-swatch" style="background:#0c6255"></span>Recovered True Edge</span>
                 <span class="legend-item"><span class="legend-swatch" style="border-top:3px dashed #a43620"></span>Missed True Edge</span>
@@ -1067,7 +1077,7 @@
         <div class="section-head">
           <div>
             <h2 id="atlasHeading">Experiment Queue Atlas</h2>
-            <p class="section-sub">Inspect protocols, runners, lineage dependencies, and recorded outcomes. Press <span class="kbd">/</span> to search or <span class="kbd">Esc</span> to reset.</p>
+            <p class="section-sub">Inspect protocols, code and outcomes as recorded in the <a href="../swarmite-queue/QUEUE.json">archived queue</a>. Status labels reflect the snapshot. Press <span class="kbd">/</span> to search or <span class="kbd">Esc</span> to reset.</p>
           </div>
         </div>
 
@@ -1081,7 +1091,7 @@
             <div class="pill-row" role="group" aria-labelledby="epochGroupLabel">
               <button class="chip-btn epoch-filter" data-epoch="all" aria-pressed="true">All</button>
               <button class="chip-btn epoch-filter" data-epoch="EN" aria-pressed="false">E–N</button>
-              <button class="chip-btn epoch-filter" data-epoch="R" aria-pressed="false">R1–R29</button>
+              <button class="chip-btn epoch-filter" data-epoch="R" aria-pressed="false">R–R26</button>
               <button class="chip-btn epoch-filter" data-epoch="S" aria-pressed="false">S1–S74</button>
             </div>
           </div>
@@ -1094,8 +1104,10 @@
               <button class="chip-btn status-filter" data-status="falsified" aria-pressed="false">Falsified</button>
               <button class="chip-btn status-filter" data-status="blocked" aria-pressed="false">Blocked</button>
               <button class="chip-btn status-filter" data-status="active" aria-pressed="false">Active</button>
+              <button class="chip-btn status-filter" data-status="other" aria-pressed="false">Other</button>
             </div>
           </div>
+          <button type="button" class="btn" id="resetFilters">Clear filters</button>
         </div>
 
         <p class="sr-status" id="atlasCountStatus" aria-live="polite" style="margin:0 0 10px">Showing 122 of 122 experiments.</p>
@@ -1103,7 +1115,7 @@
         <div class="atlas-grid">
           <div class="atlas-list" id="atlasList" role="region" aria-label="Filtered experiment entries"></div>
 
-          <aside class="inspector" id="atlasInspector" aria-label="Selected experiment details">
+          <aside class="inspector" id="atlasInspector" aria-label="Selected experiment details" tabindex="-1">
             <div id="inspectorBody">
               <p class="eyebrow" style="margin-bottom:4px">Experiment Inspector</p>
               <h3>Select an experiment</h3>
@@ -1121,6 +1133,7 @@
           </div>
         </div>
         <div class="findings-list" id="findingsList"></div>
+        <button class="btn" id="toggleFindings" type="button" aria-controls="findingsList" aria-expanded="false" style="margin-top:12px">Show all findings</button>
       </section>
     </main>
 
@@ -1163,12 +1176,12 @@
       function classifyDisposition(status) {
         const s = String(status || "").toUpperCase();
         if (s.includes("BLOCKED")) return "blocked";
-        if (s === "RUNNING" || s === "PENDING" || s.includes("SUPERSEDED")) return "active";
-        if (s.includes("DIAGNOSTIC")) return "diagnostic";
+        if (s === "RUNNING" || s === "PENDING") return "active";
         if (s.includes("FALSIFIED") || s.includes("FAILED") || s.includes("NOT_SUPPORTED")) return "falsified";
-        if (s.includes("SUPPORTED") || s.includes("PROMISING")) return "supported";
-        if (s.includes("UNRESOLVED")) return "diagnostic";
-        return "active";
+        if (s.includes("DIAGNOSTIC")) return "diagnostic";
+        if (s.includes("UNRESOLVED")) return "other";
+        if (s.includes("SUPPORTED")) return "supported";
+        return "other";
       }
 
       function badgeClass(disp) {
@@ -1178,11 +1191,11 @@
           falsified: "badge-falsified",
           blocked: "badge-blocked",
           active: "badge-active"
-        }[disp] || "badge-active";
+        }[disp] || "badge-other";
       }
 
       function escapeHtml(text) {
-        return String(text || "")
+        return String(text ?? "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -1208,20 +1221,21 @@
         const queue = state.queueData.queue || [];
         const epochs = [
           { key: "EN", label: "E–N Pilot & Breadth" },
-          { key: "R", label: "R1–R29 Exact Bayes & Priors" },
+          { key: "R", label: "R–R26 Exact Bayes & Priors" },
           { key: "S", label: "S1–S74 Residual & Acquisition" }
         ];
-        const disps = ["supported", "diagnostic", "falsified", "blocked"];
+        const disps = ["supported", "diagnostic", "falsified", "blocked", "other"];
         const colors = {
           supported: "#0c6255",
           diagnostic: "#8f530e",
           falsified: "#a43620",
-          blocked: "#254a70"
+          blocked: "#254a70",
+          other: "#6b7280"
         };
 
         const rows = epochs.map((ep) => {
           const items = queue.filter((x) => classifyEpoch(x.id) === ep.key);
-          const buckets = { supported: 0, diagnostic: 0, falsified: 0, blocked: 0 };
+          const buckets = { supported: 0, diagnostic: 0, falsified: 0, blocked: 0, other: 0 };
           items.forEach((x) => {
             const d = classifyDisposition(x.status);
             if (d === "active") buckets.blocked += 1;
@@ -1236,7 +1250,7 @@
         const barX = 206;
         const barMaxW = 330;
 
-        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Experiments by research epoch and disposition">`;
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Experiments by research epoch and disposition">`;
         rows.forEach((row, idx) => {
           const y = 18 + idx * 60;
           svg += `<g class="epoch-bar-group" data-epoch="${row.key}" tabindex="0" role="button" aria-label="Filter Atlas to ${row.label} (${row.total} experiments)" style="cursor:pointer">`;
@@ -1247,7 +1261,7 @@
             const count = row.buckets[d];
             if (!count) return;
             const segW = Math.max(4, (count / maxTotal) * barMaxW);
-            svg += `<rect x="${curX.toFixed(1)}" y="${y + 7}" width="${segW.toFixed(1)}" height="24" rx="2" fill="${colors[d]}"><title>${d}: ${count}</title></rect>`;
+            svg += `<rect x="${curX.toFixed(1)}" y="${y + 7}" width="${segW.toFixed(1)}" height="24" rx="2" fill="${colors[d]}"><title>${d === 'blocked' ? 'blocked / active' : d}: ${count}</title></rect>`;
             if (segW >= 18) {
               svg += `<text x="${(curX + segW / 2).toFixed(1)}" y="${y + 23}" fill="#ffffff" font-size="11" font-family="ui-monospace, monospace" font-weight="700" text-anchor="middle">${count}</text>`;
             }
@@ -1262,7 +1276,8 @@
         wrap.querySelectorAll(".epoch-bar-group").forEach((el) => {
           const activate = () => {
             setEpochFilter(el.getAttribute("data-epoch"));
-            document.getElementById("atlas").scrollIntoView({ behavior: "smooth" });
+            document.getElementById("atlasSearch").focus({ preventScroll: true });
+            document.getElementById("atlas").scrollIntoView();
           };
           el.addEventListener("click", activate);
           el.addEventListener("keydown", (e) => {
@@ -1310,13 +1325,20 @@
         document.getElementById("exactBayesChart").innerHTML = svg;
       }
 
+      // The first two queue entries for this table reference separate confirmation
+      // files. Keep the plotted fields available when the snapshot runs offline.
+      const separateSummaries = {
+        "EXP-002S8": {"n":24,"mean_edge_delta":-0.4704855440016975,"bootstrap95_edge_delta":[-0.6370219872096309,-0.315886914790481],"wins":22},
+        "EXP-002S9": {"n":24,"mean_edge_delta":-0.4856812415276033,"bootstrap95_edge_delta":[-0.7142879793764207,-0.2743897744070667],"wins":21}
+      };
+
       function renderMilestones() {
         const ids = ["EXP-002S8", "EXP-002S9", "EXP-002S15", "EXP-002S16R", "EXP-002S23", "EXP-002S24"];
         const map = new Map((state.queueData.queue || []).map((x) => [x.id, x]));
         const items = ids.map((id) => map.get(id)).filter(Boolean);
 
         const rows = items.map((item) => {
-          const rs = item.result_summary || {};
+          const rs = item.result_summary || separateSummaries[item.id] || {};
           const delta = rs.mean_edge_delta_promoted ?? rs.mean_edge_delta ?? null;
           const wins = rs.wins_promoted ?? rs.wins ?? "—";
           const total = rs.n_promoted ?? rs.n_total ?? rs.n ?? "—";
@@ -1329,7 +1351,7 @@
             <td><strong>${escapeHtml(item.id.replace("EXP-002", ""))}</strong><br><span style="font-size:12px;color:var(--ink-muted)">${escapeHtml(item.title)}</span></td>
             <td><span class="badge badge-supported">${escapeHtml(item.status.replace("COMPLETE_", ""))}</span></td>
             <td class="num">${delta !== null ? delta.toFixed(3) : "—"}</td>
-            <td class="num">${wins} / ${total}</td>
+            <td class="num">${escapeHtml(wins)} / ${escapeHtml(total)}</td>
           </tr>
         `).join("");
 
@@ -1463,8 +1485,11 @@
       }
 
       function initSimWorld() {
-        const seed = Math.max(1, parseInt(document.getElementById("simSeed").value || "2026", 10));
-        const budget = Math.max(6, Math.min(25, parseFloat(document.getElementById("simBudget").value || "15")));
+        const seedField = document.getElementById("simSeed");
+        const budgetField = document.getElementById("simBudget");
+        if (!seedField.reportValidity() || !budgetField.reportValidity()) return false;
+        const seed = seedField.valueAsNumber;
+        const budget = budgetField.valueAsNumber;
         const regime = document.getElementById("simRegime").value;
         const policy = document.getElementById("simPolicy").value;
         const rng = makePrng(seed);
@@ -1514,9 +1539,12 @@
           spent: 0,
           infoGain: 0,
           initEntropy,
-          history: [{ step: 0, spent: 0, f1: 0, entropy: initEntropy, node: null }]
+          history: []
         };
+        const initial = computeSimMetrics(state.sim);
+        state.sim.history.push({ step: 0, spent: 0, f1: initial.f1, entropy: initEntropy, node: null });
         renderSim();
+        return true;
       }
 
       function computeSimMetrics(sim) {
@@ -1572,7 +1600,7 @@
             score = entSum / Math.pow(cost, 1.8);
           } else if (sim.policy === "weaktie") {
             score = weakTieSum / cost;
-          } else if (sim.policy === "linucb") {
+          } else if (sim.policy === "mixed") {
             const noveltyBonus = 0.35 / Math.sqrt(1 + sim.visits[node]);
             score = 0.72 * (entSum / cost) + 0.28 * (weakTieSum / cost) + noveltyBonus;
           }
@@ -1716,10 +1744,14 @@
         document.getElementById("simTraceSvg").innerHTML = trSvg;
 
         const last = sim.history[sim.history.length - 1];
-        document.getElementById("simStatusLine").textContent =
+        const complete = sim.spent + Math.min(...sim.nodeCosts) > sim.budget + 1e-9;
+        document.getElementById("simStepBtn").disabled = complete;
+        const status = document.getElementById("simStatusLine");
+        status.textContent =
           last.node === null
             ? `Seed ${sim.seed} ready under ${sim.policy.toUpperCase()} (${sim.regime}).`
             : `Step ${last.step}: intervened on X${last.node} (total cost ${sim.spent.toFixed(1)}/${sim.budget.toFixed(1)}). F1=${m.f1.toFixed(3)}, TP=${m.tp}, FP=${m.fp}, FN=${m.fn}.`;
+        if (complete) status.textContent += " Episode complete. No intervention fits the remaining budget.";
       }
 
       function getFilteredQueue() {
@@ -1742,6 +1774,7 @@
           `Showing ${items.length} of ${total} experiments.`;
 
         const listEl = document.getElementById("atlasList");
+        document.getElementById("atlasInspector").hidden = !items.length;
         if (!items.length) {
           listEl.innerHTML = `<div style="padding:18px;color:var(--ink-muted)">No experiments match the active filters. Press Escape or clear filters to reset.</div>`;
           return;
@@ -1767,12 +1800,24 @@
         listEl.querySelectorAll(".atlas-row").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.selectedId = btn.getAttribute("data-id");
-            renderAtlas();
+            listEl.querySelector('[aria-current="true"]')?.setAttribute("aria-current", "false");
+            btn.setAttribute("aria-current", "true");
             renderInspector();
+            if (window.matchMedia("(max-width: 980px)").matches) {
+              const inspector = document.getElementById("atlasInspector");
+              inspector.focus({ preventScroll: true });
+              inspector.scrollIntoView({ block: "start" });
+            }
           });
         });
 
         renderInspector();
+      }
+
+      function artifactLink(path) {
+        if (!path) return "—";
+        const match = /^experiments\/swarmite-exp002\/([\w.-]+\.(?:md|py|json))$/.exec(path);
+        return match ? `<a href="./${match[1]}">${match[1].replaceAll("_", "_<wbr>")}</a>` : escapeHtml(path);
       }
 
       function renderInspector() {
@@ -1784,24 +1829,25 @@
         }
         const disp = classifyDisposition(item.status);
         const deps = (item.depends_on || []).join(", ") || "None";
-        const summaryBlock = item.result_summary
-          ? JSON.stringify(item.result_summary, null, 2)
+        const summary = item.result_summary || separateSummaries[item.id];
+        const summaryBlock = summary
+          ? JSON.stringify(summary, null, 2)
           : "No inline result summary attached for this item.";
 
         target.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="eyebrow" style="margin:0">${escapeHtml(item.id)}</span>
-            <span class="badge ${badgeClass(disp)}">${escapeHtml(item.status)}</span>
+            <span class="badge ${badgeClass(disp)}">${escapeHtml(item.status).replaceAll("_", " ")}</span>
           </div>
           <h3 style="margin-top:8px">${escapeHtml(item.title || "Experiment Entry " + item.id)}</h3>
           ${item.rationale ? `<p style="font-size:13.5px;color:var(--ink-muted);margin:0 0 10px">${escapeHtml(item.rationale)}</p>` : ""}
           <div class="meta-list">
             <div class="meta-row"><span class="meta-key">Epoch</span><span>${escapeHtml(classifyEpoch(item.id))}</span></div>
-            <div class="meta-row"><span class="meta-key">Priority</span><span>${item.priority ?? "—"}</span></div>
+            <div class="meta-row"><span class="meta-key">Priority</span><span>${escapeHtml(item.priority ?? "—")}</span></div>
             <div class="meta-row"><span class="meta-key">Depends On</span><span>${escapeHtml(deps)}</span></div>
-            <div class="meta-row"><span class="meta-key">Protocol</span><code>${escapeHtml(item.protocol || "—")}</code></div>
-            <div class="meta-row"><span class="meta-key">Runner</span><code>${escapeHtml(item.runner || "—")}</code></div>
-            <div class="meta-row"><span class="meta-key">Artifact</span><code>${escapeHtml(item.result_artifact || "—")}</code></div>
+            <div class="meta-row"><span class="meta-key">Protocol</span><code>${artifactLink(item.protocol)}</code></div>
+            <div class="meta-row"><span class="meta-key">Runner</span><code>${artifactLink(item.runner)}</code></div>
+            <div class="meta-row"><span class="meta-key">Artifact</span><code>${artifactLink(item.result_artifact)}</code></div>
           </div>
           <h3 style="margin-top:12px">Result Summary</h3>
           <pre class="code-block">${escapeHtml(summaryBlock)}</pre>
@@ -1811,10 +1857,15 @@
       function populateFindings() {
         const findings = state.queueData.established_findings || [];
         const total = state.queueData.findings_count || findings.length;
+        const toggle = document.getElementById("toggleFindings");
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        const visible = expanded ? findings.length : Math.min(14, findings.length);
+        toggle.hidden = findings.length <= 14;
+        toggle.textContent = expanded ? "Show latest 14" : "Show all findings";
         document.getElementById("findingsSubtitle").textContent =
-          `Showing ${Math.min(14, findings.length)} most recent entries out of ${total} recorded.`;
+          `Showing ${visible} of ${total} recorded findings, newest first.`;
         const list = document.getElementById("findingsList");
-        list.innerHTML = findings.slice().reverse().slice(0, 14).map((text, idx) => {
+        list.innerHTML = findings.slice().reverse().slice(0, visible).map((text, idx) => {
           const num = total - idx;
           return `
             <article class="finding-item">
@@ -1891,6 +1942,20 @@
         });
 
         const searchEl = document.getElementById("atlasSearch");
+        const resetFilters = () => {
+          state.searchQuery = "";
+          searchEl.value = "";
+          setEpochFilter("all");
+          setStatusFilter("all");
+        };
+        document.getElementById("resetFilters").addEventListener("click", resetFilters);
+        document.getElementById("toggleFindings").addEventListener("click", (event) => {
+          const toggle = event.currentTarget;
+          const expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          populateFindings();
+          if (expanded) document.getElementById("findings").scrollIntoView();
+        });
         searchEl.addEventListener("input", () => {
           state.searchQuery = searchEl.value;
           renderAtlas();
@@ -1901,31 +1966,29 @@
             e.preventDefault();
             searchEl.focus();
           } else if (e.key === "Escape") {
-            state.searchQuery = "";
-            searchEl.value = "";
-            setEpochFilter("all");
-            setStatusFilter("all");
+            resetFilters();
           }
         });
 
         document.getElementById("simRunBtn").addEventListener("click", () => {
-          initSimWorld();
+          if (!initSimWorld()) return;
           while (stepSimOnce()) {}
           renderSim();
         });
         document.getElementById("simStepBtn").addEventListener("click", () => {
-          if (!state.sim) initSimWorld();
+          if (!state.sim) return;
           stepSimOnce();
           renderSim();
         });
         document.getElementById("simResetBtn").addEventListener("click", initSimWorld);
-        document.getElementById("simPolicy").addEventListener("change", () => {
-          if (state.sim) {
-            state.sim.policy = document.getElementById("simPolicy").value;
-            renderSim();
-          }
+        // A trace always has a single seed, budget, regime and policy.
+        ["simPolicy", "simRegime", "simSeed", "simBudget"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            const valid = initSimWorld();
+            document.getElementById("simDownloadBtn").disabled = !valid;
+            if (!valid) document.getElementById("simStepBtn").disabled = true;
+          });
         });
-        document.getElementById("simRegime").addEventListener("change", initSimWorld);
         document.getElementById("simDownloadBtn").addEventListener("click", () => {
           if (!state.sim) return;
           const payload = {
@@ -1961,7 +2024,7 @@
               findings_count: (live.established_findings || []).length
             };
             document.getElementById("dataSourceBadge").textContent =
-              `Live QUEUE.json (${live.queue.length} items)`;
+              `${live.queue.length} archived experiments`;
             renderKPIs();
             renderEpochChart();
             renderMilestones();

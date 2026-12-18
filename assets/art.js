@@ -1,0 +1,207 @@
+// Small deterministic canvas illustrations. Render once at high DPI, including offline.
+(() => {
+  'use strict';
+  function draw(canvas) {
+    const kind = canvas.dataset.art;
+    const ctx = canvas.getContext('2d');
+    const w = 960, h = 520;
+    canvas.width = 2*w;
+    canvas.height = 2*h;
+    ctx.scale(2,2);
+    let seed = 89;
+    function random() {
+      seed = Math.imul(1664525,seed)+1013904223 >>> 0;
+      return seed/4294967296;
+    }
+    const {PI,sin,cos,exp,pow,abs} = Math;
+    function line(points, color, size=1, fill) {
+      ctx.beginPath();
+      for (const [x,y] of points) ctx.lineTo(x,y);
+      if (fill) {ctx.fillStyle = fill; ctx.fill()}
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size;
+      ctx.stroke();
+    }
+    function dot(x,y,r,color) {
+      ctx.beginPath(); ctx.arc(x,y,r,0,2*PI); ctx.fillStyle=color; ctx.fill();
+    }
+    function light(x,y,r,color) {
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,color); g.addColorStop(1,'transparent');
+      ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    const range = (n,fn) => Array.from({length:n},(_,i)=>fn(i));
+    function grid(rgb) {
+      light(490,250,530,'rgba('+rgb+',.15)');
+      for(let x=10;x<w;x+=40) for(let y=0;y<h;y+=40) {
+        const a = 'rgba('+rgb+',.075)';
+        line([[x,y],[x+40,y],[x+40,y+40]],a,.85);
+        if(x%160===10 && y%160===0) {
+          line([[x-5,y],[x+5,y]],'rgba('+rgb+',.55)',1.4);
+          line([[x,y-5],[x,y+5]],'rgba('+rgb+',.55)',1.4);
+        }
+      }
+    }
+
+    if (kind==='terrain') {
+      grid('76,185,157');
+      light(620,200,490,'#10685855');
+      for (let i=0;i<440;i++) dot(random()*960,random()*395,random()*.9,'#8fffe966');
+      const bell = (x,c,s)=>exp(-pow((x-c)/s,2));
+      const at = (t,x,z,s,l)=>bell(x,t[0],s)*bell(z,t[1],l)*t[2];
+      const noise=range(1200,()=>range(50,()=>random()-.5));
+      function smooth(x,z) {
+        const j=Math.floor(z),i=Math.floor(x);
+        const a=(p)=>noise[i][p]*(i+1-x)+noise[i+1][p]*(x-i);
+        return a(j)*(j+1-z)+a(j+1)*(z-j);
+      }
+      function height(x,z){
+        const a=x-80*sin(z*6)-16*sin(z*17+x/40);
+        const peaks=at([590,.27,164],a,z,110,.19)+at([365,.34,155],a,z,133,.15)
+          +at([820,.17,130],a,z,165,.18)+at([135,.3,84],a,z,99,.2)
+          +at([850,.73,151],a,z,186,.22)+at([500,.99,100],a,z,188,.19)
+          +at([230,.6,92],a,z,172,.21);
+        const rough=sin(x/40+z*17)*13+smooth(x/42,z*9)*47+smooth(x/12,z*19)*16+smooth(x/3,z*40)*4;
+        return Math.max(2,peaks+(peaks/200+.2)*rough + 12*sin(x/87+z*23));
+      }
+      // Successive occluding survey strips recede toward the horizon.
+      let previous;
+      for(let i=0;i<=124;i++){
+        const z=i/124, base=165+218*z+213*z*z;
+        const edge=range(481,k=>[k*2,base-height(k*2,z)]);
+        const level = Math.min(1,z*6);
+        const surface = ctx.createLinearGradient(0,0,0,520);
+        surface.addColorStop(0,'#0f3a37'); surface.addColorStop(.67,'#092425');surface.addColorStop(1,'#081618');
+        line([...edge,[960,640],[0,640]],'transparent',1,surface);
+        if(previous){
+          for(let k=0;k<480;k+=4){
+            const x=k*2, y=edge[k][1], slope=edge[k+4][1]-y;
+            const intensity = Math.max(0,Math.min(1,(base-y)/150));
+            const lit = Math.max(.12,Math.min(.98,(.38+slope*.06+intensity*.5)*(.2+.8*level)));
+            line(edge.slice(k,k+5),'rgba(80,251,188,'+(lit*(i%5===0?.92:.54))+')',i%5===0?1.25:.8);
+            line([previous[k],edge[k]],'rgba(90,232,202,'+lit*.4+')',.8);
+            if(i%4===0 || random()<.11) dot(x,y,.6+lit*.68,'rgba(122,255,202,'+lit*.9+')');
+          }
+        }
+        previous=edge;
+      }
+      // Elevated guideway with a smooth, swept centerline.
+      const point=t=>[88+873*t+86*sin(t*PI*2.1),473-295*t-15*sin(t*PI*3.3)+8*cos(t*PI*4)];
+      for(let i=0;i<42;i++){
+        const t=i/42,[x,y]=point(t), depth=(1-t)*40+24+10*cos(t*28);
+        const sz=2+(1-t)*3;
+        line([[x-sz,y],[x-sz*.6,y+depth],[x+sz*.7,y+depth],[x+sz,y]],'#a8d7ba88',.65,'#142f2c');
+        line([[x-sz,y],[x-sz*.6,y+depth]],'#f9c37888',1.2);
+        line([[x-9,y+7],[x+8,y+7]],'#355549',3);
+      }
+      const route=range(301,i=>point(i/300));
+      line(route.map(([x,y])=>[x,y+4]),'#051313',13);
+      line(route.map(([x,y])=>[x,y+6]),'#507664',2);
+      ctx.shadowColor='#ffa13a';ctx.shadowBlur=40;
+      line(route,'#ffb044',6);
+      ctx.shadowBlur=12;
+      line(route,'#fff3b7',2.4);
+      ctx.shadowBlur=0;
+      for (const [t,label,dy] of [[.16,'0 km',72],[.52,'6 km',86],[.88,'12 km',82]]) {
+        const [x,y]=point(t);
+        light(x,y,35,'#ffac39aa');
+        dot(x,y,8,'#fff5d0');dot(x,y,5.7,'#825321');dot(x,y,3.8,'#ffbb55');
+        line([[x,y-11],[x,y-dy],[x+15,y-dy-15]],'#fff3d899',1);
+        ctx.font='500 15px monospace';ctx.fillStyle='#ffedbe';ctx.fillText(label,x+21,y-dy-11);
+      }
+      return;
+    }
+
+    const colors={spec:'255,160,77',evidence:'83,166,255',atlas:'179,128,255',workbench:'234,107,145',observatory:'64,213,234'};
+    const rgb=colors[kind];
+    const c=a=>'rgba('+rgb+','+a+')';
+    grid(rgb);
+    light(476,267,393,c(.23));
+    if(kind==='evidence' || kind==='spec'){
+      // Axonometric planes on a drafting grid.
+      const spec=kind==='spec';
+      const project=(x,y,z=0)=>[480+(x-y)*.92,254+(x+y)*.465-z];
+      const path=(z,list,...colors)=>line(list.map(([x,y])=>project(x,y,z)),...colors);
+      const rect=(z,x,y,a,b,...colors)=>path(z,[[x,y],[x+a,y],[x+a,y+b],[x,y+b],[x,y]],...colors);
+      for(let k=-4;k<=4;k++){
+        path(-123,[[-470,k*80],[470,k*80]],c(.18),1);
+        path(-123,[[k*80,-470],[k*80,470]],c(.18),1);
+      }
+      const a=spec?124:166,b=spec?124:121;
+      for(const x of [-a,a])for(const y of [-b,b]){
+        ctx.setLineDash([5,7]);
+        line([project(x,y,-170),project(x,y,168)],c(.65),1.6);
+        ctx.setLineDash([]);
+      }
+      const base=spec?'#271911':'#0b1c35';
+      for(const z of [-88,0,88]){
+        const shine=ctx.createLinearGradient(293,90,600,405);
+        shine.addColorStop(0,c(.82));shine.addColorStop(.46,c(.18));shine.addColorStop(1,c(.42));
+        for(let i=10;i>=0;i-=2)rect(z-i,-a,-b,a*2,b*2,c(.78),2.3,base);
+        rect(z,-a,-b,a*2,b*2,c(1),3,shine);
+        path(z,[[-a,b],[a,b],[a,-b]],'#fff7e9',2);
+        if(spec) {
+          for(let x=-96;x<=96;x+=24) {
+            path(z,[[x,-a],[x,a]],c(.4),1);
+            path(z,[[-a,x],[a,x]],c(.4),1);
+          }
+          for(const x of [-104,104])for(const y of [-104,104])dot(...project(x,y,z),4,'#ffdea2');
+        }else{
+          rect(z,-134,-86,45,48,c(1),2,c(.55));
+          for(let i=0;i<7;i++){
+            const left=i<2?-68:-134;
+            path(z,[[left,-83+i*26],[i===6?0:128,-83+i*26]],i<2?'#bceaff':c(.92),i===0?7:4);
+          }
+        }
+      }
+      if(spec){
+        ctx.lineJoin='round';ctx.lineCap='round';
+        for(const s of [-1,1]){
+          path(90,[[40*s,-60],[40*s,-44],[63*s,-39],[63*s,-13],[84*s,0],[63*s,13],[63*s,39],[40*s,44],[40*s,60]],'#ffedd3',9);
+        }
+        path(90,[[15,-57],[-15,57]],'#ffedd3',9);
+        for (let d=0;d<4;d++){
+          const side=d<2?1:-1,y=240+(d%2)*93;
+          const x=480+side*225;
+          line([[x,y],[x+side*65,y-36],[x+side*173,y-36]],c(.82),2);
+          dot(x+side*174,y-36,6,'#ffbd81');
+        }
+      }else{
+        const x=694,y=210;
+        light(x,y,141,c(.55));
+        dot(x,y,65,'#96edff');dot(x,y,62,'#133453');dot(x,y,54,'#15559b');
+        ctx.lineJoin='round';ctx.lineCap='round';
+        line([[x-24,y],[x-6,y+17],[x+27,y-18]],'#d9ffff',10);
+      }
+    } else if(kind==='atlas'){
+      const nodes=range(5,i=>range([5,8,4,8,5][i],j=>[140+170*i,260+(j-([5,8,4,8,5][i]-1)/2)*47]));
+      for(let i=0;i<4;i++){
+        for(const [x,y] of nodes[i])for(const [u,v] of nodes[i+1]){
+          if(random()>.5)continue;
+          ctx.strokeStyle=c(.49);ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(x,y);
+          ctx.bezierCurveTo(x+105,y,u-105,v,u,v);ctx.stroke();
+        }
+      }
+      for(const [x,y] of nodes.flat()){
+        light(x,y,44,c(.63));dot(x,y,9,c(1));dot(x,y,6,'#eddfff');
+      }
+    }else{
+      const count=kind==='workbench'?9:6;
+      for(let j=0;j<count;j++){
+        const path=[];
+        for(let i=0;i<530;i++){
+          const t=i*PI/265, r=kind==='workbench'?140+54*sin(3*t+j*.17):122+68*sin(2*t+j*.25);
+          const x=480+cos(t+j*.12)*r*1.57;
+          const y=255+sin(t+j*.12)*r;
+          path.push([x,y]);
+          const a=random()-.5;
+          dot(x+a*44,y+(random()-.5)*44,random()*2.1,c(.64));
+        }
+        line(path,c(.6),1.3);
+        const [x,y]=path[67*j%530];
+        light(x,y,46,c(.84));dot(x,y,5,'white');
+      }
+    }
+  }
+  document.querySelectorAll('canvas[data-art]').forEach(draw);
+})();

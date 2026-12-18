@@ -104,6 +104,27 @@
         "description": "Session state checkpoint is missing unresolved constraint or correction history.",
         "resolution": "Rehydrate active registers and record explicit verification status before synthesis."
       }
+    ],
+    "QA_GATE_EVIDENCE_REVIEW": [
+      {
+        "error_code": "ERR_EVIDENCE_001",
+        "description": "An excerpt, interpretation or downstream quantity is stale or unverified.",
+        "resolution": "Check the current revision, reconcile the claim and obtain a new human decision."
+      }
+    ],
+    "QA_GATE_SPEC_COMPILE": [
+      {
+        "error_code": "ERR_SPEC_001",
+        "description": "Conflicting constraints or incomplete acceptance criteria block the specification.",
+        "resolution": "Resolve the conflicting choices with the author and regenerate the acceptance tests."
+      }
+    ],
+    "QA_GATE_SCENARIO_MODEL": [
+      {
+        "error_code": "ERR_MODEL_001",
+        "description": "A scenario lacks a baseline, units or a reproducible calculation.",
+        "resolution": "Specify model assumptions and units, then recompute both scenarios using the same definitions."
+      }
     ]
   }
 }

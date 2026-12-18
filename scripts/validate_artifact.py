@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from datetime import datetime
@@ -19,6 +20,7 @@ ARTIFACT_SCHEMA_MAP = {
     "csv": "csv.schema.json",
     "docker": "container.schema.json",
     "docx": "docx.schema.json",
+    "evidence-review": "evidence_review.schema.json",
     "gif": "media.schema.json",
     "html": "html.schema.json",
     "ini": "config.schema.json",
@@ -39,7 +41,9 @@ ARTIFACT_SCHEMA_MAP = {
     "puml": "diagram.schema.json",
     "py": "code.schema.json",
     "python": "code.schema.json",
+    "scenario-model": "scenario_model.schema.json",
     "sh": "code.schema.json",
+    "specification": "specification.schema.json",
     "svg": "media.schema.json",
     "toml": "config.schema.json",
     "webm": "media.schema.json",
@@ -48,19 +52,46 @@ ARTIFACT_SCHEMA_MAP = {
     "yml": "config.schema.json",
 }
 
+# fromisoformat also accepts dates, naive times and offsets such as +01:60.
+# Check the RFC 3339 shape first, then let datetime check calendar validity.
+_DATE_TIME = re.compile(
+    r"\d{4}-\d\d-\d\d[Tt]\d\d:\d\d:\d\d(?:\.\d+)?"
+    r"(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)",
+    re.ASCII,
+)
+
+def _is_integer(value: Any) -> bool:
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return True
+    return isinstance(value, float) and math.isfinite(value) and value.is_integer()
+
+
+def _is_number(value: Any) -> bool:
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return True
+    return isinstance(value, float) and math.isfinite(value)
+
+
 _TYPE_CHECKERS = {
     "object": lambda v: isinstance(v, dict),
     "array": lambda v: isinstance(v, list),
     "string": lambda v: isinstance(v, str),
-    "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
-    "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+    "integer": _is_integer,
+    "number": _is_number,
     "boolean": lambda v: isinstance(v, bool),
     "null": lambda v: v is None,
 }
 
 
 def load_json_file(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    def reject_constant(value: str) -> None:
+        raise ValueError(f"invalid JSON numeric constant {value}")
+
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
 
 
 def _load_forbidden_terms(root: Path = ROOT) -> list[str]:
@@ -93,13 +124,20 @@ def _matches_type(value: Any, expected: str | list[str]) -> bool:
 def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
     """Validate a Python object against a JSON Schema Draft 2020-12 subset used in schemas/."""
     errors: list[str] = []
+    if not isinstance(schema, dict):
+        return [f"{path}: expected a schema object"]
+    if isinstance(instance, float) and not math.isfinite(instance):
+        return [f"{path}: expected a finite JSON number"]
 
     expected_type = schema.get("type")
     if expected_type is not None and not _matches_type(instance, expected_type):
         errors.append(f"{path}: expected type {expected_type!r}, got {type(instance).__name__}")
         return errors
 
-    if "const" in schema and instance != schema["const"]:
+    # Python compares False == 0 and True == 1. JSON booleans are distinct.
+    if "const" in schema and (
+        instance != schema["const"] or isinstance(instance, bool) != isinstance(schema["const"], bool)
+    ):
         errors.append(f"{path}: expected const {schema['const']!r}, got {instance!r}")
 
     if "enum" in schema and instance not in schema["enum"]:
@@ -113,11 +151,12 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
         if "pattern" in schema and not re.search(schema["pattern"], instance):
             errors.append(f"{path}: value {instance!r} does not match pattern {schema['pattern']!r}")
         if schema.get("format") == "date-time":
-            candidate = instance[:-1] + "+00:00" if instance.endswith("Z") else instance
             try:
-                datetime.fromisoformat(candidate)
+                if not _DATE_TIME.fullmatch(instance):
+                    raise ValueError
+                datetime.fromisoformat(instance.upper().replace("Z", "+00:00"))
             except ValueError:
-                errors.append(f"{path}: invalid ISO-8601 date-time {instance!r}")
+                errors.append(f"{path}: invalid RFC 3339 date-time {instance!r}")
 
     if isinstance(instance, (int, float)) and not isinstance(instance, bool):
         if "minimum" in schema and instance < schema["minimum"]:
@@ -146,16 +185,14 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
         props = schema.get("properties", {})
         pattern_props = schema.get("patternProperties", {})
         for key, value in instance.items():
-            matched_prop = False
-            if key in props and isinstance(props[key], dict):
-                errors.extend(validate_instance(value, props[key], f"{path}.{key}"))
-                matched_prop = True
-            for pat, subschema in pattern_props.items():
-                if isinstance(subschema, dict) and re.search(pat, key):
-                    errors.extend(validate_instance(value, subschema, f"{path}.{key}"))
-                    matched_prop = True
-            if not matched_prop and schema.get("additionalProperties") is False:
+            contracts = [props[key]] if key in props and isinstance(props[key], dict) else []
+            contracts.extend(
+                sub for pat, sub in pattern_props.items() if isinstance(sub, dict) and re.search(pat, key)
+            )
+            if not contracts and schema.get("additionalProperties") is False:
                 errors.append(f"{path}: unexpected additional property '{key}'")
+            for contract in contracts:
+                errors.extend(validate_instance(value, contract, f"{path}.{key}"))
 
     return errors
 
@@ -168,7 +205,7 @@ def resolve_schema_for_artifact(artifact: dict[str, Any], schemas_dir: Path = DE
     if not filename:
         return None
     candidate = schemas_dir / filename
-    return candidate if candidate.exists() else None
+    return candidate if candidate.is_file() else None
 
 
 def is_envelope(data: Any) -> bool:
@@ -190,22 +227,26 @@ def _validate_registry_cross_refs(
             registry = load_json_file(registry_path)
             skill_map = {s["skill_id"]: s for s in registry.get("skills", []) if "skill_id" in s}
             sid = data.get("skill_id")
-            if sid not in skill_map:
-                errors.append(f"$.skill_id: unregistered skill_id '{sid}'")
-            else:
-                allowed_types = {a.lower() for a in skill_map[sid].get("artifact_types", [])}
-                atype = str(data.get("artifact_type", "")).lower()
-                if allowed_types and atype not in allowed_types:
-                    errors.append(
-                        f"$.artifact_type: '{atype}' is not declared by skill '{sid}' ({sorted(allowed_types)})"
-                    )
+            if isinstance(sid, str):
+                if sid not in skill_map:
+                    errors.append(f"$.skill_id: unregistered skill_id '{sid}'")
+                else:
+                    allowed_types = {a.lower() for a in skill_map[sid].get("artifact_types", [])}
+                    atype_raw = data.get("artifact_type")
+                    if isinstance(atype_raw, str):
+                        atype = atype_raw.lower()
+                        if allowed_types and atype not in allowed_types:
+                            errors.append(
+                                f"$.artifact_type: '{atype}' is not declared by skill '{sid}' ({sorted(allowed_types)})"
+                            )
 
-        if qa_path.exists():
+        validation = data.get("validation")
+        if qa_path.exists() and isinstance(validation, dict):
             qa_checks = load_json_file(qa_path).get("qa_checks", {})
-            gates = data.get("validation", {}).get("qa_gates_checked", [])
+            gates = validation.get("qa_gates_checked", [])
             if isinstance(gates, list):
                 for idx, gate in enumerate(gates):
-                    if gate not in qa_checks:
+                    if isinstance(gate, str) and gate not in qa_checks:
                         errors.append(f"$.validation.qa_gates_checked[{idx}]: unknown QA gate '{gate}'")
 
     serialized = json.dumps(data, ensure_ascii=False).lower()
@@ -232,7 +273,7 @@ def validate_artifact_data(
     if not isinstance(data, dict):
         return [f"$: root artifact must be a JSON object, got {type(data).__name__}"], checked
 
-    if schema_path is not None:
+    if schema_path is not None and schema_path.name != "artifact_envelope.schema.json":
         schema = load_json_file(schema_path)
         checked.append(schema_path.name)
         errors.extend(validate_instance(data, schema))
@@ -241,9 +282,9 @@ def validate_artifact_data(
         return errors, checked
 
     check_envelope = is_envelope(data) if validate_envelope is None else validate_envelope
-    if check_envelope:
-        env_schema_path = schemas_dir / "artifact_envelope.schema.json"
-        if not env_schema_path.exists():
+    if check_envelope or schema_path is not None:
+        env_schema_path = schema_path or schemas_dir / "artifact_envelope.schema.json"
+        if not env_schema_path.is_file():
             errors.append(f"missing envelope schema at '{env_schema_path}'")
             return errors, checked
         env_schema = load_json_file(env_schema_path)
@@ -253,7 +294,11 @@ def validate_artifact_data(
         payload = data.get("payload")
         if isinstance(payload, dict) and "artifact_type" in payload:
             payload_schema_path = resolve_schema_for_artifact(payload, schemas_dir=schemas_dir)
-            if payload_schema_path is not None:
+            if payload_schema_path is None:
+                errors.append(f"$.payload: cannot resolve schema for artifact_type={payload['artifact_type']!r}")
+            else:
+                if payload["artifact_type"] != data.get("artifact_type"):
+                    errors.append("$.payload.artifact_type: must match envelope artifact_type")
                 checked.append(payload_schema_path.name)
                 errors.extend(
                     validate_instance(payload, load_json_file(payload_schema_path), path="$.payload")
@@ -296,20 +341,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         data = load_json_file(args.artifact)
-    except (OSError, json.JSONDecodeError) as exc:
-        if args.json_output:
-            print(json.dumps({"valid": False, "errors": [str(exc)], "schemas_checked": []}, indent=2))
-        else:
-            print(f"Artifact load failed: {exc}", file=sys.stderr)
-        return 1
+        errors, checked = validate_artifact_data(
+            data,
+            schema_path=args.schema,
+            schemas_dir=args.schemas_dir,
+            validate_envelope=True if args.envelope else None,
+            strict_registry=args.strict_registry,
+        )
+    except (OSError, ValueError, re.error) as exc:
+        errors, checked = [str(exc)], []
 
-    errors, checked = validate_artifact_data(
-        data,
-        schema_path=args.schema,
-        schemas_dir=args.schemas_dir,
-        validate_envelope=True if args.envelope else None,
-        strict_registry=args.strict_registry,
-    )
     if args.json_output:
         print(json.dumps({"valid": not errors, "schemas_checked": checked, "errors": errors}, indent=2))
     elif errors:

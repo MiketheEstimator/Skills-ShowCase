@@ -6,7 +6,7 @@
       "skill_id": "SKILL_DOC_MARKDOWN",
       "canonical_name": "Markdown Document Workflow",
       "category": "documents",
-      "description": "Markdown Document Workflow for reusable showcase artifact generation.",
+      "description": "Organize a document with one main heading, labeled code blocks and checked links.",
       "playbook_ref": "./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md",
       "artifact_types": [
         "md"
@@ -17,7 +17,7 @@
       "skill_id": "SKILL_DOC_DOCX",
       "canonical_name": "DOCX Authoring Workflow",
       "category": "documents",
-      "description": "DOCX Authoring Workflow for reusable showcase artifact generation.",
+      "description": "Create or edit a Word document with consistent styles, tables, headers and page layout.",
       "playbook_ref": "./spells/playbooks/SKILL_DOC_WORD_DOCX.md",
       "artifact_types": [
         "docx"
@@ -28,7 +28,7 @@
       "skill_id": "SKILL_DOC_PDF",
       "canonical_name": "PDF Precision Workflow",
       "category": "documents",
-      "description": "PDF Precision Workflow for reusable showcase artifact generation.",
+      "description": "Produce a PDF with selectable text, document metadata and predictable pagination.",
       "playbook_ref": "./spells/playbooks/SKILL_AUTOMATED_PRECISION_PDF.md",
       "artifact_types": [
         "pdf"
@@ -39,7 +39,7 @@
       "skill_id": "SKILL_DATA_JSON",
       "canonical_name": "JSON Contract Workflow",
       "category": "data_serialization",
-      "description": "JSON Contract Workflow for reusable showcase artifact generation.",
+      "description": "Export structured records and check their shape, record count and file metadata.",
       "playbook_ref": "./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md",
       "artifact_types": [
         "json"
@@ -50,7 +50,7 @@
       "skill_id": "SKILL_DATA_CSV",
       "canonical_name": "CSV Export Workflow",
       "category": "data_serialization",
-      "description": "CSV Export Workflow for reusable showcase artifact generation.",
+      "description": "Prepare a delimited table and check its headers, row widths and encoding.",
       "playbook_ref": "./spells/playbooks/SKILL_STRUCTURED_CSV_EXPORT.md",
       "artifact_types": [
         "csv"
@@ -84,7 +84,7 @@
       "skill_id": "SKILL_DATA_XLSX",
       "canonical_name": "Spreadsheet Modeling Workflow",
       "category": "spreadsheets",
-      "description": "Spreadsheet Modeling Workflow for reusable showcase artifact generation.",
+      "description": "Build a workbook that separates inputs from formulas and checks calculation errors.",
       "playbook_ref": "./spells/playbooks/SKILL_XLSX_FILE.md",
       "artifact_types": [
         "xlsx"
@@ -95,7 +95,7 @@
       "skill_id": "SKILL_PRESENTATION_PPTX",
       "canonical_name": "PPTX Generation Workflow",
       "category": "presentations",
-      "description": "PPTX Generation Workflow for reusable showcase artifact generation.",
+      "description": "Organize a slide deck with readable titles, body content and consistent layouts.",
       "playbook_ref": "./spells/playbooks/SKILL_PPTX_SKILL.md",
       "artifact_types": [
         "pptx"
@@ -106,7 +106,7 @@
       "skill_id": "SKILL_DIAGRAM_MERMAID",
       "canonical_name": "Mermaid Diagram Workflow",
       "category": "diagrams",
-      "description": "Mermaid Diagram Workflow for reusable showcase artifact generation.",
+      "description": "Describe a graph in Mermaid and check its syntax and connections.",
       "playbook_ref": "./spells/playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md",
       "artifact_types": [
         "mmd"
@@ -117,7 +117,7 @@
       "skill_id": "SKILL_DIAGRAM_PLANTUML",
       "canonical_name": "PlantUML Diagram Workflow",
       "category": "diagrams",
-      "description": "PlantUML Diagram Workflow for reusable showcase artifact generation.",
+      "description": "Model a system or sequence as a PlantUML diagram and check the relationships.",
       "playbook_ref": "./spells/playbooks/SKILL_DIAGRAM_PLANTUML_AUTOGEN.md",
       "artifact_types": [
         "puml"
@@ -128,7 +128,7 @@
       "skill_id": "SKILL_CODE_PYTHON",
       "canonical_name": "Python Code Workflow",
       "category": "code_generation",
-      "description": "Python Code Workflow for reusable showcase artifact generation.",
+      "description": "Prepare a Python script with an entry point, dependencies and a syntax check.",
       "playbook_ref": "./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md",
       "artifact_types": [
         "py"
@@ -139,7 +139,7 @@
       "skill_id": "SKILL_CODE_BASH",
       "canonical_name": "Bash Code Workflow",
       "category": "code_generation",
-      "description": "Bash Code Workflow for reusable showcase artifact generation.",
+      "description": "Write a shell script and check its syntax, inputs and execution requirements.",
       "playbook_ref": "./spells/playbooks/SKILL_CODE_BASH_GENERAL.md",
       "artifact_types": [
         "sh"
@@ -173,7 +173,7 @@
       "skill_id": "SKILL_MEDIA_IMAGE",
       "canonical_name": "Image Optimization Workflow",
       "category": "media_editing",
-      "description": "Image Optimization Workflow for reusable showcase artifact generation.",
+      "description": "Choose an image format and dimensions for the target display or document.",
       "playbook_ref": "./spells/playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md",
       "artifact_types": [
         "png",
@@ -197,7 +197,7 @@
       "skill_id": "SKILL_MEDIA_VIDEO",
       "canonical_name": "Video Optimization Workflow",
       "category": "media_editing",
-      "description": "Video Optimization Workflow for reusable showcase artifact generation.",
+      "description": "Prepare a video export with a supported codec, dimensions and container.",
       "playbook_ref": "./spells/playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md",
       "artifact_types": [
         "mp4",
@@ -209,7 +209,7 @@
       "skill_id": "SKILL_SCHEMA_DESIGN",
       "canonical_name": "Schema Design Workflow",
       "category": "schema_design",
-      "description": "Schema Design Workflow for reusable showcase artifact generation.",
+      "description": "Define data types, required fields and reusable constraints for an API or JSON document.",
       "playbook_ref": "./spells/playbooks/SKILL_OPENAPI_SPEC.md",
       "artifact_types": [
         "json-schema",
@@ -221,7 +221,7 @@
       "skill_id": "SKILL_PROMPT_CONTRACT",
       "canonical_name": "Prompt Contract Workflow",
       "category": "prompt_contracts",
-      "description": "Prompt Contract Workflow for reusable showcase artifact generation.",
+      "description": "State the role, goals, constraints and acceptance criteria for a model task.",
       "playbook_ref": "./spells/playbooks/SKILL_LLM_SESSION_STATE.md",
       "artifact_types": [
         "prompt-contract"
@@ -232,7 +232,7 @@
       "skill_id": "SKILL_ROUTING_ARTIFACT",
       "canonical_name": "Artifact Routing Workflow",
       "category": "artifact_routing",
-      "description": "Artifact Routing Workflow for reusable showcase artifact generation.",
+      "description": "Select a rendering path for an HTML document and check the output format.",
       "playbook_ref": "./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md",
       "artifact_types": [
         "html"
@@ -243,7 +243,7 @@
       "skill_id": "SKILL_VALIDATION_QA",
       "canonical_name": "Validation and QA Workflow",
       "category": "validation_qa",
-      "description": "Validation and QA Workflow for deterministic contract and policy checks.",
+      "description": "Check an artifact against its contract and report any unresolved policy violations.",
       "playbook_ref": "./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md",
       "artifact_types": [
         "validation-report",
@@ -255,7 +255,7 @@
       "skill_id": "SKILL_TRANSFORM_PIPELINE",
       "canonical_name": "Artifact Transformation Pipeline",
       "category": "transformation_pipelines",
-      "description": "Artifact Transformation Pipeline for cross-format HTML, XML, and archive conversion.",
+      "description": "Convert structured documents or package a bundle while preserving data and encoding.",
       "playbook_ref": "./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md",
       "artifact_types": [
         "html",
@@ -268,7 +268,7 @@
       "skill_id": "SKILL_SKILL_AUTHORING",
       "canonical_name": "Skill Authoring Workflow",
       "category": "skill_authoring",
-      "description": "Skill Authoring Workflow for template-driven skill onboarding and normalization.",
+      "description": "Create a skill definition and align its playbook, execution sheet and registry entry.",
       "playbook_ref": "./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md",
       "artifact_types": [
         "md",
@@ -280,13 +280,46 @@
       "skill_id": "SKILL_METACOGNITIVE_SUPPORT",
       "canonical_name": "Metacognitive Session Workflow",
       "category": "metacognitive_support",
-      "description": "Metacognitive Session Workflow for structured state checkpoints and correction loops.",
+      "description": "Capture open questions, corrections and verified decisions before resuming a task.",
       "playbook_ref": "./spells/playbooks/SKILL_METACOGNITIVE_WORKFLOW.md",
       "artifact_types": [
         "session-state",
         "correction-log"
       ],
       "qa_gate_id": "QA_GATE_METACOGNITIVE_STATE"
+    },
+    {
+      "skill_id": "SKILL_EVIDENCE_REVIEW",
+      "canonical_name": "Evidence ledger",
+      "category": "validation_qa",
+      "description": "Trace a claim to a current source, verify the excerpt and review dependent quantities after a revision.",
+      "playbook_ref": "./spells/playbooks/SKILL_EVIDENCE_REVIEW.md",
+      "artifact_types": [
+        "evidence-review"
+      ],
+      "qa_gate_id": "QA_GATE_EVIDENCE_REVIEW"
+    },
+    {
+      "skill_id": "SKILL_SPEC_COMPILE",
+      "canonical_name": "Spec compiler",
+      "category": "prompt_contracts",
+      "description": "Compile a product brief into a specification with compatible constraints and testable acceptance criteria.",
+      "playbook_ref": "./spells/playbooks/SKILL_SPEC_COMPILE.md",
+      "artifact_types": [
+        "specification"
+      ],
+      "qa_gate_id": "QA_GATE_SPEC_COMPILE"
+    },
+    {
+      "skill_id": "SKILL_SCENARIO_MODEL",
+      "canonical_name": "Scenario modeling",
+      "category": "transformation_pipelines",
+      "description": "Compare model inputs against a baseline and export the assumptions, units and computed outputs.",
+      "playbook_ref": "./spells/playbooks/SKILL_SCENARIO_MODEL.md",
+      "artifact_types": [
+        "scenario-model"
+      ],
+      "qa_gate_id": "QA_GATE_SCENARIO_MODEL"
     }
   ]
 }
