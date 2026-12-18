@@ -457,6 +457,7 @@
 
       // Match the output side of a conversion before scoring the source formats.
       function destination(prompt, nodes, aliases) {
+        prompt = String(prompt || '').toLowerCase();
         const terms = new Map();
         for (const kind of nodes.flatMap(n => n.output_types)) {
           for (const alias of aliases[kind] || [kind]) terms.set(alias, kind);
@@ -786,6 +787,8 @@
             let next = null;
             if (e.key === 'ArrowRight') next = (state.activeLoopIndex + 1) % LOOP_STAGES.length;
             if (e.key === 'ArrowLeft') next = (state.activeLoopIndex - 1 + LOOP_STAGES.length) % LOOP_STAGES.length;
+            if (e.key === 'Home') next = 0;
+            if (e.key === 'End') next = LOOP_STAGES.length - 1;
             if (next !== null) {
               e.preventDefault();
               state.activeLoopIndex = next;

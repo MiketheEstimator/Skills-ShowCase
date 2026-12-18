@@ -522,15 +522,19 @@ if ((!badRes || badRes.valid !== false) && !badErrors.length) {
 }
 
 const routeCases = [
-  ['Validate YAML CI configuration', 'yaml', 'SKILL_CONFIG_YAML', 'SKILL_SHEET_CONFIG_YAML'],
-  ['Generate a TOML config', 'toml', 'SKILL_CONFIG_TOML', 'SKILL_SHEET_CONFIG_TOML'],
-  ['Containerize a Python app with Docker', 'docker', 'SKILL_CODE_DOCKER', 'SKILL_SHEET_CODE_DOCKER'],
-  ['Create a Python notebook', 'ipynb', 'SKILL_CODE_NOTEBOOK', 'SKILL_SHEET_CODE_NOTEBOOK'],
-  ['Optimize an animated GIF', 'gif', 'SKILL_MEDIA_GIF', 'SKILL_SHEET_MEDIA_GIF'],
+  ['Validate YAML CI configuration', 'yaml', 'yaml', 'SKILL_CONFIG_YAML', 'SKILL_SHEET_CONFIG_YAML'],
+  ['Generate a TOML config', 'toml', 'toml', 'SKILL_CONFIG_TOML', 'SKILL_SHEET_CONFIG_TOML'],
+  ['Containerize a Python app with Docker', '', 'docker', 'SKILL_CODE_DOCKER', 'SKILL_SHEET_CODE_DOCKER'],
+  ['Create a Python notebook', '', 'ipynb', 'SKILL_CODE_NOTEBOOK', 'SKILL_SHEET_CODE_NOTEBOOK'],
+  ['Optimize an animated GIF', 'gif', 'gif', 'SKILL_MEDIA_GIF', 'SKILL_SHEET_MEDIA_GIF'],
 ];
 
-for (const [prompt, expectedType, expectedSkillId, expectedSheetId] of routeCases) {
+for (const [prompt, expectedDest, expectedType, expectedSkillId, expectedSheetId] of routeCases) {
   const dest = destination(prompt, router.routing_table, fallback.aliases);
+  if (dest !== expectedDest) {
+    console.error('UI destination mismatch:', prompt, { dest, expectedDest });
+    process.exit(1);
+  }
   const scored = router.routing_table
     .map(n => scoreRouterNode(prompt, n, fallback.aliases, dest))
     .sort((a, b) => b.confidence - a.confidence);
@@ -549,6 +553,15 @@ for (const [prompt, expectedType, expectedSkillId, expectedSheetId] of routeCase
     process.exit(1);
   }
 }
+
+if (destination('Convert CSV to JSON to use in Python', router.routing_table, fallback.aliases) !== 'json') {
+  console.error('Mixed-case conversion destination failed for JSON');
+  process.exit(1);
+}
+if (destination('Convert a PDF to Markdown as a document', router.routing_table, fallback.aliases) !== 'md') {
+  console.error('Mixed-case conversion destination failed for Markdown');
+  process.exit(1);
+}
 """
         )
         proc = subprocess.run(
@@ -559,6 +572,12 @@ for (const [prompt, expectedType, expectedSkillId, expectedSheetId] of routeCase
             check=False,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+
+    def test_validate_instance_enum_boolean_parity(self) -> None:
+        self.assertTrue(va.validate_instance(True, {"enum": [1, 2]}))
+        self.assertTrue(va.validate_instance(False, {"enum": [0, 1]}))
+        self.assertEqual(va.validate_instance(1.0, {"enum": [1, 2]}), [])
+        self.assertEqual(va.validate_instance(True, {"enum": [True, False]}), [])
 
     def test_exp001_accessibility_and_showcase_link_updates(self) -> None:
         html = (ROOT / "experiments/swarmite-exp001/index.html").read_text(encoding="utf-8")
