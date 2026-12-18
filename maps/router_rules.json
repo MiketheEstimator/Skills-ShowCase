@@ -36,13 +36,20 @@
         "xlsx",
         "csv",
         "json",
+        "yaml",
+        "yml",
+        "toml",
+        "config",
         "serialize",
         "schema"
       ],
       "output_types": [
         "xlsx",
         "csv",
-        "json"
+        "json",
+        "yaml",
+        "yml",
+        "toml"
       ],
       "transformation_types": [
         "transform",
@@ -53,6 +60,8 @@
         "SKILL_DATA_XLSX",
         "SKILL_DATA_CSV",
         "SKILL_DATA_JSON",
+        "SKILL_CONFIG_YAML",
+        "SKILL_CONFIG_TOML",
         "SKILL_SCHEMA_DESIGN"
       ],
       "playbook_ref": "./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md",
@@ -67,6 +76,8 @@
         "mermaid",
         "plantuml",
         "image",
+        "gif",
+        "animation",
         "video"
       ],
       "output_types": [
@@ -74,6 +85,7 @@
         "mmd",
         "puml",
         "png",
+        "gif",
         "mp4"
       ],
       "transformation_types": [
@@ -86,6 +98,7 @@
         "SKILL_DIAGRAM_MERMAID",
         "SKILL_DIAGRAM_PLANTUML",
         "SKILL_MEDIA_IMAGE",
+        "SKILL_MEDIA_GIF",
         "SKILL_MEDIA_VIDEO"
       ],
       "playbook_ref": "./spells/playbooks/SKILL_PPTX_SKILL.md",
@@ -98,12 +111,20 @@
         "bash",
         "script",
         "automation",
+        "docker",
+        "container",
+        "compose",
+        "notebook",
+        "ipynb",
         "prompt contract",
         "workflow"
       ],
       "output_types": [
         "py",
         "sh",
+        "docker",
+        "compose",
+        "ipynb",
         "prompt-contract",
         "html"
       ],
@@ -115,6 +136,8 @@
       "target_skill_ids": [
         "SKILL_CODE_PYTHON",
         "SKILL_CODE_BASH",
+        "SKILL_CODE_DOCKER",
+        "SKILL_CODE_NOTEBOOK",
         "SKILL_PROMPT_CONTRACT",
         "SKILL_ROUTING_ARTIFACT"
       ],

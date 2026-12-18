@@ -58,6 +58,29 @@
       "qa_gate_id": "QA_GATE_STRUCTURE_CONSISTENCY"
     },
     {
+      "skill_id": "SKILL_CONFIG_YAML",
+      "canonical_name": "YAML Configuration Workflow",
+      "category": "data_serialization",
+      "description": "Strict YAML configuration authoring and schema validation workflow.",
+      "playbook_ref": "./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md",
+      "artifact_types": [
+        "yaml",
+        "yml"
+      ],
+      "qa_gate_id": "QA_GATE_SCHEMA_COMPLIANCE"
+    },
+    {
+      "skill_id": "SKILL_CONFIG_TOML",
+      "canonical_name": "TOML Configuration Workflow",
+      "category": "data_serialization",
+      "description": "Minimalist TOML package and build configuration validation workflow.",
+      "playbook_ref": "./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md",
+      "artifact_types": [
+        "toml"
+      ],
+      "qa_gate_id": "QA_GATE_SCHEMA_COMPLIANCE"
+    },
+    {
       "skill_id": "SKILL_DATA_XLSX",
       "canonical_name": "Spreadsheet Modeling Workflow",
       "category": "spreadsheets",
@@ -124,6 +147,29 @@
       "qa_gate_id": "QA_GATE_CODE_QUALITY"
     },
     {
+      "skill_id": "SKILL_CODE_DOCKER",
+      "canonical_name": "Container Packaging Workflow",
+      "category": "code_generation",
+      "description": "Hardened container and compose packaging workflow for reproducible builds.",
+      "playbook_ref": "./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md",
+      "artifact_types": [
+        "docker",
+        "compose"
+      ],
+      "qa_gate_id": "QA_GATE_CODE_QUALITY"
+    },
+    {
+      "skill_id": "SKILL_CODE_NOTEBOOK",
+      "canonical_name": "Jupyter Notebook Workflow",
+      "category": "code_generation",
+      "description": "Cell-based notebook generation workflow combining Python, markdown, and metadata.",
+      "playbook_ref": "./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md",
+      "artifact_types": [
+        "ipynb"
+      ],
+      "qa_gate_id": "QA_GATE_CODE_QUALITY"
+    },
+    {
       "skill_id": "SKILL_MEDIA_IMAGE",
       "canonical_name": "Image Optimization Workflow",
       "category": "media_editing",
@@ -133,6 +179,17 @@
         "png",
         "jpg",
         "svg"
+      ],
+      "qa_gate_id": "QA_GATE_MEDIA_OUTPUT"
+    },
+    {
+      "skill_id": "SKILL_MEDIA_GIF",
+      "canonical_name": "Animated GIF Workflow",
+      "category": "media_editing",
+      "description": "Looping animation extraction and palette optimization workflow for UI feedback.",
+      "playbook_ref": "./spells/playbooks/SKILL_IMAGE_GIF_OPTIMIZE.md",
+      "artifact_types": [
+        "gif"
       ],
       "qa_gate_id": "QA_GATE_MEDIA_OUTPUT"
     },

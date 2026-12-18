@@ -14,20 +14,22 @@
     "optimized"
   ],
   "properties": {
-    "artifact_type": { "type": "string", "enum": ["png", "jpg", "svg", "mp4", "webm"] },
+    "artifact_type": { "type": "string", "enum": ["png", "jpg", "svg", "gif", "mp4", "webm"] },
     "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "file_name": {
       "type": "string",
-      "pattern": "^[^\\/]+\\.(png|jpg|jpeg|svg|mp4|webm)$"
+      "pattern": "^[^\\/]+\\.(png|jpg|jpeg|svg|gif|mp4|webm)$"
     },
     "mime_type": {
       "type": "string",
-      "enum": ["image/png", "image/jpeg", "image/svg+xml", "video/mp4", "video/webm"]
+      "enum": ["image/png", "image/jpeg", "image/svg+xml", "image/gif", "video/mp4", "video/webm"]
     },
     "width_px": { "type": "integer", "minimum": 1 },
     "height_px": { "type": "integer", "minimum": 1 },
     "optimized": { "type": "boolean", "const": true },
     "codec": { "type": "string", "minLength": 1 },
-    "duration_seconds": { "type": "number", "minimum": 0 }
+    "duration_seconds": { "type": "number", "minimum": 0 },
+    "frame_count": { "type": "integer", "minimum": 1 },
+    "loop_count": { "type": "integer", "minimum": 0 }
   }
 }
