@@ -104,8 +104,12 @@ def validate_registry(errors: list[str], root: Path = ROOT) -> set[str]:
         if declared_categories and category and category not in declared_categories:
             errors.append(f"skills[{i}] ({sid}): unknown category '{category}'")
         artifact_types = skill.get("artifact_types")
-        if isinstance(artifact_types, list) and not artifact_types:
-            errors.append(f"skills[{i}] ({sid}): empty artifact_types")
+        if "artifact_types" in skill and (
+            not isinstance(artifact_types, list)
+            or not artifact_types
+            or any(not isinstance(item, str) or not item.strip() for item in artifact_types)
+        ):
+            errors.append(f"skills[{i}] ({sid}): artifact_types must be a non-empty list of strings")
         check_exists(f"skills[{i}] ({sid}).playbook_ref", skill.get("playbook_ref", ""), errors, root=root)
 
     skill_cards_path = root / "spells/skill_cards.json"
@@ -118,6 +122,9 @@ def validate_registry(errors: list[str], root: Path = ROOT) -> set[str]:
 
 def validate_router(skill_ids: set[str], errors: list[str], root: Path = ROOT) -> None:
     router = load_json(root / "maps/router_rules.json")
+    fallback = router.get("fallback_action")
+    if not isinstance(fallback, str) or not fallback.strip():
+        errors.append("router: missing or invalid 'fallback_action'")
     seen_nodes: set[str] = set()
     for i, node in enumerate(router.get("routing_table", []), start=1):
         node_name = node.get("node", "")
@@ -157,6 +164,7 @@ def validate_qa(errors: list[str], root: Path = ROOT) -> set[str]:
 def validate_skill_sheets(errors: list[str], root: Path = ROOT) -> None:
     index = load_json(root / "spells/skill_sheets/index.json")
     sheets = index.get("skill_sheets", [])
+    declared_categories = load_categories(root)
     if len(sheets) < 12:
         errors.append(f"skill_sheets: expected at least 12 entries, found {len(sheets)}")
     seen: set[str] = set()
@@ -168,6 +176,9 @@ def validate_skill_sheets(errors: list[str], root: Path = ROOT) -> None:
         elif sid in seen:
             errors.append(f"skill_sheets[{i}]: duplicate sheet_id '{sid}'")
         seen.add(sid)
+        track = sheet.get("track")
+        if declared_categories and track is not None and track not in declared_categories:
+            errors.append(f"skill_sheets[{i}] ({sid}): unknown track '{track}'")
         check_exists(f"skill_sheets[{i}].sheet_ref", ref, errors, root=root)
         primary_playbook = sheet.get("primary_playbook_ref")
         if primary_playbook is not None:
@@ -187,6 +198,30 @@ def validate_skill_sheets(errors: list[str], root: Path = ROOT) -> None:
                 )
 
 
+def _validate_schema_patterns(node: object, label: str, errors: list[str]) -> None:
+    if isinstance(node, dict):
+        pattern = node.get("pattern")
+        if isinstance(pattern, str):
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                errors.append(f"{label}: invalid regex pattern {pattern!r} ({exc})")
+        pattern_props = node.get("patternProperties")
+        if isinstance(pattern_props, dict):
+            for key, sub in pattern_props.items():
+                try:
+                    re.compile(key)
+                except re.error as exc:
+                    errors.append(f"{label}: invalid patternProperties regex {key!r} ({exc})")
+                _validate_schema_patterns(sub, f"{label}.patternProperties[{key}]", errors)
+        for key, value in node.items():
+            if key != "patternProperties":
+                _validate_schema_patterns(value, f"{label}.{key}", errors)
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            _validate_schema_patterns(item, f"{label}[{idx}]", errors)
+
+
 def validate_schemas(errors: list[str], root: Path = ROOT) -> None:
     schemas_dir = root / "schemas"
     if not schemas_dir.exists():
@@ -203,6 +238,7 @@ def validate_schemas(errors: list[str], root: Path = ROOT) -> None:
         for key in ["$schema", "title", "type"]:
             if key not in schema:
                 errors.append(f"schemas/{schema_path.name}: missing schema metadata '{key}'")
+        _validate_schema_patterns(schema, f"schemas/{schema_path.name}", errors)
 
 
 def validate_language_policy(errors: list[str], root: Path = ROOT) -> None:
@@ -212,8 +248,11 @@ def validate_language_policy(errors: list[str], root: Path = ROOT) -> None:
         if path.exists():
             texts.append(path.read_text(encoding="utf-8").lower())
     for folder in ("assets", "labs"):
-        for path in (root / folder).glob("*"):
-            if path.suffix in {".html", ".css", ".js", ".svg"}:
+        folder_path = root / folder
+        if not folder_path.exists():
+            continue
+        for path in sorted(folder_path.rglob("*")):
+            if path.is_file() and path.suffix in {".html", ".css", ".js", ".svg"}:
                 texts.append(path.read_text(encoding="utf-8").lower())
     sheets_dir = root / "spells" / "skill_sheets"
     if sheets_dir.exists():

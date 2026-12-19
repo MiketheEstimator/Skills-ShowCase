@@ -243,6 +243,78 @@ class TestValidateIntegrity(unittest.TestCase):
             errors = vi.validate_integrity(root)
             self.assertTrue(any("schemas/broken.schema.json: invalid JSON" in e for e in errors))
 
+    def test_rejects_invalid_artifact_types_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_minimal_repo(root)
+            reg_path = root / "skill_registry.json"
+            reg = json.loads(reg_path.read_text(encoding="utf-8"))
+            reg["skills"][0]["artifact_types"] = ["md", "   "]
+            reg_path.write_text(json.dumps(reg), encoding="utf-8")
+            (root / "spells" / "skill_cards.json").write_text(
+                json.dumps({"skills": reg["skills"]}), encoding="utf-8"
+            )
+
+            errors = vi.validate_integrity(root)
+            self.assertTrue(any("artifact_types must be a non-empty list of strings" in e for e in errors))
+
+    def test_rejects_missing_router_fallback_action(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_minimal_repo(root)
+            router_path = root / "maps" / "router_rules.json"
+            router = json.loads(router_path.read_text(encoding="utf-8"))
+            router["fallback_action"] = "   "
+            router_path.write_text(json.dumps(router), encoding="utf-8")
+
+            errors = vi.validate_integrity(root)
+            self.assertTrue(any("missing or invalid 'fallback_action'" in e for e in errors))
+
+    def test_rejects_unknown_skill_sheet_track(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_minimal_repo(root)
+            index_path = root / "spells" / "skill_sheets" / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            index["skill_sheets"][0]["track"] = "undeclared_track"
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+
+            errors = vi.validate_integrity(root)
+            self.assertTrue(any("unknown track 'undeclared_track'" in e for e in errors))
+
+    def test_rejects_invalid_schema_regex_pattern(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_minimal_repo(root)
+            (root / "schemas" / "bad_regex.schema.json").write_text(
+                json.dumps(
+                    {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "title": "BadRegex",
+                        "type": "object",
+                        "properties": {"code": {"type": "string", "pattern": "[unclosed"}},
+                        "patternProperties": {"(unclosed": {"type": "string"}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            errors = vi.validate_integrity(root)
+            self.assertTrue(any("invalid regex pattern '[unclosed'" in e for e in errors))
+            self.assertTrue(any("invalid patternProperties regex '(unclosed'" in e for e in errors))
+
+    def test_scans_nested_assets_for_forbidden_terms(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_minimal_repo(root)
+            nested = root / "assets" / "nested"
+            nested.mkdir(parents=True)
+            forbidden_word = "sub" + "contractor"
+            (nested / "widget.js").write_text(f"// {forbidden_word}\n", encoding="utf-8")
+
+            errors = vi.validate_integrity(root)
+            self.assertTrue(any(f"forbidden term detected '{forbidden_word}'" in e for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
