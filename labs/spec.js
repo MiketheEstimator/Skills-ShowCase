@@ -125,10 +125,10 @@
   root.innerHTML = `
     <div class="row examples" role="group" aria-label="Example briefs">
       <span class="eyebrow">Examples</span>
-      <button data-example="0">Trail log</button>
-      <button data-example="1">Studio board</button>
-      <button data-example="2">${icon('M12 3 2 21h20L12 3Zm0 6v5m0 3v.1')} Conflict demo</button>
-      <button class="quiet" id="spec-reset">${icon('M3 4v6h6M3 10a9 9 0 1 1 2 8')} Reset</button>
+      <button type="button" data-example="0">Trail log</button>
+      <button type="button" data-example="1">Studio board</button>
+      <button type="button" data-example="2">${icon('M12 3 2 21h20L12 3Zm0 6v5m0 3v.1')} Conflict demo</button>
+      <button type="button" class="quiet" id="spec-reset">${icon('M3 4v6h6M3 10a9 9 0 1 1 2 8')} Reset</button>
     </div>
     <div class="lab-grid">
       <form class="panel stack" aria-label="Product brief" autocomplete="off">
@@ -152,7 +152,7 @@
           <span class="eyebrow">Live specification</span>
           <span class="tag" id="spec-status" role="status"></span>
         </div>
-        <div id="conflicts" class="notice" hidden>
+        <div id="conflicts" class="notice" aria-live="polite" hidden>
           <h3>Choose a compatible setup</h3>
           <div id="reasons"></div>
           <div id="fixes" class="actions"></div>
@@ -172,9 +172,17 @@
         </div>
         <p class="muted">The compiler checks delivery, data and access. Review the written requirements before sharing.</p>
         <div class="actions">
-          <button class="primary" id="spec-json">${download} Export JSON</button>
-          <button id="spec-md">${download} Markdown</button>
+          <button type="button" class="primary" id="spec-json">${download} Export JSON</button>
+          <button type="button" id="spec-md">${download} Markdown</button>
         </div>
+        <details class="spec-md-preview">
+          <summary>Preview compiled Markdown</summary>
+          <div class="spec-md-tools">
+            <button type="button" id="spec-copy-md">Copy Markdown</button>
+            <span id="spec-copy-status" class="muted" role="status" aria-live="polite"></span>
+          </div>
+          <pre><code id="spec-md-code"></code></pre>
+        </details>
       </section>
     </div>`;
 
@@ -183,8 +191,18 @@
   const presets = root.querySelectorAll('[data-example]');
   const jsonButton = byId('spec-json');
   const mdButton = byId('spec-md');
+  const copyMdButton = byId('spec-copy-md');
+  const copyStatus = byId('spec-copy-status');
+  const mdCode = byId('spec-md-code');
+  let copyTimer = null;
   let example = 0;
   const current = () => compile(Object.fromEntries(new FormData(form)));
+
+  function showCopyStatus(message) {
+    copyStatus.textContent = message;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 3600);
+  }
 
   function render() {
     const { payload, errors, conflicts, ready } = current();
@@ -208,6 +226,7 @@
     byId('fixes').replaceChildren();
     function addFix(label, fieldName, value) {
       const button = document.createElement('button');
+      button.type = 'button';
       button.textContent = label;
       button.onclick = () => {
         const control = form.elements.namedItem(fieldName);
@@ -235,7 +254,10 @@
       li.textContent = item || 'Complete the brief to generate this check.';
       return li;
     }));
-    jsonButton.disabled = mdButton.disabled = !ready;
+    mdCode.textContent = ready
+      ? markdown(payload)
+      : 'Resolve conflicts and complete required fields to preview compiled Markdown.';
+    jsonButton.disabled = mdButton.disabled = copyMdButton.disabled = !ready;
   }
 
   function load(index) {
@@ -259,6 +281,18 @@
     const { payload, ready } = current();
     if (!ready) return;
     window.Lab.download('specification.md', markdown(payload), 'text/markdown;charset=utf-8');
+  };
+  copyMdButton.onclick = async () => {
+    const { payload, ready } = current();
+    if (!ready) return;
+    const text = markdown(payload);
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      showCopyStatus('Copied Markdown.');
+    } catch (_err) {
+      showCopyStatus('Clipboard unavailable. Use the Markdown download button.');
+    }
   };
   load(0);
 })();

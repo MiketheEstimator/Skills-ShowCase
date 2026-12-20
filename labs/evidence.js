@@ -11,6 +11,20 @@
     return { revision, limit, quote: `Admit no more than ${limit} guests per session.` };
   }
 
+  function quoteDiffHint(actual, expected) {
+    const a = String(actual ?? '');
+    const b = String(expected ?? '');
+    const minLen = Math.min(a.length, b.length);
+    let idx = 0;
+    while (idx < minLen && a[idx] === b[idx]) idx++;
+    if (idx === minLen) {
+      return a.length > b.length
+        ? `Extra text starts at character ${idx + 1} (${a.length - b.length} extra character${a.length - b.length === 1 ? '' : 's'}).`
+        : `Quote ends early at character ${idx + 1} (missing ${b.length - a.length} character${b.length - a.length === 1 ? '' : 's'}).`;
+    }
+    return `First difference at character ${idx + 1}. Check every character, including spaces and punctuation.`;
+  }
+
   function tasks(limit) {
     const tickets = limit * sessions;
     return [
@@ -63,7 +77,9 @@
       if (this.draft.locator !== section)
         return 'The selected section does not set a guest limit. Check §2.2.';
       if (this.draft.quote !== this.current.quote)
-        return 'Quote differs from §2.2. Check every character, including spaces and punctuation.';
+        return 'Quote differs from §2.2. ' + quoteDiffHint(this.draft.quote, this.current.quote);
+      if (!Number.isInteger(this.draft.limit) || this.draft.limit < 1)
+        return 'Enter a whole number of at least 1 for the guest limit.';
       if (this.draft.limit !== this.current.limit)
         return 'The guest limit differs from the number in the quote. Correct the claim.';
       return '';
@@ -140,7 +156,7 @@
           </dl>
         </div>
         <div class="row ev-change">
-          <button id="ev-revise">Issue revision B</button>
+          <button type="button" id="ev-revise">Issue revision B</button>
           <p class="muted" id="ev-changed"></p>
         </div>
       </section>
@@ -152,7 +168,7 @@
         <div class="ev-fields">
           <div>
             <label for="ev-limit">Guests per session</label>
-            <input type="number" min="1" id="ev-limit" inputmode="numeric" />
+            <input type="number" min="1" step="1" id="ev-limit" inputmode="numeric" />
           </div>
           <div>
             <label for="ev-section">Source section</label>
@@ -166,14 +182,14 @@
         <div>
           <div class="row ev-title">
             <label for="ev-quote">Exact quote</label>
-            <button id="ev-restage" class="quiet">Use current values</button>
+            <button type="button" id="ev-restage" class="quiet">Use current values</button>
           </div>
           <textarea id="ev-quote" rows="2" spellcheck="false"></textarea>
         </div>
         <p id="ev-feedback" role="status" aria-live="polite"></p>
         <div class="actions">
-          <button id="ev-check">Check quote</button>
-          <button id="ev-approve">Approve meaning</button>
+          <button type="button" id="ev-check">Check quote</button>
+          <button type="button" id="ev-approve">Approve meaning</button>
         </div>
       </section>
     </div>
@@ -181,8 +197,8 @@
       <div class="row ev-title">
         <div class="row"><h2 id="ev-release">Release plan</h2><span id="ev-ready" class="tag"></span></div>
         <div class="actions">
-          <button id="ev-reset" class="quiet">Reset</button>
-          <button class="primary" id="ev-export" disabled>Export JSON</button>
+          <button type="button" id="ev-reset" class="quiet">Reset</button>
+          <button type="button" class="primary" id="ev-export" disabled>Export JSON</button>
         </div>
       </div>
       <div id="ev-chain"></div>

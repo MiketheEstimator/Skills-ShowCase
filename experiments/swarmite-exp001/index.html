@@ -285,6 +285,62 @@
       font-weight: 600;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+    }
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+    .shortcut-hint kbd {
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0.08rem 0.35rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+    }
+    .compare-panel[hidden] { display: none; }
+    .compare-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .compare-chart-wrap {
+      margin-bottom: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-code);
+      padding: 0.65rem;
+    }
+    svg#compareSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .best-cell {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
     .dag-wrap {
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -361,6 +417,7 @@
     th, td {
       padding: 0.58rem 0.75rem;
       border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
     }
     thead th {
       background: var(--surface-muted);
@@ -370,6 +427,11 @@
       letter-spacing: 0.04em;
       color: var(--ink-muted);
     }
+    tbody th {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    tbody tr:last-child th,
     tbody tr:last-child td { border-bottom: none; }
     .bench-note {
       margin: 0.75rem 0 0;
@@ -379,6 +441,13 @@
       border: 1px solid var(--border);
       font-size: 0.85rem;
       color: var(--ink-muted);
+    }
+    .bench-ci {
+      display: block;
+      margin-top: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink);
     }
 
     .log {
@@ -463,19 +532,19 @@
       <div class="controls">
         <div class="field">
           <label for="worlds">Worlds</label>
-          <input id="worlds" type="number" min="10" max="2000" value="250" required />
+          <input id="worlds" type="number" min="10" max="2000" step="1" value="250" required />
         </div>
         <div class="field">
           <label for="budget">Step limit</label>
-          <input id="budget" type="number" min="3" max="100" value="20" required />
+          <input id="budget" type="number" min="3" max="100" step="1" value="20" required />
         </div>
         <div class="field">
           <label for="vars">Variables</label>
-          <input id="vars" type="number" min="4" max="30" value="10" required />
+          <input id="vars" type="number" min="4" max="30" step="1" value="10" required />
         </div>
         <div class="field">
           <label for="seed">Seed</label>
-          <input id="seed" type="number" min="1" max="999999" placeholder="Random" />
+          <input id="seed" type="number" min="1" max="999999" step="1" placeholder="Random" />
         </div>
         <div class="field">
           <label for="policy">Design Policy</label>
@@ -491,10 +560,11 @@
       </div>
       <div class="btn-row">
         <button class="primary" id="run" type="button">Run Experiment</button>
+        <button id="compareAll" type="button">Compare All Policies</button>
         <button id="reset" type="button">Reset Learned Policy</button>
         <button id="download" type="button" disabled>Download JSON</button>
       </div>
-      <p class="tiny" style="margin-bottom:0">Use the same seed to compare strategies on the same worlds. Reset the learned policy before repeating an adaptive run from scratch.</p>
+      <p class="tiny" style="margin-bottom:0">Use the same seed to compare strategies on the same worlds. Reset the learned policy before repeating an adaptive run from scratch. <span class="shortcut-hint">Shortcut: <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> to run.</span></p>
     </section>
 
     <section class="grid" aria-label="Run summary metrics" aria-live="polite">
@@ -502,21 +572,38 @@
         <div class="label">Graph recovery</div>
         <div class="metric" id="accuracy">—</div>
         <div class="tiny">mean edge accuracy</div>
+        <div class="metric-sub" id="f1Sub">F1: —</div>
       </div>
       <div class="card">
         <div class="label">Info / cost</div>
         <div class="metric" id="efficiency">—</div>
         <div class="tiny">uncertainty reduction per cost</div>
+        <div class="metric-sub" id="brierSub">Brier: —</div>
       </div>
       <div class="card">
         <div class="label">Experiments used</div>
         <div class="metric" id="used">—</div>
         <div class="tiny">mean steps until stop or budget</div>
+        <div class="metric-sub" id="precisionSub">Precision: —</div>
       </div>
       <div class="card">
         <div class="label">Weight change</div>
         <div class="metric" id="improve">—</div>
         <div class="tiny">adaptive reward weight delta</div>
+        <div class="metric-sub" id="recallSub">Recall: —</div>
+      </div>
+    </section>
+
+    <section id="comparePanel" class="panel compare-panel" aria-labelledby="compareHeading" hidden>
+      <div class="compare-head">
+        <h2 id="compareHeading" style="margin-bottom:0;">Same-seed multi-policy comparison</h2>
+        <span class="tiny" id="compareMeta"></span>
+      </div>
+      <div class="compare-chart-wrap">
+        <svg id="compareSvg" viewBox="0 0 640 230" role="img" aria-label="Comparison bar chart of F1 score and info per cost across all six policies"></svg>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Multi-policy comparison metrics table">
+        <table id="compareTable"></table>
       </div>
     </section>
 
@@ -575,7 +662,7 @@
         <button type="button" class="tab-btn" aria-pressed="true" data-split="original">Original Worlds</button>
         <button type="button" class="tab-btn" aria-pressed="false" data-split="transfer">Noisy Transfer Worlds</button>
       </div>
-      <div class="table-wrap" id="benchTableWrap" role="region" aria-label="Benchmark comparison table" aria-live="polite">
+      <div class="table-wrap" id="benchTableWrap" role="tabpanel" aria-labelledby="benchTabV2" aria-live="polite">
         <table id="benchTable"></table>
       </div>
       <p class="bench-note" id="benchNote"></p>
@@ -595,28 +682,32 @@
   <script>
     (function () {
       const STORAGE_KEY = 'swarmite-exp001-weights';
+
+      /* @exp001-engine-start */
       const DEFAULT_WEIGHTS = { info: 1, falsify: 1, cheap: 1, novel: 1 };
       const ROLES = ['info', 'falsify', 'cheap', 'novel'];
+      const POLICY_ORDER = ['adaptive', 'info', 'falsify', 'cheap', 'novel', 'random'];
+      const POLICY_LABELS = {
+        adaptive: 'Adaptive Swarm',
+        info: 'Information Gain',
+        falsify: 'Falsification',
+        cheap: 'Cheapest Test',
+        novel: 'Novelty',
+        random: 'Random Control'
+      };
+      const MIN_WEIGHT = -12;
+      const MAX_WEIGHT = 12;
 
-      function loadWeights() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...DEFAULT_WEIGHTS };
-          const parsed = JSON.parse(raw);
-          return Object.fromEntries(ROLES.map((role) => [
-            role, Number.isFinite(parsed[role]) ? parsed[role] : DEFAULT_WEIGHTS[role]
-          ]));
-        } catch (_err) {
-          return { ...DEFAULT_WEIGHTS };
-        }
+      function clampWeight(value) {
+        if (!Number.isFinite(value)) return 1;
+        return Math.max(MIN_WEIGHT, Math.min(MAX_WEIGHT, value));
       }
 
-      function saveWeights(next) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch (_err) {
-          // Ignore storage restrictions
-        }
+      function sanitizeWeights(raw) {
+        const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+        return Object.fromEntries(ROLES.map((role) => [
+          role, Number.isFinite(obj[role]) ? clampWeight(obj[role]) : DEFAULT_WEIGHTS[role]
+        ]));
       }
 
       function makePrng(seedValue) {
@@ -629,26 +720,6 @@
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
-
-      let weights = loadWeights();
-      let lastResults = null;
-      let benchData = JSON.parse(document.getElementById('exp001-benchmarks-fallback').textContent);
-      let activeBench = 'v2';
-      let activeSplit = 'original';
-
-      const worldsEl = document.getElementById('worlds');
-      const budgetEl = document.getElementById('budget');
-      const varsEl = document.getElementById('vars');
-      const seedEl = document.getElementById('seed');
-      const policyEl = document.getElementById('policy');
-      const accuracyEl = document.getElementById('accuracy');
-      const efficiencyEl = document.getElementById('efficiency');
-      const usedEl = document.getElementById('used');
-      const improveEl = document.getElementById('improve');
-      const policyBarsEl = document.getElementById('policyBars');
-      const logEl = document.getElementById('log');
-      const dagSvgEl = document.getElementById('dagSvg');
-      const dagSummaryEl = document.getElementById('dagSummary');
 
       function randn(rng) {
         let u = 0;
@@ -714,13 +785,19 @@
         return score / cand.cost;
       }
 
-      function chooseRole(policy, rng) {
+      function softmaxWeights(policyWeights) {
+        const maxW = Math.max(...ROLES.map((r) => policyWeights[r]));
+        return ROLES.map((r) => Math.exp(policyWeights[r] - maxW));
+      }
+
+      function chooseRole(policy, rng, policyWeights) {
         if (policy !== 'adaptive') return policy === 'random' ? 'random' : policy;
-        const total = ROLES.reduce((s, r) => s + Math.exp(weights[r]), 0);
+        const exps = softmaxWeights(policyWeights);
+        const total = exps.reduce((s, v) => s + v, 0);
         let x = rng() * total;
-        for (const r of ROLES) {
-          x -= Math.exp(weights[r]);
-          if (x <= 0) return r;
+        for (let i = 0; i < ROLES.length; i++) {
+          x -= exps[i];
+          if (x <= 0) return ROLES[i];
         }
         return 'info';
       }
@@ -750,20 +827,38 @@
         return Math.max(0, info);
       }
 
-      function graphAccuracy(world, beliefs) {
+      function evaluateGraph(world, beliefs) {
         const truth = truthMap(world);
-        let correct = 0;
-        let total = 0;
+        let tp = 0;
+        let fp = 0;
+        let fn = 0;
+        let tn = 0;
+        let brierSum = 0;
         for (const k in beliefs) {
-          const pred = beliefs[k] >= 0.5;
+          const p = beliefs[k];
+          const pred = p >= 0.5;
           const actual = truth[k] !== undefined;
-          if (pred === actual) correct++;
-          total++;
+          if (pred && actual) tp++;
+          else if (pred && !actual) fp++;
+          else if (!pred && actual) fn++;
+          else tn++;
+          const diff = p - (actual ? 1 : 0);
+          brierSum += diff * diff;
         }
-        return correct / total;
+        const total = tp + fp + fn + tn;
+        const accuracy = total ? (tp + tn) / total : 1;
+        const precision = tp / Math.max(1, tp + fp);
+        const recall = tp / Math.max(1, tp + fn);
+        const f1 = (2 * precision * recall) / Math.max(1e-12, precision + recall);
+        const brier = total ? brierSum / total : 0;
+        return { accuracy, precision, recall, f1, brier, tp, fp, fn, tn };
       }
 
-      function runWorld(n, budget, policy, seed) {
+      function graphAccuracy(world, beliefs) {
+        return evaluateGraph(world, beliefs).accuracy;
+      }
+
+      function runWorld(n, budget, policy, seed, policyWeights) {
         // Isolate world generation from policy-dependent random draws.
         const w = makeWorld(n, makePrng(seed));
         const rng = makePrng(seed + 99991);
@@ -776,7 +871,7 @@
         const roleReward = {};
 
         while (steps < budget) {
-          const role = chooseRole(policy, rng);
+          const role = chooseRole(policy, rng, policyWeights);
           const c = chooseCandidate(w, b, role, visits, rng);
           visits[c.node] = (visits[c.node] || 0) + 1;
           const gain = intervene(w, truth, c.node, b, rng);
@@ -785,17 +880,22 @@
           steps++;
           const reward = gain / c.cost;
           roleReward[role] = (roleReward[role] || 0) + reward;
-          if (policy === 'adaptive' && ROLES.includes(role)) {
-            weights[role] = 0.985 * weights[role] + 0.18 * (reward - 0.12);
+          if (policy === 'adaptive' && policyWeights && ROLES.includes(role)) {
+            policyWeights[role] = clampWeight(0.985 * policyWeights[role] + 0.18 * (reward - 0.12));
           }
           const unresolved = Object.values(b).filter((p) => p > 0.2 && p < 0.8).length;
           if (unresolved < Math.max(2, n / 2)) break;
         }
 
+        const evalStats = evaluateGraph(w, b);
         return {
           world: w,
           beliefs: b,
-          accuracy: graphAccuracy(w, b),
+          accuracy: evalStats.accuracy,
+          precision: evalStats.precision,
+          recall: evalStats.recall,
+          f1: evalStats.f1,
+          brier: evalStats.brier,
           eff: info / Math.max(0.001, spent),
           steps,
           spent,
@@ -803,8 +903,96 @@
         };
       }
 
+      function summarizeRuns(runs) {
+        const mean = (key) => runs.reduce((s, r) => s + r[key], 0) / runs.length;
+        return {
+          accuracy: mean('accuracy'),
+          precision: mean('precision'),
+          recall: mean('recall'),
+          f1: mean('f1'),
+          brier: mean('brier'),
+          efficiency: mean('eff'),
+          experiments: mean('steps')
+        };
+      }
+
+      function comparePolicies(n, budget, seedStart, worldCount, startWeights) {
+        const baseWeights = sanitizeWeights(startWeights);
+        return POLICY_ORDER.map((policy) => {
+          const workingWeights = { ...baseWeights };
+          const runs = [];
+          for (let i = 0; i < worldCount; i++) {
+            runs.push(runWorld(n, budget, policy, seedStart + i, workingWeights));
+          }
+          return { policy, label: POLICY_LABELS[policy], ...summarizeRuns(runs) };
+        });
+      }
+
+      function shortenEdge(p1, p2, radius) {
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const startPad = Math.min(radius, dist * 0.35);
+        const endPad = Math.min(radius + 2.5, dist * 0.45);
+        return {
+          x1: p1.x + ux * startPad,
+          y1: p1.y + uy * startPad,
+          x2: p2.x - ux * endPad,
+          y2: p2.y - uy * endPad
+        };
+      }
+      /* @exp001-engine-end */
+
+      function loadWeights() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_WEIGHTS };
+          return sanitizeWeights(JSON.parse(raw));
+        } catch (_err) {
+          return { ...DEFAULT_WEIGHTS };
+        }
+      }
+
+      function saveWeights(next) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitizeWeights(next)));
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      let weights = loadWeights();
+      let lastResults = null;
+      let benchData = JSON.parse(document.getElementById('exp001-benchmarks-fallback').textContent);
+      let activeBench = 'v2';
+      let activeSplit = 'original';
+
+      const worldsEl = document.getElementById('worlds');
+      const budgetEl = document.getElementById('budget');
+      const varsEl = document.getElementById('vars');
+      const seedEl = document.getElementById('seed');
+      const policyEl = document.getElementById('policy');
+      const accuracyEl = document.getElementById('accuracy');
+      const efficiencyEl = document.getElementById('efficiency');
+      const usedEl = document.getElementById('used');
+      const improveEl = document.getElementById('improve');
+      const f1SubEl = document.getElementById('f1Sub');
+      const brierSubEl = document.getElementById('brierSub');
+      const precisionSubEl = document.getElementById('precisionSub');
+      const recallSubEl = document.getElementById('recallSub');
+      const policyBarsEl = document.getElementById('policyBars');
+      const logEl = document.getElementById('log');
+      const dagSvgEl = document.getElementById('dagSvg');
+      const dagSummaryEl = document.getElementById('dagSummary');
+      const comparePanelEl = document.getElementById('comparePanel');
+      const compareMetaEl = document.getElementById('compareMeta');
+      const compareSvgEl = document.getElementById('compareSvg');
+      const compareTableEl = document.getElementById('compareTable');
+
       function renderBars() {
-        const vals = ROLES.map((r) => Math.exp(weights[r]));
+        const vals = softmaxWeights(weights);
         const max = Math.max(...vals);
         policyBarsEl.innerHTML = ROLES.map((r, i) => {
           const pct = Number((100 * vals[i] / max).toFixed(1));
@@ -824,6 +1012,7 @@
         const cy = 130;
         const rx = 160;
         const ry = 95;
+        const nodeRadius = 13;
         const pos = [];
         for (let i = 0; i < n; i++) {
           const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
@@ -833,9 +1022,7 @@
           });
         }
 
-        let tp = 0;
-        let fn = 0;
-        let fp = 0;
+        const evalStats = evaluateGraph(sample.world, sample.beliefs);
         const lines = [];
 
         for (const k in sample.beliefs) {
@@ -843,15 +1030,13 @@
           const actual = truth[k] !== undefined;
           const pred = sample.beliefs[k] >= 0.5;
           const pctBelief = (sample.beliefs[k] * 100).toFixed(0);
+          const seg = shortenEdge(pos[a], pos[b], nodeRadius);
           if (actual && pred) {
-            tp++;
-            lines.push(`<line x1="${pos[a].x.toFixed(1)}" y1="${pos[a].y.toFixed(1)}" x2="${pos[b].x.toFixed(1)}" y2="${pos[b].y.toFixed(1)}" stroke="#146342" stroke-width="2.2" opacity="0.9"><title>X${a} -> X${b}: recovered true edge (${pctBelief}% belief)</title></line>`);
+            lines.push(`<line x1="${seg.x1.toFixed(1)}" y1="${seg.y1.toFixed(1)}" x2="${seg.x2.toFixed(1)}" y2="${seg.y2.toFixed(1)}" stroke="#146342" stroke-width="2.1" opacity="0.92" marker-end="url(#arrow-tp)"><title>X${a} → X${b}: recovered true edge (${pctBelief}% belief)</title></line>`);
           } else if (actual && !pred) {
-            fn++;
-            lines.push(`<line x1="${pos[a].x.toFixed(1)}" y1="${pos[a].y.toFixed(1)}" x2="${pos[b].x.toFixed(1)}" y2="${pos[b].y.toFixed(1)}" stroke="#B45309" stroke-width="2" stroke-dasharray="5 3" opacity="0.9"><title>X${a} -> X${b}: missed true edge (${pctBelief}% belief)</title></line>`);
+            lines.push(`<line x1="${seg.x1.toFixed(1)}" y1="${seg.y1.toFixed(1)}" x2="${seg.x2.toFixed(1)}" y2="${seg.y2.toFixed(1)}" stroke="#B45309" stroke-width="1.9" stroke-dasharray="5 3" opacity="0.92" marker-end="url(#arrow-fn)"><title>X${a} → X${b}: missed true edge (${pctBelief}% belief)</title></line>`);
           } else if (!actual && pred) {
-            fp++;
-            lines.push(`<line x1="${pos[a].x.toFixed(1)}" y1="${pos[a].y.toFixed(1)}" x2="${pos[b].x.toFixed(1)}" y2="${pos[b].y.toFixed(1)}" stroke="#9D331B" stroke-width="1.6" stroke-dasharray="2 3" opacity="0.8"><title>X${a} -> X${b}: false positive (${pctBelief}% belief)</title></line>`);
+            lines.push(`<line x1="${seg.x1.toFixed(1)}" y1="${seg.y1.toFixed(1)}" x2="${seg.x2.toFixed(1)}" y2="${seg.y2.toFixed(1)}" stroke="#9D331B" stroke-width="1.6" stroke-dasharray="2 3" opacity="0.82" marker-end="url(#arrow-fp)"><title>X${a} → X${b}: false positive (${pctBelief}% belief)</title></line>`);
           }
         }
 
@@ -859,26 +1044,120 @@
           .map(
             (p, idx) => `
             <g>
-              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="#FFFFFF" stroke="#17191E" stroke-width="1.6" />
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${nodeRadius}" fill="#FFFFFF" stroke="#17191E" stroke-width="1.6" />
               <text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#17191E">X${idx}</text>
             </g>
           `
           )
           .join('');
 
-        dagSvgEl.innerHTML = `<title>Final sampled world causal recovery graph (${n} nodes)</title>` + lines.join('') + nodes;
-        dagSummaryEl.textContent = `Final sampled world (${n} variables): ${tp} true edges recovered, ${fn} missed, ${fp} false positives.`;
+        const defs = `
+          <defs>
+            <marker id="arrow-tp" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#146342" />
+            </marker>
+            <marker id="arrow-fn" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#B45309" />
+            </marker>
+            <marker id="arrow-fp" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#9D331B" />
+            </marker>
+          </defs>
+        `;
+
+        dagSvgEl.innerHTML = `<title>Final sampled world directed causal recovery graph (${n} nodes)</title>${defs}${lines.join('')}${nodes}`;
+        dagSummaryEl.textContent = `Final sampled world (${n} variables): ${evalStats.tp} recovered, ${evalStats.fn} missed, ${evalStats.fp} false positives · F1 ${evalStats.f1.toFixed(3)}, Brier ${evalStats.brier.toFixed(4)}.`;
+      }
+
+      function renderComparison(meta, rows) {
+        comparePanelEl.hidden = false;
+        compareMetaEl.textContent = `Seed ${meta.seed} · ${meta.worlds} worlds · ${meta.variables} vars · ${meta.budget} step limit (non-mutating adaptive snapshot)`;
+
+        const maxF1 = Math.max(...rows.map((r) => r.f1));
+        const maxEff = Math.max(...rows.map((r) => r.efficiency), 0.001);
+        const left = 132;
+        const chartW = 438;
+        const rowH = 31;
+        const startY = 30;
+
+        const legend = `
+          <rect x="${left}" y="8" width="12" height="8" rx="2" fill="#146342" />
+          <text x="${left + 17}" y="16" font-size="11" font-family="ui-monospace, monospace" fill="#17191E">F1 score (0–1)</text>
+          <rect x="${left + 135}" y="8" width="12" height="8" rx="2" fill="#1849A9" />
+          <text x="${left + 152}" y="16" font-size="11" font-family="ui-monospace, monospace" fill="#17191E">Info / Cost (scaled to max ${maxEff.toFixed(2)})</text>
+        `;
+        const guides = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+          const x = left + chartW * t;
+          return `<line x1="${x.toFixed(1)}" y1="${startY - 4}" x2="${x.toFixed(1)}" y2="${startY + rows.length * rowH - 4}" stroke="#DCD6CA" stroke-dasharray="${t === 0 ? 'none' : '3 3'}" />`;
+        }).join('');
+
+        const bars = rows.map((r, idx) => {
+          const y = startY + idx * rowH;
+          const f1W = Math.max(2, r.f1 * chartW);
+          const effW = Math.max(2, (r.efficiency / maxEff) * chartW);
+          return `
+            <g>
+              <text x="${left - 10}" y="${y + 15}" text-anchor="end" font-size="11.5" font-weight="600" fill="#17191E">${r.label}</text>
+              <rect x="${left}" y="${y + 2}" width="${f1W.toFixed(1)}" height="9" rx="3" fill="#146342"><title>${r.label}: F1 ${r.f1.toFixed(4)}</title></rect>
+              <text x="${(left + f1W + 6).toFixed(1)}" y="${y + 10}" font-size="10" font-family="ui-monospace, monospace" fill="#146342">${r.f1.toFixed(3)}</text>
+              <rect x="${left}" y="${y + 13}" width="${effW.toFixed(1)}" height="9" rx="3" fill="#1849A9"><title>${r.label}: Info / Cost ${r.efficiency.toFixed(3)}</title></rect>
+              <text x="${(left + effW + 6).toFixed(1)}" y="${y + 21}" font-size="10" font-family="ui-monospace, monospace" fill="#1849A9">${r.efficiency.toFixed(2)}</text>
+            </g>
+          `;
+        }).join('');
+
+        compareSvgEl.innerHTML = `<title>Same-seed comparison of F1 score and efficiency across six policies</title>${legend}${guides}${bars}`;
+
+        const bestF1Threshold = maxF1 - 1e-9;
+        const bestEffThreshold = maxEff - 1e-9;
+        const bodyRows = rows.map((r) => `
+          <tr>
+            <th scope="row">${r.label}</th>
+            <td>${(r.accuracy * 100).toFixed(2)}%</td>
+            <td class="${r.f1 >= bestF1Threshold ? 'best-cell' : ''}">${r.f1.toFixed(4)}</td>
+            <td>${r.precision.toFixed(3)}</td>
+            <td>${r.recall.toFixed(3)}</td>
+            <td>${r.brier.toFixed(4)}</td>
+            <td class="${r.efficiency >= bestEffThreshold ? 'best-cell' : ''}">${r.efficiency.toFixed(3)}</td>
+            <td>${r.experiments.toFixed(2)}</td>
+          </tr>
+        `).join('');
+
+        compareTableEl.innerHTML = `
+          <caption class="sr-only">Same-seed comparison metrics across all six experiment-design policies</caption>
+          <thead>
+            <tr>
+              <th scope="col">Policy</th>
+              <th scope="col">Accuracy</th>
+              <th scope="col">F1</th>
+              <th scope="col">Precision</th>
+              <th scope="col">Recall</th>
+              <th scope="col">Brier</th>
+              <th scope="col">Info / Cost</th>
+              <th scope="col">Steps</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        `;
+      }
+
+      function formatCi(label, triple) {
+        if (!Array.isArray(triple) || triple.length !== 3) return '';
+        const fmt = (v) => (v >= 0 ? '+' : '') + v.toFixed(4);
+        return `${label}: ${fmt(triple[0])} (95% CI [${fmt(triple[1])}, ${fmt(triple[2])}])`;
       }
 
       function renderBenchmarks() {
         const splitWrap = document.getElementById('splitToggleWrap');
         const table = document.getElementById('benchTable');
+        const tableWrap = document.getElementById('benchTableWrap');
         const note = document.getElementById('benchNote');
 
         document.querySelectorAll('#benchTabs .tab-btn').forEach((btn) => {
           const isSelected = btn.getAttribute('data-bench') === activeBench;
           btn.setAttribute('aria-selected', String(isSelected));
           btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+          if (isSelected) tableWrap.setAttribute('aria-labelledby', btn.id);
         });
         document.querySelectorAll('#splitToggleWrap .tab-btn').forEach((btn) => {
           btn.setAttribute('aria-pressed', String(btn.getAttribute('data-split') === activeSplit));
@@ -889,14 +1168,15 @@
           const held = benchData.v2.held_out || {};
           const rows = Object.entries(held).map(([name, m]) => `
             <tr>
-              <td><strong>${name}</strong></td>
+              <th scope="row">${name}</th>
               <td>${(m.accuracy * 100).toFixed(2)}%</td>
               <td>${m.efficiency.toFixed(3)}</td>
               <td>${m.steps.toFixed(2)}</td>
             </tr>
           `).join('');
           table.innerHTML = `
-            <thead><tr><th>Policy</th><th>Graph Recovery</th><th>Info / Cost</th><th>Mean Steps</th></tr></thead>
+            <caption class="sr-only">Pilot v2 held-out benchmark results</caption>
+            <thead><tr><th scope="col">Policy</th><th scope="col">Graph Recovery</th><th scope="col">Info / Cost</th><th scope="col">Mean Steps</th></tr></thead>
             <tbody>${rows}</tbody>
           `;
           note.textContent = `Pilot v2 selected role during meta-training: "${benchData.v2.meta_train.selected_role}" (mean training efficiency ${benchData.v2.meta_train.performance.efficiency.toFixed(3)}).`;
@@ -912,8 +1192,10 @@
               const m = slice[name];
               return `
                 <tr>
-                  <td><strong>${name}</strong></td>
+                  <th scope="row">${name}</th>
                   <td>${(m.accuracy * 100).toFixed(2)}%</td>
+                  <td>${m.precision.toFixed(4)}</td>
+                  <td>${m.recall.toFixed(4)}</td>
                   <td>${m.f1.toFixed(4)}</td>
                   <td>${m.brier.toFixed(4)}</td>
                   <td>${m.efficiency.toFixed(3)}</td>
@@ -922,10 +1204,22 @@
               `;
             }).join('');
           table.innerHTML = `
-            <thead><tr><th>Planner</th><th>Accuracy</th><th>F1</th><th>Brier</th><th>Efficiency</th><th>Steps</th></tr></thead>
+            <caption class="sr-only">Ensemble v7 ${activeSplit} benchmark results</caption>
+            <thead><tr><th scope="col">Planner</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">Brier</th><th scope="col">Efficiency</th><th scope="col">Steps</th></tr></thead>
             <tbody>${rows}</tbody>
           `;
-          note.textContent = benchData.v7.note;
+          const ciNotes = [
+            formatCi('Robust − Novel F1', slice.paired_robust_minus_novel_f1_ci95),
+            formatCi('Robust − Info F1', slice.paired_robust_minus_info_f1_ci95)
+          ].filter(Boolean);
+          note.innerHTML = '';
+          note.append(document.createTextNode(benchData.v7.note));
+          ciNotes.forEach((line) => {
+            const span = document.createElement('span');
+            span.className = 'bench-ci';
+            span.textContent = line;
+            note.append(span);
+          });
           return;
         }
 
@@ -936,8 +1230,12 @@
             const m = slice[name];
             return `
               <tr>
-                <td><strong>${name}</strong></td>
+                <th scope="row">${name}</th>
+                <td>${m.accuracy !== undefined ? (m.accuracy * 100).toFixed(2) + '%' : '—'}</td>
+                <td>${m.precision !== undefined ? m.precision.toFixed(4) : '—'}</td>
+                <td>${m.recall !== undefined ? m.recall.toFixed(4) : '—'}</td>
                 <td>${m.f1.toFixed(4)}</td>
+                <td>${m.brier !== undefined ? m.brier.toFixed(4) : '—'}</td>
                 <td>${m.efficiency.toFixed(3)}</td>
                 <td>${m.steps.toFixed(2)}</td>
                 <td>${m.switches !== undefined ? m.switches.toFixed(2) : '—'}</td>
@@ -945,10 +1243,19 @@
             `;
           }).join('');
         table.innerHTML = `
-          <thead><tr><th>Controller</th><th>F1</th><th>Efficiency</th><th>Steps</th><th>Mean Switches</th></tr></thead>
+          <caption class="sr-only">Model-Aware v8 ${activeSplit} benchmark results</caption>
+          <thead><tr><th scope="col">Controller</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">Brier</th><th scope="col">Efficiency</th><th scope="col">Steps</th><th scope="col">Mean Switches</th></tr></thead>
           <tbody>${rows}</tbody>
         `;
-        note.textContent = benchData.v8.finding;
+        note.innerHTML = '';
+        note.append(document.createTextNode(benchData.v8.finding));
+        const sel = benchData.v8.selected;
+        if (sel) {
+          const span = document.createElement('span');
+          span.className = 'bench-ci';
+          span.textContent = `Selected switching thresholds: noisy_threshold=${sel.noisy_threshold}, coverage_threshold=${sel.coverage_threshold}`;
+          note.append(span);
+        }
       }
 
       async function hydrateBenchmarks() {
@@ -975,27 +1282,48 @@
         renderBenchmarks();
       }
 
+      const simSection = document.getElementById('simulator-section');
       const controls = document.querySelectorAll('#simulator-section input, #simulator-section select, #simulator-section button');
       const runButton = document.getElementById('run');
+      const compareButton = document.getElementById('compareAll');
+      const downloadButton = document.getElementById('download');
+
+      function readConfig() {
+        for (const input of [worldsEl, budgetEl, varsEl, seedEl]) {
+          if (!input.reportValidity()) return null;
+        }
+        return {
+          worlds: Math.round(worldsEl.valueAsNumber),
+          budget: Math.round(budgetEl.valueAsNumber),
+          variables: Math.round(varsEl.valueAsNumber),
+          seed: seedEl.value ? Math.round(seedEl.valueAsNumber) : 1 + Math.floor(Math.random() * 999999),
+          policy: policyEl.value
+        };
+      }
+
+      function updateSummaryCards(metrics, deltaText) {
+        accuracyEl.textContent = (100 * metrics.accuracy).toFixed(1) + '%';
+        efficiencyEl.textContent = metrics.efficiency.toFixed(3);
+        usedEl.textContent = metrics.experiments.toFixed(1);
+        improveEl.textContent = deltaText;
+        f1SubEl.textContent = `F1: ${metrics.f1.toFixed(4)}`;
+        brierSubEl.textContent = `Brier: ${metrics.brier.toFixed(4)}`;
+        precisionSubEl.textContent = `Precision: ${metrics.precision.toFixed(3)}`;
+        recallSubEl.textContent = `Recall: ${metrics.recall.toFixed(3)}`;
+      }
 
       async function run() {
-        for (const input of [worldsEl, budgetEl, varsEl, seedEl]) {
-          if (!input.reportValidity()) return;
-        }
-        const N = worldsEl.valueAsNumber;
-        const B = budgetEl.valueAsNumber;
-        const V = varsEl.valueAsNumber;
-        const seedVal = seedEl.value ? seedEl.valueAsNumber : 1 + Math.floor(Math.random() * 999999);
-        const P = policyEl.value;
+        const cfg = readConfig();
+        if (!cfg) return;
 
         const rs = [];
         const startW = { ...weights };
         controls.forEach((control) => { control.disabled = true; });
         let lastYield = performance.now();
-        for (let i = 0; i < N; i++) {
-          rs.push(runWorld(V, B, P, seedVal + i));
+        for (let i = 0; i < cfg.worlds; i++) {
+          rs.push(runWorld(cfg.variables, cfg.budget, cfg.policy, cfg.seed + i, weights));
           if (performance.now() - lastYield > 60) {
-            runButton.textContent = `Running ${i + 1} / ${N}`;
+            runButton.textContent = `Running ${i + 1} / ${cfg.worlds}`;
             await new Promise((resolve) => setTimeout(resolve, 0));
             lastYield = performance.now();
           }
@@ -1004,39 +1332,100 @@
         runButton.textContent = 'Run Experiment';
 
         saveWeights(weights);
-        const mean = (k) => rs.reduce((s, r) => s + r[k], 0) / rs.length;
+        const summary = summarizeRuns(rs);
         const delta = ROLES.reduce((s, r) => s + (weights[r] - startW[r]), 0) / ROLES.length;
+
+        const sameComparisonConfig = lastResults && lastResults.comparison && lastResults.config
+          && lastResults.config.worlds === cfg.worlds
+          && lastResults.config.budget === cfg.budget
+          && lastResults.config.variables === cfg.variables
+          && lastResults.config.seed === cfg.seed;
 
         lastResults = {
           timestamp: new Date().toISOString(),
-          config: { worlds: N, budget: B, variables: V, policy: P, seed: seedVal, initial_weights: startW },
-          metrics: {
-            accuracy: mean('accuracy'),
-            efficiency: mean('eff'),
-            experiments: mean('steps'),
-            policy_delta: delta
-          },
-          weights: { ...weights }
+          config: { worlds: cfg.worlds, budget: cfg.budget, variables: cfg.variables, policy: cfg.policy, seed: cfg.seed, initial_weights: startW },
+          metrics: { ...summary, policy_delta: delta },
+          weights: { ...weights },
+          ...(sameComparisonConfig ? { comparison: lastResults.comparison } : {})
         };
 
-        accuracyEl.textContent = (100 * lastResults.metrics.accuracy).toFixed(1) + '%';
-        efficiencyEl.textContent = lastResults.metrics.efficiency.toFixed(3);
-        usedEl.textContent = lastResults.metrics.experiments.toFixed(1);
-        improveEl.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(3);
+        updateSummaryCards(summary, (delta >= 0 ? '+' : '') + delta.toFixed(3));
         logEl.textContent = JSON.stringify(lastResults, null, 2);
 
         renderBars();
         renderTopology(rs[rs.length - 1]);
       }
 
+      async function runComparison() {
+        const cfg = readConfig();
+        if (!cfg) return;
+
+        const baseWeights = { ...weights };
+        const comparison = [];
+        let sampleForPolicy = null;
+        controls.forEach((control) => { control.disabled = true; });
+        let lastYield = performance.now();
+
+        for (let p = 0; p < POLICY_ORDER.length; p++) {
+          const policy = POLICY_ORDER[p];
+          compareButton.textContent = `Comparing ${p + 1} / ${POLICY_ORDER.length}`;
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          lastYield = performance.now();
+          const workingWeights = { ...baseWeights };
+          const runs = [];
+          for (let i = 0; i < cfg.worlds; i++) {
+            runs.push(runWorld(cfg.variables, cfg.budget, policy, cfg.seed + i, workingWeights));
+            if (performance.now() - lastYield > 60) {
+              await new Promise((resolve) => setTimeout(resolve, 0));
+              lastYield = performance.now();
+            }
+          }
+          if (policy === cfg.policy) sampleForPolicy = runs[runs.length - 1];
+          comparison.push({ policy, label: POLICY_LABELS[policy], ...summarizeRuns(runs) });
+        }
+
+        controls.forEach((control) => { control.disabled = false; });
+        compareButton.textContent = 'Compare All Policies';
+
+        const activeRow = comparison.find((r) => r.policy === cfg.policy) || comparison[0];
+        lastResults = {
+          timestamp: new Date().toISOString(),
+          config: { worlds: cfg.worlds, budget: cfg.budget, variables: cfg.variables, policy: cfg.policy, seed: cfg.seed, initial_weights: baseWeights },
+          metrics: {
+            accuracy: activeRow.accuracy,
+            precision: activeRow.precision,
+            recall: activeRow.recall,
+            f1: activeRow.f1,
+            brier: activeRow.brier,
+            efficiency: activeRow.efficiency,
+            experiments: activeRow.experiments,
+            policy_delta: 0
+          },
+          weights: { ...weights },
+          comparison
+        };
+
+        updateSummaryCards(activeRow, '0.000');
+        renderComparison(cfg, comparison);
+        if (sampleForPolicy) renderTopology(sampleForPolicy);
+        logEl.textContent = JSON.stringify(lastResults, null, 2);
+      }
+
       runButton.addEventListener('click', run);
+      compareButton.addEventListener('click', runComparison);
+      simSection.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !runButton.disabled) {
+          e.preventDefault();
+          run();
+        }
+      });
       document.getElementById('reset').addEventListener('click', () => {
         weights = { ...DEFAULT_WEIGHTS };
         try { window.localStorage.removeItem(STORAGE_KEY); } catch (_err) {}
         renderBars();
         logEl.textContent = 'Learned policy reset.' + (lastResults ? '\nLast run\n' + JSON.stringify(lastResults, null, 2) : '');
       });
-      document.getElementById('download').addEventListener('click', () => {
+      downloadButton.addEventListener('click', () => {
         if (!lastResults) {
           logEl.textContent = 'Run an experiment first before downloading JSON results.';
           return;
@@ -1046,7 +1435,7 @@
         a.href = url;
         a.download = 'swarmite-exp001-results.json';
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       const benchTabList = Array.from(document.querySelectorAll('#benchTabs .tab-btn'));
@@ -1069,10 +1458,25 @@
           }
         });
       });
-      document.querySelectorAll('#splitToggleWrap .tab-btn').forEach((btn) => {
+
+      const splitButtons = Array.from(document.querySelectorAll('#splitToggleWrap .tab-btn'));
+      splitButtons.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
           activeSplit = btn.getAttribute('data-split');
           renderBenchmarks();
+        });
+        btn.addEventListener('keydown', (e) => {
+          let next = null;
+          if (e.key === 'ArrowRight') next = (idx + 1) % splitButtons.length;
+          if (e.key === 'ArrowLeft') next = (idx - 1 + splitButtons.length) % splitButtons.length;
+          if (e.key === 'Home') next = 0;
+          if (e.key === 'End') next = splitButtons.length - 1;
+          if (next !== null) {
+            e.preventDefault();
+            activeSplit = splitButtons[next].getAttribute('data-split');
+            renderBenchmarks();
+            splitButtons[next].focus();
+          }
         });
       });
 
