@@ -1,21 +1,17 @@
-# SKILL_SHEET_CODE_NOTEBOOK
+# Code Notebook
 
-## Track
-code_generation
+`SKILL_SHEET_CODE_NOTEBOOK` · `CODE-PIPE-004` · `code_generation`
 
-## Intent
-Reusable showcase workflow for reproducible Jupyter notebook artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_CODE_IPYNB_AUTOGEN.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Jupyter notebook playbook](../playbooks/SKILL_CODE_IPYNB_AUTOGEN.md).
+Organize cells into narrative title, setup/imports, explicit parameters, transformation steps, and concise summary outputs with valid `nbformat` metadata.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`CODE-PIPE-004`
+Parse as valid JSON with unique cell IDs, check code cells for syntax validity and zero placeholder tokens, and ensure execution order is top-to-bottom.
+
+## Deliver
+
+Return a `ipynb` artifact only after the [payload contract](../../schemas/notebook.schema.json) and `QA_GATE_CODE_QUALITY` pass.
+On `ERR_CODE_001` stop. Run syntax checks and remove placeholder tokens.

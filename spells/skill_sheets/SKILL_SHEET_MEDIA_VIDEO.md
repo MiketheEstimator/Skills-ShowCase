@@ -1,21 +1,17 @@
-# SKILL_SHEET_MEDIA_VIDEO
+# Media Video
 
-## Track
-media_editing
+`SKILL_SHEET_MEDIA_VIDEO` · `MEDIA-PIPE-002` · `media_editing`
 
-## Intent
-Reusable showcase workflow for media editing artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Optimized video export playbook](../playbooks/SKILL_OPTIMIZED_VIDEO_EXPORT.md).
+Encode web-ready MP4 (H.264) or WebM with an explicit CRF quality target, supported pixel format, normalized dimensions, and `faststart` metadata placement.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`MEDIA-PIPE-002`
+Check container codec profile, audio/video duration alignment, frame rate, and progressive playback compatibility across target browsers.
+
+## Deliver
+
+Return a `mp4` or `webm` artifact only after the [payload contract](../../schemas/media.schema.json) and `QA_GATE_MEDIA_OUTPUT` pass.
+On `ERR_MEDIA_001` stop. Export using supported codec/profile and normalized sizing.
