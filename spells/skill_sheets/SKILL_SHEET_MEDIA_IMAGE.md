@@ -1,21 +1,17 @@
-# SKILL_SHEET_MEDIA_IMAGE
+# Media Image
 
-## Track
-media_editing
+`SKILL_SHEET_MEDIA_IMAGE` · `MEDIA-PIPE-001` · `media_editing`
 
-## Intent
-Reusable showcase workflow for media editing artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Cross-platform image export playbook](../playbooks/SKILL_CROSS_PLATFORM_IMAGE_EXPORT.md).
+Select PNG, JPG, or SVG based on transparency and vector needs, target explicit pixel dimensions and DPI, and preserve or intentionally strip ICC color profiles.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`MEDIA-PIPE-001`
+Confirm output format, dimensions, file size budget, and color space match the target display or document without unintended cropping or aliasing.
+
+## Deliver
+
+Return a `png`, `jpg`, or `svg` artifact only after the [payload contract](../../schemas/media.schema.json) and `QA_GATE_MEDIA_OUTPUT` pass.
+On `ERR_MEDIA_001` stop. Export using supported codec/profile and normalized sizing.

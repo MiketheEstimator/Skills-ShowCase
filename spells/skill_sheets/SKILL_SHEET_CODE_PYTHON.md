@@ -1,21 +1,17 @@
-# SKILL_SHEET_CODE_PYTHON
+# Code Python
 
-## Track
-code_generation
+`SKILL_SHEET_CODE_PYTHON` · `CODE-PIPE-001` · `code_generation`
 
-## Intent
-Reusable showcase workflow for code generation artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_CODE_PYTHON_GENERAL.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Python script playbook](../playbooks/SKILL_CODE_PYTHON_GENERAL.md).
+Start with a `#!/usr/bin/env python3` shebang, explicit CLI argument parsing, a `main()` entry point guarded by `if __name__ == '__main__':`, and clear dependency notes.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`CODE-PIPE-001`
+Remove unresolved placeholder comments, run syntax compilation (`python3 -m py_compile`), and exercise happy-path and error-path exit codes.
+
+## Deliver
+
+Return a `py` artifact only after the [payload contract](../../schemas/code.schema.json) and `QA_GATE_CODE_QUALITY` pass.
+On `ERR_CODE_001` stop. Run syntax checks and remove placeholder tokens.

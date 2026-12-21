@@ -1,21 +1,17 @@
-# SKILL_SHEET_PROMPT_CONTRACT
+# Prompt Contract
 
-## Track
-prompt_contracts
+`SKILL_SHEET_PROMPT_CONTRACT` · `PROMPT-PIPE-001` · `prompt_contracts`
 
-## Intent
-Reusable showcase workflow for prompt contracts artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_LLM_SESSION_STATE.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Prompt contract and session state playbook](../playbooks/SKILL_LLM_SESSION_STATE.md).
+Declare role, goals, hard constraints, acceptance criteria, and compact active registers so long workflows maintain state without instruction drift.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`PROMPT-PIPE-001`
+Check that every required control section is populated, serialize active constraints cleanly, and confirm unresolved items are marked explicitly.
+
+## Deliver
+
+Return a `prompt-contract` artifact only after the [payload contract](../../schemas/prompt_contract.schema.json) and `QA_GATE_PROMPT_CONTRACT` pass.
+On `ERR_PROMPT_001` stop. Rebuild prompt contract with full control sections.

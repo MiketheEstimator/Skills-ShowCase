@@ -26,8 +26,8 @@ h1{margin:19px 0 15px;font-size:clamp(3.15rem,4.55vw,4.5rem);line-height:1.06;fo
 .pager button{border-radius:50%;padding:0;width:35px;min-height:35px;color:#d8dfe3}
 #steps{margin-left:9px}
 #steps button{background:transparent;border:none;width:34px;border-radius:3px;padding:3px}
-#steps button::before{content:"";width:100%;height:3px;border-radius:3px;background:#344047}
-#steps button:hover::before{background:#9cb8ac}
+#steps button::before{content:"";width:100%;height:3px;border-radius:3px;background:#596d79;transition:background .15s}
+#steps button:hover::before,#steps button:focus-visible::before{background:#a8c3b7}
 #steps [aria-pressed=true]::before{background:var(--accent)}
 #hero-art{position:absolute;left:34%;width:78%;top:0;height:100%;mask-image:linear-gradient(to right,transparent,#000 27%,#000 90%,transparent);pointer-events:none}
 #hero-art canvas{height:100%;width:100%;mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 82%,transparent)}
@@ -45,18 +45,18 @@ h1{margin:19px 0 15px;font-size:clamp(3.15rem,4.55vw,4.5rem);line-height:1.06;fo
 .views button[aria-pressed=true]{background:#2a333e;color:#fff;box-shadow:0 1px 3px #0003}
 #projects{display:grid;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .project{border:1px solid #283039;border-radius:15px;overflow:hidden;background:#12171d;display:flex;flex-direction:column;position:relative;text-decoration:none;color:var(--text);transition:border-color .25s,background .25s}
-.project:hover{border-color:var(--tint);background:#161c22}
+.project:hover,.project:focus-visible{border-color:var(--tint);background:#161c22}
 .evidence{--tint:#85bfff}.spec{--tint:#ffb876}.atlas{--tint:#c099ff}.terrain{--tint:var(--accent)}.workbench{--tint:#ff9eb5}.observatory{--tint:#76e6f7}
 .cover{background:#0d131a;aspect-ratio:2.12;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid #ffffff0e}
 .cover canvas{width:100%;height:100%;transition:transform .45s;display:block}
-.project:hover canvas{transform:scale(1.055)}
+.project:hover canvas,.project:focus-visible canvas{transform:scale(1.055)}
 .project-info{padding:21px 22px 24px}
 .project .eyebrow{font-size:11.5px;color:var(--tint);font-weight:500;letter-spacing:.095em}
 .project h3{font-size:clamp(20px,1.62vw,25px);margin:9px 0 8px;letter-spacing:-.035em;font-weight:590}
 .project p{color:var(--muted);font-size:14px;line-height:1.6}
 .project .icon{position:absolute;bottom:auto;right:21px;top:calc((100cqw - 44px)/6.36 + 22px);color:#acb6c2}
 #projects{container-type:inline-size}
-.project:hover .icon{color:var(--tint)}
+.project:hover .icon,.project:focus-visible .icon{color:var(--tint)}
 #projects.compact{grid-template-columns:1fr;gap:12px}
 #projects.compact .project{flex-direction:row;align-items:center}
 #projects.compact .icon{position:static;margin-inline:auto 22px}
@@ -94,7 +94,7 @@ dialog button{padding:7px 11px;min-height:32px}
 .router-results,.schema-grid{margin-top:24px}
 .meter-track{margin-top:6px;background:var(--line);height:5px;border-radius:6px;overflow:hidden}
 .meter-fill{background:var(--accent);height:100%}
-.meter-fill.below{background:#728baa}
+.meter-fill.below{background:#8fa6c2}
 .node-score-list{display:grid;gap:15px}
 .mono-meta,.node-score-head,.skill-id,.status-pill{font:12px/1.5 var(--mono);overflow-wrap:anywhere;color:var(--muted)}
 .node-score-head span:first-child{color:#dbe1ed}
@@ -154,11 +154,14 @@ dialog button{padding:7px 11px;min-height:32px}
  .feature-copy .actions{margin:19px 0 0}
  .feature-copy .button{min-height:42px;padding-block:10px}
  #hero-art,#hero-art.alt{position:relative;inset:auto;width:120%;margin:-8px -10% 0;height:clamp(180px,55vw,285px);mask-image:linear-gradient(to right,transparent,#000 12%,#000 92%,transparent)}
- .pager{position:absolute;top:calc(100% + clamp(180px,55vw,285px) - 59px);gap:8px}
+ #hero-art{margin-bottom:18px}
+ .pager{position:absolute;top:calc(100% + clamp(180px,55vw,285px) - 32px);gap:8px}
  .pager button{background:#101419df;border-color:#35424a}
+ .pager #steps button{background:transparent}
+ .pager #steps [aria-pressed=true]::before{background:var(--accent)}
  #steps{margin-left:4px}
  #steps button{width:28px}
- #steps button::before{background:#60727d}
+ #steps button::before{background:#6e8592}
  #library{padding-top:25px}
  .library-head{margin-bottom:16px}
  .filters{order:3;width:100%;gap:3px;justify-content:flex-start}
@@ -187,9 +190,15 @@ dialog button{padding:7px 11px;min-height:32px}
 }
 #main-content:focus,h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
 #skill-inspector{scroll-margin:15px}
-@media(max-width:740px){
- #hero-art{height:clamp(180px,55vw,285px);margin-bottom:18px}
- .pager{top:calc(100% + clamp(180px,55vw,285px) - 32px)}
- .pager #steps button{background:transparent}
- .pager #steps [aria-pressed=true]::before{background:var(--accent)}
+@media(forced-colors:active){
+ .project,.result-box,.schema-panel,.loop-panel,.inspector,.validation-output,.skill-card{border:1px solid CanvasText}
+ #steps [aria-pressed=true]::before{background:Highlight}
+ #nav a[aria-current]::after{background:Highlight}
+}
+@media print{
+ .mast #guide-btn,.pager,#steps,.filters,.views,.preset-row,#router-form button,.filter-toolbar button{display:none!important}
+ .project,.result-box,.schema-panel,.loop-panel,.inspector,.skill-card{background:#fff;border-color:#999;color:#111}
+ .project p,.section-desc,.skill-desc,.mono-meta{color:#333}
+ #featured{background:#fff;border-color:#999}
+ #hero-art{display:none}
 }

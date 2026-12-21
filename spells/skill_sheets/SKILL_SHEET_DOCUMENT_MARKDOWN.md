@@ -1,21 +1,17 @@
-# SKILL_SHEET_DOCUMENT_MARKDOWN
+# Document Markdown
 
-## Track
-documents
+`SKILL_SHEET_DOCUMENT_MARKDOWN` · `DOC-TRANSFORM-001` · `documents`
 
-## Intent
-Reusable showcase workflow for documents artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_DOC_MARKDOWN_GENERAL.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Markdown document playbook](../playbooks/SKILL_DOC_MARKDOWN_GENERAL.md).
+Keep a single top-level H1 heading, logical section hierarchy, explicit language tags on fenced code blocks, and UTF-8 line endings.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`DOC-TRANSFORM-001`
+Check every relative link and anchor resolves, confirm tables align cleanly, and verify heading levels do not skip tiers without reason.
+
+## Deliver
+
+Return a `md` artifact only after the [payload contract](../../schemas/markdown.schema.json) and `QA_GATE_FORMATTING_CORE` pass.
+On `ERR_FORMAT_001` stop. Apply format-specific template rules and regenerate.
