@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/session_state.schema.json",
+  "title": "Session State Artifact Contract",
+  "description": "Checkpoint contract capturing active constraints, open questions, decisions, and unresolved items for resumable workflows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "session_id",
+    "checkpoint_at",
+    "status",
+    "active_constraints",
+    "open_questions",
+    "verified_decisions",
+    "unresolved_contradictions",
+    "missing_inputs",
+    "rehydrated"
+  ],
+  "properties": {
+    "artifact_type": { "const": "session-state" },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this payload contract."
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Stable identifier for the workflow session."
+    },
+    "checkpoint_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with time zone for this checkpoint."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "paused", "blocked", "completed"],
+      "description": "Lifecycle status of the session."
+    },
+    "active_constraints": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Constraints that remain in effect during synthesis."
+    },
+    "open_questions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Unanswered questions awaiting input or resolution."
+    },
+    "verified_decisions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Decisions confirmed against current sources."
+    },
+    "unresolved_contradictions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Conflicting statements that block final synthesis."
+    },
+    "missing_inputs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Required upstream inputs not yet supplied."
+    },
+    "rehydrated": {
+      "type": "boolean",
+      "description": "Whether active registers were loaded before this checkpoint."
+    }
+  }
+}

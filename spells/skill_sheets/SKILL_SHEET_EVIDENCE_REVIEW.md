@@ -13,5 +13,5 @@ Resolve each dependent task in order, recording its owner, inputs, calculation a
 
 ## Deliver
 
-Return a `evidence-review` artifact only after the [payload contract](../../schemas/evidence_review.schema.json) and `QA_GATE_EVIDENCE_REVIEW` pass.
+Return an `evidence-review` artifact only after the [payload contract](../../schemas/evidence_review.schema.json) and `QA_GATE_EVIDENCE_REVIEW` pass.
 On `ERR_EVIDENCE_001` stop. Check the current revision, reconcile the claim and obtain a new human decision.
