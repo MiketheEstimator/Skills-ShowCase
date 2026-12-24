@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Data transform studio · 2IT Skills</title>
+  <meta name="description" content="Parse CSV or TSV tables, verify header and row-width contracts, infer typed JSON records and export schema-checked envelopes locally.">
+  <meta name="theme-color" content="#0b0e12">
+  <meta property="og:title" content="Data transform studio · 2IT Skills">
+  <meta property="og:description" content="Deterministic CSV/TSV to JSON transformation with live structural QA and SHA-256 contract exports.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="transform.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to lab</a>
+  <header class="mast">
+    <div class="container">
+      <a class="logo" href="../index.html"><img src="../assets/mark.svg" alt="">2IT Skills</a>
+      <a class="back" href="../index.html#showcase">← All projects</a>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <div class="intro">
+      <span class="eyebrow">Workflow / Interactive lab</span>
+      <h1>Data transform studio</h1>
+      <p>Convert CSV or TSV records into JSON, verify uniform row widths and headers, compute a SHA-256 digest and export contract-checked envelopes locally.</p>
+    </div>
+    <div id="transform"></div>
+    <noscript>Enable JavaScript to run the lab locally in your browser.</noscript>
+    <div role="status" aria-live="polite" id="download-status"></div>
+  </main>
+  <footer class="container base">
+    <span>Synthetic examples · Runs locally in your browser</span>
+    <nav class="row" aria-label="Skill tools">
+      <a href="../index.html#skill-explorer/SKILL_DATA_CSV">CSV skill</a> ·
+      <a href="../index.html#skill-explorer/SKILL_DATA_JSON">JSON skill</a> ·
+      <a href="../index.html#contracts">Validate an export</a>
+    </nav>
+  </footer>
+  <script src="../assets/contracts.js"></script>
+  <script src="snapshot.js"></script>
+  <script src="lab.js"></script>
+  <script src="transform.js"></script>
+</body>
+</html>

@@ -10,7 +10,13 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = '<script id="showcase-fallback" type="application/json">'
-LABS = {"evidence-review": "evidence", "scenario-model": "terrain", "specification": "spec"}
+LABS = {
+    "evidence-review": "evidence",
+    "scenario-model": "terrain",
+    "specification": "spec",
+    "csv": "transform",
+    "json": "transform",
+}
 
 
 def read(name: str | Path, root: Path = ROOT):

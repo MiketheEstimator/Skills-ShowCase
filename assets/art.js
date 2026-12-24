@@ -112,12 +112,50 @@
       return;
     }
 
-    const colors={spec:'255,160,77',evidence:'83,166,255',atlas:'179,128,255',workbench:'234,107,145',observatory:'64,213,234'};
+    const colors={spec:'255,160,77',evidence:'83,166,255',atlas:'179,128,255',transform:'214,227,122',workbench:'234,107,145',observatory:'64,213,234'};
     const rgb=colors[kind];
     const c=a=>'rgba('+rgb+','+a+')';
     grid(rgb);
     light(476,267,393,c(.23));
-    if(kind==='evidence' || kind==='spec'){
+    if(kind==='transform'){
+      // Delimited table transforming into structured JSON braces and verified rows.
+      const leftX=175,topY=135,rowH=44,colW=76;
+      for(let r=0;r<=5;r++){
+        const y=topY+r*rowH;
+        line([[leftX,y],[leftX+colW*3,y]],c(r===0?.95:.42),r===0?2.4:1.1);
+      }
+      for(let k=0;k<=3;k++){
+        const x=leftX+k*colW;
+        line([[x,topY],[x,topY+rowH*5]],c(k===0||k===3?.85:.38),k===0||k===3?2:1);
+      }
+      ctx.fillStyle=c(.2);
+      ctx.fillRect(leftX,topY,colW*3,rowH);
+      for(let r=1;r<5;r++){
+        for(let k=0;k<3;k++){
+          const x=leftX+k*colW+14,y=topY+r*rowH+22;
+          line([[x,y],[x+32+((r+k)%2)*16,y]],r===2&&k===1?'#fff7d1':c(.72),3.5);
+        }
+      }
+      for(let r=0;r<4;r++){
+        const y1=topY+rowH+r*rowH+22,y2=152+r*62;
+        ctx.strokeStyle=c(.52);ctx.lineWidth=1.5;ctx.beginPath();
+        ctx.moveTo(leftX+colW*3+10,y1);
+        ctx.bezierCurveTo(475,y1,485,y2,555,y2);
+        ctx.stroke();
+        dot(leftX+colW*3+10,y1,4,c(.9));
+        dot(555,y2,4.5,'#f7ffd0');
+      }
+      ctx.lineJoin='round';ctx.lineCap='round';
+      line([[585,122],[568,122],[568,236],[552,252],[568,268],[568,382],[585,382]],'#f7ffd0',5);
+      line([[765,122],[782,122],[782,236],[798,252],[782,268],[782,382],[765,382]],'#f7ffd0',5);
+      for(let r=0;r<4;r++){
+        const y=152+r*62;
+        line([[590,y-18],[760,y-18],[760,y+18],[590,y+18],[590,y-18]],c(.75),1.8,'#1b2116');
+        line([[608,y],[648,y]],'#fff7d1',4);
+        line([[664,y],[722+((r%2)*20),y]],c(.88),4);
+      }
+      light(675,252,135,c(.26));
+    } else if(kind==='evidence' || kind==='spec'){
       // Axonometric planes on a drafting grid.
       const spec=kind==='spec';
       const project=(x,y,z=0)=>[480+(x-y)*.92,254+(x+y)*.465-z];

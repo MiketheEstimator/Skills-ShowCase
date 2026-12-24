@@ -139,3 +139,15 @@
   #evidence dl { padding: 6px; }
   #evidence dl div { gap: 10px; padding-inline: 8px; }
 }
+@media (forced-colors: active) {
+  #evidence .ev-highlight { outline: 2px solid Highlight; outline-offset: -2px; }
+  #evidence .ev-item, #evidence .ev-doc { border-color: CanvasText; }
+}
+@media print {
+  #evidence .ev-doc, #evidence .ev-item { background: #fff; border-color: #999; color: #111; }
+  #evidence .ev-cover { background: #f2f4f6; }
+  #evidence .ev-cover h3, #evidence .ev-cover .eyebrow { color: #111; }
+  #evidence .ev-highlight { background: #eef4f1; box-shadow: inset 3px 0 #111; }
+  #evidence .ev-highlight :is(dt, dd) { color: #111; }
+  #evidence .ev-change, #evidence .panel > .actions, #evidence #ev-restage { display: none !important; }
+}
