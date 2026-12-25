@@ -216,7 +216,21 @@
   #atlas .atlas-node { padding-inline: 8px; font-size: 11.5px }
   #atlas .atlas-heads { font-size: 9px; letter-spacing: 0 }
 }
+@media (prefers-reduced-motion: reduce) {
+  #atlas .atlas-graph path { transition: none }
+}
 @media (forced-colors: active) {
+  #atlas .atlas-graph path { stroke: CanvasText; opacity: .7 }
   #atlas .atlas-node[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px }
-  #atlas .atlas-graph .atlas-current { stroke: Highlight }
+  #atlas .atlas-graph .atlas-current { stroke: Highlight; opacity: 1 }
+}
+@media print {
+  #atlas { background: #fff; border-color: #999; color: #111 }
+  #atlas .atlas-tools, #atlas .atlas-hint, #atlas .atlas-overview .button { display: none !important }
+  #atlas .atlas-map { background: #fff }
+  #atlas .atlas-node { color: #111 }
+  #atlas .atlas-node[aria-pressed="true"] { background: #eee; color: #000; outline: 1px solid #333 }
+  #atlas .atlas-step p, #atlas .atlas-threshold { color: #333 }
+  #atlas .atlas-step code { color: #111 }
+  #atlas .atlas-inspector { border-color: #999 }
 }

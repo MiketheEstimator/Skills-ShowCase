@@ -30,6 +30,7 @@ const assert = require('node:assert/strict');
 const Ledger = require('./labs/evidence.js');
 const {examples,compile} = require('./labs/spec.js');
 const {simulate,payload} = require('./labs/terrain.js');
+const tx = require('./labs/transform.js');
 global.window = {};
 global.Contracts = require('./assets/contracts.js');
 require('./labs/snapshot.js');
@@ -42,9 +43,19 @@ require('./labs/lab.js');
 const ledger = new Ledger();
 ledger.check(); ledger.approve();
 const run = speed => simulate({speed,smoothing:500,relief:100});
+const sample = tx.SAMPLES[0];
+const table = tx.inspectTable(sample.text, {delimiter: sample.delimiter, inferTypes: sample.inferTypes});
+const records = tx.toJsonRecords(table, {inferTypes: sample.inferTypes});
 (async () => {
   const exports = [];
-  for (const v of [ledger.artifact(), compile(examples[0]).payload, payload(run(210),run(260))]) {
+  const candidates = [
+    ledger.artifact(),
+    compile(examples[0]).payload,
+    payload(run(210),run(260)),
+    tx.buildCsvMetadata(table, sample.fileName),
+    tx.buildJsonMetadata(records, sample.fileName)
+  ];
+  for (const v of candidates) {
     blob=null;
     window.Lab.exportArtifact(v);
     assert(blob,status.textContent);
@@ -64,7 +75,8 @@ const run = speed => simulate({speed,smoothing:500,relief:100});
     for (const notes of [42,'text',[1],{}]) {
       assert(validate({...doc,validation:{...doc.validation,notes}}).length);
     }
-    for (const changes of [{payload:{}},{skill_id:'UNKNOWN'},{artifact_type:'csv'},
+    const wrongType = doc.artifact_type === 'csv' ? 'json' : 'csv';
+    for (const changes of [{payload:{}},{skill_id:'UNKNOWN'},{artifact_type:wrongType},
       {payload:{...v,extra:1}},{payload:{...v,artifact_type:'unknown'}},
       {validation:{...doc.validation,qa_gates_checked:[]}}]) {
       assert(validate({...doc,...changes}).length);
