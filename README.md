@@ -20,6 +20,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | [Causal discovery](experiments/swarmite-exp001/index.html) | Compare policies on the same seeded worlds. | See recovered, missed and spurious edges alongside the archived pilot results. |
 | [Research observatory](experiments/swarmite-exp002/index.html) | Follow a protocol to its recorded result or try the five-node simulator. | Compare experiments under a fixed intervention budget. The browser simulator is a simplified teaching model. |
 | [Skill authoring studio](labs/skill-author.html) | Load a starter preset and edit its contract fields or test local repo files. | Validate naming, category, sheet, and policy rules live, then export playbook, execution sheet, registry, and router snippets. |
+| [Black Cathedral](works/black-cathedral.html) | Launch the single-file 3D WebGL game on desktop or phone and step onto the frontispiece. | Original Gothic action RPG by Michael Collopy featuring nine ruined regions, embedded Crimson Text typography, and local save slots. |
+| [The Constant](works/the-constant.html) | Browse the four-part structure, preview the manuscript inline, or download the full PDF. | Original literary hard-SF novel (~88,000 words, 293 pages) by Michael Collopy framed through the Pell Station pre-drift archive. |
 
 The three interactive labs use synthetic examples. The rail model illustrates trade-offs and cannot certify a design. The research archive preserves negative and inconclusive findings. Read each experiment's protocol before interpreting the results.
 

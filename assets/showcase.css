@@ -46,7 +46,7 @@ h1{margin:19px 0 15px;font-size:clamp(3.15rem,4.55vw,4.5rem);line-height:1.06;fo
 #projects{display:grid;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .project{border:1px solid #283039;border-radius:15px;overflow:hidden;background:#12171d;display:flex;flex-direction:column;position:relative;text-decoration:none;color:var(--text);transition:border-color .25s,background .25s}
 .project:hover,.project:focus-visible{border-color:var(--tint);background:#161c22}
-.evidence{--tint:#85bfff}.spec{--tint:#ffb876}.atlas{--tint:#c099ff}.terrain{--tint:var(--accent)}.workbench{--tint:#ff9eb5}.observatory{--tint:#76e6f7}
+.evidence{--tint:#85bfff}.spec{--tint:#ffb876}.atlas{--tint:#c099ff}.terrain{--tint:var(--accent)}.workbench{--tint:#ff9eb5}.observatory{--tint:#76e6f7}.cathedral{--tint:#f0cf8e}.constant{--tint:#9ac4f8}
 .cover{background:#0d131a;aspect-ratio:2.12;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid #ffffff0e}
 .cover canvas{width:100%;height:100%;transition:transform .45s;display:block}
 .project:hover canvas,.project:focus-visible canvas{transform:scale(1.055)}
@@ -168,7 +168,7 @@ dialog button{padding:7px 11px;min-height:32px}
  #steps button::before{background:#6e8592}
  #library{padding-top:25px}
  .library-head{margin-bottom:16px}
- .filters{order:3;width:100%;gap:3px;justify-content:flex-start}
+ .filters{order:3;width:100%;gap:3px;justify-content:flex-start;flex-wrap:wrap}
  .filters button{font-size:13px;padding:6px 8px}
  .explorer-split,.filter-toolbar{grid-template-columns:minmax(0,1fr)}
  .inspector{position:static;max-height:none;grid-row:1}
