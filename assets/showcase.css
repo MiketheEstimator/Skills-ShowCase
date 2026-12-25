@@ -112,6 +112,10 @@ dialog button{padding:7px 11px;min-height:32px}
 .tag.accent{color:var(--accent)}.tag.warm{color:var(--amber)}
 .prop-list{list-style:none;margin:0;padding:0}
 .prop-item-head{margin-bottom:6px;font-size:14px}
+.schema-desc{color:#adbac8;font-size:13.5px;line-height:1.5;margin-top:6px}
+.constraint-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.constraint-row .tag{font-size:11.5px;padding:3px 6px}
+.pattern-note{margin-top:6px;color:#adbac8;font:12px/1.45 var(--mono);overflow-wrap:anywhere}
 #file-input{margin-bottom:20px}
 #envelope-input{min-height:425px;font:13px/1.65 var(--mono);tab-size:2}
 .validation-output{background:var(--bg);padding:14px;font-size:14px}

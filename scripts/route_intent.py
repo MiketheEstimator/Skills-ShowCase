@@ -52,6 +52,8 @@ ARTIFACT_TYPE_ALIASES: dict[str, list[str]] = {
     "ipynb": ["ipynb", "notebook", "jupyter notebook"],
     "prompt-contract": ["prompt-contract", "prompt contract"],
     "html": ["html", "webpage"],
+    "xml": ["xml"],
+    "zip": ["zip", "zip archive", "zip bundle"],
     "json-schema": ["json-schema", "json schema", "schema"],
     "openapi": ["openapi", "swagger", "api schema"],
     "validation-report": ["validation-report", "validation report", "qa report"],

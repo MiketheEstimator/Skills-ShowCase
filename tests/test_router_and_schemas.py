@@ -325,7 +325,7 @@ class IntentRouterTests(unittest.TestCase):
 
         expectations = [
             ("Convert quarterly report to PDF", None, None, "SKILL_DOC_PDF", "./schemas/pdf.schema.json"),
-            ("Design a JSON schema", None, None, "SKILL_SCHEMA_DESIGN", "./schemas/artifact_envelope.schema.json"),
+            ("Design a JSON schema", None, None, "SKILL_SCHEMA_DESIGN", "./schemas/json_schema.schema.json"),
             ("Export tabular data to JSON", None, None, "SKILL_DATA_JSON", "./schemas/json.schema.json"),
             ("Generate a 16:9 presentation slides deck", None, None, "SKILL_PRESENTATION_PPTX", "./schemas/pptx.schema.json"),
             ("Render a Mermaid sequence diagram", None, None, "SKILL_DIAGRAM_MERMAID", "./schemas/diagram.schema.json"),

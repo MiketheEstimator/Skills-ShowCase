@@ -68,8 +68,17 @@
     return rows.join('\r\n') + '\r\n';
   }
 
+  function formatPercentDelta(currentVal, baselineVal) {
+    if (!Number.isFinite(baselineVal) || baselineVal === 0 || !Number.isFinite(currentVal)) return '';
+    const pct = ((currentVal - baselineVal) / Math.abs(baselineVal)) * 100;
+    const rounded = Math.round(Math.abs(pct) * 10) / 10;
+    if (rounded === 0) return '';
+    const label = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    return `${pct > 0 ? '+' : '−'}${label}%`;
+  }
+
   if (typeof document === 'undefined') {
-    module.exports = { simulate, payload, csv };
+    module.exports = { simulate, payload, csv, formatPercentDelta };
     return;
   }
 
@@ -138,6 +147,7 @@
     <details class="panel">
       <summary>Comparison table and model assumptions</summary>
       <table>
+        <caption class="sr-only">Comparison of current and baseline railway model parameters and outputs</caption>
         <thead><tr><th scope="col">Measure</th><th scope="col">Current</th><th scope="col">Baseline</th></tr></thead>
         <tbody id="rail-table"></tbody>
       </table>
@@ -155,6 +165,7 @@
 
   function draw() {
     const w = chart.clientWidth, h = chart.clientHeight;
+    if (w < 80 || h < 80) return;
     const peak = Math.max(current.peakAcceleration, baseline.peakAcceleration);
     const limit = [0.25, 0.5, 1, 2, 3, 4, 5].find(n => n >= peak) || Math.ceil(peak);
     min = acceleration ? -limit : 50;
@@ -257,8 +268,9 @@
       const precision = 10 ** -digits;
       const difference = Math.abs(delta) < 0.5 * precision
         ? '≈0' : (delta > 0 ? '+' : '−') + format(Math.abs(delta), digits);
+      const pct = Math.abs(delta) >= 0.5 * precision ? formatPercentDelta(current[key], baseline[key]) : '';
       const change = delta === 0 ? 'Matches baseline' :
-        difference + ' ' + (unit === '%' ? 'pp' : unit) + ' vs baseline';
+        difference + ' ' + (unit === '%' ? 'pp' : unit) + (pct ? ` (${pct})` : '') + ' vs baseline';
       return `<div><span class="muted">${name}</span>
         <strong>${format(current[key], digits)} <small>${unit}</small></strong>
         <span class="mono">${change}</span></div>`;

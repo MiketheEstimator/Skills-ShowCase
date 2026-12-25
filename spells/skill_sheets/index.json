@@ -201,6 +201,14 @@
       "focus_code": "TRANSFORM-003"
     },
     {
+      "sheet_id": "SKILL_SHEET_TRANSFORM_PIPELINE",
+      "canonical_name": "Transform Pipeline",
+      "track": "transformation_pipelines",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_TRANSFORM_PIPELINE.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_TRANSFORMATION_PIPELINE.md",
+      "focus_code": "TRANSFORM-004"
+    },
+    {
       "sheet_id": "SKILL_SHEET_VALIDATION_QA",
       "canonical_name": "Validation Qa",
       "track": "validation_qa",

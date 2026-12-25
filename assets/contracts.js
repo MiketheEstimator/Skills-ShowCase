@@ -13,6 +13,14 @@ const Contracts = (() => {
     return Number.isFinite(day.getTime()) && day.toISOString().slice(0,10) === s.slice(0,10);
   }
 
+  function canonical(value) {
+    if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+    if (types.object(value)) {
+      return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}';
+    }
+    return JSON.stringify(value);
+  }
+
   function inspect(value, schema, path, errors) {
     const reject = message => errors.push(path + ' — ' + message);
     if (!schema) return reject('Missing schema.');
@@ -30,7 +38,7 @@ const Contracts = (() => {
     if (types.number(value) && (value < schema.minimum || value > schema.maximum)) reject('Number outside allowed range.');
     if (Array.isArray(value)) {
       if (value.length < schema.minItems || value.length > schema.maxItems) reject('Unexpected item count.');
-      if (schema.uniqueItems && new Set(value.map(v => JSON.stringify(v))).size !== value.length) reject('Duplicate items.');
+      if (schema.uniqueItems && new Set(value.map(canonical)).size !== value.length) reject('Duplicate items.');
       if (schema.items) value.forEach((v,i) => inspect(v, schema.items, path + '[' + i + ']', errors));
     }
     if (types.object(value)) {

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/json_schema.schema.json",
+  "title": "JSON Schema Artifact Contract",
+  "description": "Metadata contract for a validated JSON Schema document emitted by the schema design skill.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "draft",
+    "title",
+    "root_type",
+    "required_count",
+    "property_count",
+    "additional_properties_allowed",
+    "strict_contract",
+    "examples_validated"
+  ],
+  "properties": {
+    "artifact_type": { "const": "json-schema" },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this payload contract."
+    },
+    "file_name": {
+      "type": "string",
+      "pattern": "^[^\\/]+\\.schema\\.json$",
+      "description": "Output schema filename ending in .schema.json."
+    },
+    "draft": {
+      "type": "string",
+      "enum": ["2020-12", "2019-09", "draft-07"],
+      "description": "Declared JSON Schema specification draft."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Human-readable title of the defined schema."
+    },
+    "schema_id": {
+      "type": "string",
+      "pattern": "^https?://.+",
+      "description": "Optional canonical $id URI for the schema."
+    },
+    "root_type": {
+      "type": "string",
+      "enum": ["object", "array", "string", "number", "integer", "boolean", "null"],
+      "description": "JSON type declared at the schema root."
+    },
+    "required_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Count of required top-level properties."
+    },
+    "property_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Count of declared top-level properties."
+    },
+    "additional_properties_allowed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether unspecified root properties are accepted."
+    },
+    "strict_contract": {
+      "type": "boolean",
+      "const": true,
+      "description": "Confirms explicit types and constraint rules were reviewed."
+    },
+    "examples_validated": {
+      "type": "boolean",
+      "const": true,
+      "description": "Confirms positive and negative sample payloads were tested."
+    }
+  }
+}

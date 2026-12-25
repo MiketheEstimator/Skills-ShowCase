@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/correction_log.schema.json",
+  "title": "Correction Log Artifact Contract",
+  "description": "Append-only audit trail contract recording assumption updates, reasons, and verification status across turns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "session_id",
+    "entries",
+    "audit_trail_preserved"
+  ],
+  "properties": {
+    "artifact_type": { "const": "correction-log" },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this payload contract."
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Session identifier linked to this correction log."
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "recorded_at",
+          "previous_assumption",
+          "correction",
+          "reason",
+          "verification_status"
+        ],
+        "properties": {
+          "entry_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+          "recorded_at": { "type": "string", "format": "date-time" },
+          "previous_assumption": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "correction": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "reason": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "verification_status": {
+            "type": "string",
+            "enum": ["verified", "pending", "superseded"]
+          },
+          "supersedes": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+        }
+      },
+      "description": "Ordered append-only sequence of recorded corrections."
+    },
+    "audit_trail_preserved": {
+      "type": "boolean",
+      "const": true,
+      "description": "Confirms prior entries are superseded rather than deleted."
+    }
+  }
+}
