@@ -1,0 +1,195 @@
+#database-lab .presets {
+  margin-bottom: 20px;
+}
+#database-lab .presets .eyebrow {
+  margin-right: 4px;
+}
+#database-lab .presets [aria-pressed="true"],
+#database-lab .tab-btn[aria-selected="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+#database-lab #db-reset {
+  margin-left: auto;
+}
+#database-lab .field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+#database-lab label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#database-lab .row-spread {
+  justify-content: space-between;
+}
+#database-lab .sql-editor {
+  min-height: 360px;
+  font: 13px/1.55 var(--mono);
+  tab-size: 2;
+  white-space: pre;
+  overflow-x: auto;
+}
+#database-lab .summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#database-lab .metric-tile {
+  background: #0d1218;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  min-width: 0;
+}
+#database-lab .metric-label {
+  display: block;
+  font: 500 11.5px/1.3 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+#database-lab .metric-val {
+  display: block;
+  font: 640 1.25rem/1.3 var(--sans);
+  margin-top: 2px;
+}
+#database-lab .gate-banner {
+  border-left: 3px solid var(--accent);
+  font-size: 14px;
+}
+#database-lab .gate-banner.fail {
+  border-left-color: var(--red);
+}
+#database-lab .tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#database-lab .tab-btn {
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 13.5px;
+}
+#database-lab .check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+#database-lab .check-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  background: #0d1218;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+#database-lab .check-badge {
+  font: 600 11px/1.3 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border-radius: 5px;
+  padding: 3px 7px;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+#database-lab .check-badge.pass {
+  color: var(--accent);
+}
+#database-lab .check-badge.warn {
+  color: var(--amber);
+}
+#database-lab .check-badge.fail {
+  color: var(--red);
+}
+#database-lab .check-detail {
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 13px;
+}
+#database-lab .code-output {
+  margin: 0;
+  background: #0c1015;
+  border: 1px solid #35414d;
+  border-radius: 9px;
+  padding: 14px;
+  font: 12.5px/1.55 var(--mono);
+  overflow-x: auto;
+  max-height: 360px;
+  white-space: pre;
+}
+#database-lab .quick-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#database-lab .quick-toggles button {
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  #database-lab .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #database-lab .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  #database-lab .presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #database-lab .presets .eyebrow {
+    grid-column: 1 / -1;
+  }
+  #database-lab #db-reset {
+    margin-left: 0;
+  }
+  #database-lab .field-grid {
+    grid-template-columns: 1fr;
+  }
+  #database-lab .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #database-lab .sql-editor {
+    min-height: 260px;
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  #database-lab .metric-tile,
+  #database-lab .check-item,
+  #database-lab .code-output {
+    border: 1px solid CanvasText;
+  }
+  #database-lab .tab-btn[aria-selected="true"],
+  #database-lab .presets [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+@media print {
+  #database-lab .presets,
+  #database-lab .quick-toggles,
+  #database-lab .actions,
+  #database-lab .tablist {
+    display: none !important;
+  }
+  #database-lab .code-output,
+  #database-lab .metric-tile,
+  #database-lab .check-item {
+    background: #fff;
+    color: #111;
+    border-color: #999;
+  }
+}

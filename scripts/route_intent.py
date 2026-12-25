@@ -36,6 +36,8 @@ ARTIFACT_TYPE_ALIASES: dict[str, list[str]] = {
     "yaml": ["yaml"],
     "yml": ["yml"],
     "toml": ["toml"],
+    "sql": ["sql", "sql script", "ddl", "dml", "migration script"],
+    "sqlite": ["sqlite", "sqlite database", "offline database"],
     "pptx": ["pptx", "slides", "presentation", "deck"],
     "mmd": ["mmd", "mermaid"],
     "puml": ["puml", "plantuml"],

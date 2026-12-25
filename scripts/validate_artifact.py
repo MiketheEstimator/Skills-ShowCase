@@ -50,6 +50,8 @@ ARTIFACT_SCHEMA_MAP = {
     "sh": "code.schema.json",
     "skill-template": "skill_template.schema.json",
     "specification": "specification.schema.json",
+    "sql": "database.schema.json",
+    "sqlite": "database.schema.json",
     "svg": "media.schema.json",
     "toml": "config.schema.json",
     "validation-report": "validation_report.schema.json",

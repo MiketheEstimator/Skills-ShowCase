@@ -39,6 +39,10 @@
         "yaml",
         "yml",
         "toml",
+        "sql",
+        "sqlite",
+        "database",
+        "migration",
         "config",
         "serialize",
         "schema"
@@ -50,6 +54,8 @@
         "yaml",
         "yml",
         "toml",
+        "sql",
+        "sqlite",
         "json-schema",
         "openapi"
       ],
@@ -62,6 +68,7 @@
         "SKILL_DATA_XLSX",
         "SKILL_DATA_CSV",
         "SKILL_DATA_JSON",
+        "SKILL_DATA_SQL",
         "SKILL_CONFIG_YAML",
         "SKILL_CONFIG_TOML",
         "SKILL_SCHEMA_DESIGN"

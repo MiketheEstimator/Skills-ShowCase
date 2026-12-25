@@ -255,6 +255,14 @@
       "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_SCENARIO_MODEL.md",
       "primary_playbook_ref": "./spells/playbooks/SKILL_SCENARIO_MODEL.md",
       "focus_code": "MODEL-001"
+    },
+    {
+      "sheet_id": "SKILL_SHEET_DATA_SQL",
+      "canonical_name": "Data Sql",
+      "track": "data_serialization",
+      "sheet_ref": "./spells/skill_sheets/SKILL_SHEET_DATA_SQL.md",
+      "primary_playbook_ref": "./spells/playbooks/SKILL_DATABASE_SQLITE_GENERAL.md",
+      "focus_code": "DATA-STRUCT-006"
     }
   ]
 }

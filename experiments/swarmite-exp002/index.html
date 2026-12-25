@@ -9,7 +9,7 @@
   <meta property="og:title" content="SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory" />
   <meta property="og:description" content="Explore 122 queued experiments, matched cost-budget benchmarks, S-series diagnostics, and a simplified interactive 5-node simulator." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202a'/%3E%3Cpath d='M7 22L13 15L19 18L25 10' stroke='%230c6255' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='15' r='2.5' fill='%23f7f4ee'/%3E%3Ccircle cx='19' cy='18' r='2.5' fill='%23f7f4ee'/%3E%3Ccircle cx='25' cy='10' r='2.5' fill='%2370efbd'/%3E%3C/svg%3E" />
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml" />
   <style>
     :root {
       --paper: #f7f4ee;
@@ -810,6 +810,36 @@
         scroll-behavior: auto !important;
         transition-duration: 0.001ms !important;
         animation-duration: 0.001ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .card, .kpi-card, .controls-bar, .btn, .chip-btn, .tab-btn, .finding-item, .atlas-row {
+        border: 1px solid CanvasText;
+      }
+      .tab-btn[aria-selected="true"], .chip-btn[aria-pressed="true"], .btn-primary {
+        outline: 2px solid Highlight;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+      }
+      .skip-link, .topbar, .controls-bar, .sim-controls, #resetFilters, #toggleFindings {
+        display: none !important;
+      }
+      .card, .kpi-card, .finding-item, .atlas-row {
+        background: #fff;
+        color: #111;
+        box-shadow: none;
+        border-color: #999;
+        break-inside: avoid;
+      }
+      a {
+        color: #111;
+        text-decoration: underline;
       }
     }
   </style>
@@ -1920,6 +1950,7 @@
         tabs.forEach((tab, idx) => {
           tab.addEventListener("click", () => activateTab(tab));
           tab.addEventListener("keydown", (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
               e.preventDefault();
               const next = e.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
@@ -1977,14 +2008,16 @@
 
         const atlasSection = document.getElementById("atlas");
         document.addEventListener("keydown", (e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
           const active = document.activeElement;
           const tag = active && active.tagName ? active.tagName : "";
-          const inEditable = /INPUT|SELECT|TEXTAREA/.test(tag) || Boolean(active && active.isContentEditable);
-          if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && active !== searchEl && !inEditable) {
+          const isEditing = active && (active.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(tag));
+          if (e.key === "/" && active !== searchEl && !isEditing) {
             e.preventDefault();
             searchEl.focus();
           } else if (e.key === "Escape" && (!active || atlasSection.contains(active)) && tag !== "SELECT") {
-            resetFilters();
+            const hasActiveFilter = Boolean(state.searchQuery) || state.epochFilter !== "all" || state.statusFilter !== "all";
+            if (hasActiveFilter) resetFilters();
           }
         });
 
