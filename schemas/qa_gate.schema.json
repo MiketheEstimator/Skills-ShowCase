@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/qa_gate.schema.json",
+  "title": "QA Gate Artifact Contract",
+  "description": "Payload contract for a single reusable quality gate definition distinct from the full qa_gates.json ontology file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "qa_gate_id",
+    "fail_closed",
+    "checks"
+  ],
+  "properties": {
+    "artifact_type": { "const": "qa-gate" },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this payload contract."
+    },
+    "qa_gate_id": {
+      "type": "string",
+      "pattern": "^QA_GATE_[A-Z0-9_]+$",
+      "description": "Normalized uppercase identifier for the QA gate."
+    },
+    "fail_closed": {
+      "type": "boolean",
+      "const": true,
+      "description": "Halts artifact release when any check fails."
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error_code", "description", "resolution"],
+        "properties": {
+          "error_code": { "type": "string", "pattern": "^ERR_[A-Z0-9_]+$" },
+          "description": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "resolution": { "type": "string", "minLength": 1, "pattern": "\\S" }
+        }
+      },
+      "description": "Ordered list of failure codes, descriptions, and remediation steps."
+    },
+    "applies_to_skills": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^SKILL_[A-Z0-9_]+$" },
+      "description": "Optional registered skill identifiers governed by this gate."
+    },
+    "policy_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional relative reference to the governing policy document."
+    }
+  }
+}

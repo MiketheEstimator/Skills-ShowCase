@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/openapi.schema.json",
+  "title": "OpenAPI Specification Artifact Contract",
+  "description": "Metadata contract for an OpenAPI 3.x API contract produced by the schema design workflow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "openapi_version",
+    "title",
+    "api_version",
+    "path_count",
+    "operation_count",
+    "schema_count",
+    "security_schemes_declared",
+    "lint_checked"
+  ],
+  "properties": {
+    "artifact_type": { "const": "openapi" },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this payload contract."
+    },
+    "file_name": {
+      "type": "string",
+      "pattern": "^[^\\/]+\\.(ya?ml|json)$",
+      "description": "Specification filename in YAML or JSON format."
+    },
+    "openapi_version": {
+      "type": "string",
+      "pattern": "^3\\.[0-9]+\\.[0-9]+$",
+      "description": "OpenAPI 3.x specification version."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "API title from the info section."
+    },
+    "api_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of the documented API."
+    },
+    "path_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of documented API path entries."
+    },
+    "operation_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total HTTP operations declared across paths."
+    },
+    "schema_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of reusable component schemas."
+    },
+    "security_schemes_declared": {
+      "type": "boolean",
+      "description": "Indicates whether component security schemes are declared."
+    },
+    "lint_checked": {
+      "type": "boolean",
+      "const": true,
+      "description": "Confirms structural and reference checks succeeded."
+    },
+    "server_urls": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Optional list of unique declared server base URLs."
+    }
+  }
+}

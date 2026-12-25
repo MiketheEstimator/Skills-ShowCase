@@ -13,5 +13,5 @@ Validate required keys, enum constraints, regex patterns, and security scheme re
 
 ## Deliver
 
-Return a `json-schema` or `openapi` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_SCHEMA_COMPLIANCE` pass.
+Return a `json-schema` or `openapi` artifact only after the [JSON Schema contract](../../schemas/json_schema.schema.json), [OpenAPI contract](../../schemas/openapi.schema.json), and `QA_GATE_SCHEMA_COMPLIANCE` pass.
 On `ERR_SCHEMA_001` stop. Validate against schema and remove non-contract fields.

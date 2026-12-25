@@ -17,6 +17,7 @@ DEFAULT_SCHEMAS_DIR = ROOT / "schemas"
 ARTIFACT_SCHEMA_MAP = {
     "bash": "code.schema.json",
     "compose": "container.schema.json",
+    "correction-log": "correction_log.schema.json",
     "csv": "csv.schema.json",
     "docker": "container.schema.json",
     "docx": "docx.schema.json",
@@ -28,11 +29,13 @@ ARTIFACT_SCHEMA_MAP = {
     "jpeg": "media.schema.json",
     "jpg": "media.schema.json",
     "json": "json.schema.json",
+    "json-schema": "json_schema.schema.json",
     "markdown": "markdown.schema.json",
     "md": "markdown.schema.json",
     "mermaid": "diagram.schema.json",
     "mmd": "diagram.schema.json",
     "mp4": "media.schema.json",
+    "openapi": "openapi.schema.json",
     "pdf": "pdf.schema.json",
     "plantuml": "diagram.schema.json",
     "png": "media.schema.json",
@@ -41,17 +44,23 @@ ARTIFACT_SCHEMA_MAP = {
     "puml": "diagram.schema.json",
     "py": "code.schema.json",
     "python": "code.schema.json",
+    "qa-gate": "qa_gate.schema.json",
     "scenario-model": "scenario_model.schema.json",
+    "session-state": "session_state.schema.json",
     "sh": "code.schema.json",
+    "skill-template": "skill_template.schema.json",
     "specification": "specification.schema.json",
     "sql": "database.schema.json",
     "sqlite": "database.schema.json",
     "svg": "media.schema.json",
     "toml": "config.schema.json",
+    "validation-report": "validation_report.schema.json",
     "webm": "media.schema.json",
     "xlsx": "xlsx.schema.json",
+    "xml": "xml.schema.json",
     "yaml": "config.schema.json",
     "yml": "config.schema.json",
+    "zip": "archive.schema.json",
 }
 
 # fromisoformat also accepts dates, naive times and offsets such as +01:60.
@@ -142,7 +151,10 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
     ):
         errors.append(f"{path}: expected const {schema['const']!r}, got {instance!r}")
 
-    if "enum" in schema and instance not in schema["enum"]:
+    if "enum" in schema and not any(
+        instance == opt and isinstance(instance, bool) == isinstance(opt, bool)
+        for opt in schema["enum"]
+    ):
         errors.append(f"{path}: value {instance!r} is not in enum {schema['enum']!r}")
 
     if isinstance(instance, str):

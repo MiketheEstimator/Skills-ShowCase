@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory</title>
   <meta name="description" content="Interactive research observatory and 5-node cost-budget simulator for Swarmite Experiment 002 exact Bayesian adaptive causal discovery across 122 queued experiments." />
+  <meta name="theme-color" content="#f7f4ee" />
   <meta property="og:title" content="SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory" />
   <meta property="og:description" content="Explore 122 queued experiments, matched cost-budget benchmarks, S-series diagnostics, and a simplified interactive 5-node simulator." />
   <meta property="og:type" content="website" />
@@ -1766,11 +1767,23 @@
         let trSvg = `<svg viewBox="0 0 ${TW} ${TH}" role="img" aria-label="Edge F1 and normalized entropy over intervention cost">`;
         trSvg += `<text x="${padL}" y="16" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="#0c6255">— Edge F1</text>`;
         trSvg += `<text x="${padL + 100}" y="16" font-size="10.5" font-family="ui-monospace, monospace" font-weight="700" fill="#a43620">-- Norm. Entropy</text>`;
+        [1, 0.5, 0].forEach((tick) => {
+          const yTick = padT + (1 - tick) * plotH;
+          if (tick === 0.5 || tick === 1) {
+            trSvg += `<line x1="${padL}" y1="${yTick.toFixed(1)}" x2="${padL + plotW}" y2="${yTick.toFixed(1)}" stroke="#e3ddd2" stroke-dasharray="3 3" />`;
+          }
+          trSvg += `<text x="${padL - 7}" y="${(yTick + 3.5).toFixed(1)}" font-size="9.5" font-family="ui-monospace, monospace" fill="#4a5565" text-anchor="end">${tick.toFixed(1)}</text>`;
+        });
+        [0, sim.budget / 2, sim.budget].forEach((costTick, idx) => {
+          const xTick = padL + (costTick / sim.budget) * plotW;
+          const anchor = idx === 0 ? "start" : idx === 2 ? "end" : "middle";
+          trSvg += `<text x="${xTick.toFixed(1)}" y="${(padT + plotH + 12).toFixed(1)}" font-size="9.5" font-family="ui-monospace, monospace" fill="#4a5565" text-anchor="${anchor}">${costTick.toFixed(idx === 1 ? 1 : 0)}</text>`;
+        });
         trSvg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#b7ae9e" />`;
         trSvg += `<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#b7ae9e" />`;
         trSvg += `<polyline fill="none" stroke="#0c6255" stroke-width="2.5" points="${ptsF1}" />`;
         trSvg += `<polyline fill="none" stroke="#a43620" stroke-width="2" stroke-dasharray="4 3" points="${ptsH}" />`;
-        trSvg += `<text x="${padL + plotW / 2}" y="${TH - 6}" font-size="10.5" font-family="ui-monospace, monospace" fill="#4a5565" text-anchor="middle">Cost Spent (budget = ${sim.budget.toFixed(1)})</text>`;
+        trSvg += `<text x="${padL + plotW / 2}" y="${TH - 2}" font-size="10.5" font-family="ui-monospace, monospace" fill="#4a5565" text-anchor="middle">Cost Spent (budget = ${sim.budget.toFixed(1)})</text>`;
         trSvg += `</svg>`;
         document.getElementById("simTraceSvg").innerHTML = trSvg;
 
@@ -1993,14 +2006,16 @@
           renderAtlas();
         });
 
+        const atlasSection = document.getElementById("atlas");
         document.addEventListener("keydown", (e) => {
           if (e.altKey || e.ctrlKey || e.metaKey) return;
           const active = document.activeElement;
-          const isEditing = active && (active.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(active.tagName || ""));
+          const tag = active && active.tagName ? active.tagName : "";
+          const isEditing = active && (active.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(tag));
           if (e.key === "/" && active !== searchEl && !isEditing) {
             e.preventDefault();
             searchEl.focus();
-          } else if (e.key === "Escape") {
+          } else if (e.key === "Escape" && (!active || atlasSection.contains(active)) && tag !== "SELECT") {
             const hasActiveFilter = Boolean(state.searchQuery) || state.epochFilter !== "all" || state.statusFilter !== "all";
             if (hasActiveFilter) resetFilters();
           }
@@ -2043,7 +2058,7 @@
           link.href = url;
           link.download = `swarmite-exp002-seed-${state.sim.seed}-${state.sim.policy}.json`;
           link.click();
-          URL.revokeObjectURL(url);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
       }
 

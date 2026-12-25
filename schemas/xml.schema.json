@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/xml.schema.json",
+  "title": "XML Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "encoding",
+    "root_element",
+    "well_formed"
+  ],
+  "properties": {
+    "artifact_type": { "const": "xml" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.xml$" },
+    "mime_type": { "type": "string", "enum": ["application/xml", "text/xml"] },
+    "encoding": { "const": "UTF-8" },
+    "root_element": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]*$" },
+    "well_formed": { "type": "boolean", "const": true },
+    "schema_validated": { "type": "boolean", "default": false },
+    "namespace_uri": { "type": "string", "minLength": 1 },
+    "element_count": { "type": "integer", "minimum": 1 }
+  }
+}

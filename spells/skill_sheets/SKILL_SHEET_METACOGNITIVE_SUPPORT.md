@@ -13,5 +13,5 @@ Confirm unresolved constraints and correction history are explicitly linked to v
 
 ## Deliver
 
-Return a `session-state` or `correction-log` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_METACOGNITIVE_STATE` pass.
+Return a `session-state` or `correction-log` artifact only after the [session state contract](../../schemas/session_state.schema.json), [correction log contract](../../schemas/correction_log.schema.json), and `QA_GATE_METACOGNITIVE_STATE` pass.
 On `ERR_META_001` stop. Rehydrate active registers and record explicit verification status before synthesis.

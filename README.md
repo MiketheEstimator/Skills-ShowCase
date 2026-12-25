@@ -19,6 +19,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | [Skill atlas](index.html#skill-atlas) | Choose a rule, skill or quality gate. Search for a file format. | Highlight the linked path and download its references. The atlas exports a map of the registry. |
 | [Causal discovery](experiments/swarmite-exp001/index.html) | Compare policies on the same seeded worlds. | See recovered, missed and spurious edges alongside the archived pilot results. |
 | [Research observatory](experiments/swarmite-exp002/index.html) | Follow a protocol to its recorded result or try the five-node simulator. | Compare experiments under a fixed intervention budget. The browser simulator is a simplified teaching model. |
+| [Skill authoring studio](labs/skill-author.html) | Load a starter preset and edit its contract fields or test local repo files. | Validate naming, category, sheet, and policy rules live, then export playbook, execution sheet, registry, and router snippets. |
 
 The three interactive labs use synthetic examples. The rail model illustrates trade-offs and cannot certify a design. The research archive preserves negative and inconclusive findings. Read each experiment's protocol before interpreting the results.
 
@@ -39,13 +40,14 @@ python3 scripts/route_intent.py --list-routes
 python3 scripts/route_intent.py --prompt "Convert CSV to JSON" --emit-envelope --json
 python3 scripts/route_intent.py --prompt "Verify a claim" --json
 python3 scripts/validate_artifact.py evidence-review.json --strict-registry --json
+python3 scripts/audit_showcase.py --strict
 ```
 
-For the last command, supply the path to a JSON file exported by the evidence lab. A route scaffold has status `warn` and no completed gates. A validation result identifies the schemas it checked. An untyped payload receives only an envelope check in the CLI. Passing `--strict-registry` (and the web validator) also checks registry membership and `INTEGRITY_POLICY.md` compliance, and the web validator requires a typed payload for a passing release.
+For the fourth command, supply the path to a JSON file exported by the evidence lab. A route scaffold has status `warn` and no completed gates. A validation result identifies the schemas it checked. An untyped payload receives only an envelope check in the CLI. Passing `--strict-registry` (and the web validator) also checks registry membership and `INTEGRITY_POLICY.md` compliance, and the web validator requires a typed payload for a passing release. The audit command checks public-facing link integrity, owner-handle and repository-URL hygiene, queue artifact paths, and cross-contract coverage metrics.
 
 ## Extend the skillpack
 
-- Start with [BOOTSTRAP.md](BOOTSTRAP.md), the [manifest](skillpack_manifest.json) and the [category map](CATEGORY_MAP.md). Copy the [skill template](SKILL_TEMPLATE.md) and write a playbook in `spells/playbooks/`.
+- Start with [BOOTSTRAP.md](BOOTSTRAP.md), the [manifest](skillpack_manifest.json) and the [category map](CATEGORY_MAP.md). Copy the [skill template](SKILL_TEMPLATE.md) (or draft contracts in the [skill authoring studio](labs/skill-author.html)) and write a playbook in `spells/playbooks/`.
 - Register the skill in `skill_registry.json` and mirror its skill list in `spells/skill_cards.json`. Update `maps/router_rules.json`, `ontology/qa_gates.json` and `spells/skill_sheets/index.json`. Match both the playbook path and category when adding a sheet.
 - Add [schema contracts](schemas/README.md), the payload mapping in `scripts/validate_artifact.py` and aliases in `scripts/route_intent.py`. For a new interactive lab, also update `LABS` in `scripts/sync_showcase.py` and the project library in `index.html`.
 - Refresh the offline bundles, then run the checks below. Install Node.js 18+ to include the browser model tests. No npm packages are required.
@@ -56,6 +58,7 @@ python3 scripts/sync_showcase.py --check
 python3 scripts/validate_integrity.py
 python3 scripts/validate_referential_integrity.py
 python3 scripts/validate_skillpack.py
+python3 scripts/audit_showcase.py --strict
 python3 -m unittest discover -s tests -v
 ```
 

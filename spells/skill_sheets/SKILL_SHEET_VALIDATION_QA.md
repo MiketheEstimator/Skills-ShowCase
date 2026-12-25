@@ -13,5 +13,5 @@ Record every failed rule with its error code, confirm forbidden contamination te
 
 ## Deliver
 
-Return a `validation-report` or `qa-gate` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_SHOWCASE_CONTAMINATION` pass.
+Return a `validation-report` or `qa-gate` artifact only after the [QA gate contract](../../schemas/qa_gate.schema.json), [envelope contract](../../schemas/artifact_envelope.schema.json), and `QA_GATE_SHOWCASE_CONTAMINATION` pass.
 On `ERR_POLICY_001` stop. Replace contaminated language with domain-neutral showcase framing.
