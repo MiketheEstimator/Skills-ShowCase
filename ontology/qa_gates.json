@@ -125,6 +125,13 @@
         "description": "A scenario lacks a baseline, units or a reproducible calculation.",
         "resolution": "Specify model assumptions and units, then recompute both scenarios using the same definitions."
       }
+    ],
+    "QA_GATE_DATABASE_INTEGRITY": [
+      {
+        "error_code": "ERR_DB_001",
+        "description": "SQL script or SQLite database omitted foreign key enforcement, transaction safety, parameterization, or integrity verification.",
+        "resolution": "Enable foreign keys, wrap schema migrations in a transaction, parameterize queries, verify indexes, and run integrity checks."
+      }
     ]
   }
 }

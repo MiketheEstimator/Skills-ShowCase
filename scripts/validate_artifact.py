@@ -44,6 +44,8 @@ ARTIFACT_SCHEMA_MAP = {
     "scenario-model": "scenario_model.schema.json",
     "sh": "code.schema.json",
     "specification": "specification.schema.json",
+    "sql": "database.schema.json",
+    "sqlite": "database.schema.json",
     "svg": "media.schema.json",
     "toml": "config.schema.json",
     "webm": "media.schema.json",

@@ -103,7 +103,7 @@
       const button = list[index];
       if (!button) return;
       list.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-      change(button.textContent, index);
+      change((button.textContent || '').trim(), index);
       if (focus) moveFocus(list, index);
     };
     list.forEach((button, i) => {
@@ -118,9 +118,13 @@
     const badge = select('.library-head h2 span');
     if (badge) badge.textContent = String(shown);
     if (liveStatus) {
-      liveStatus.textContent = index === 0
-        ? 'Showing all ' + shown + ' projects'
-        : 'Showing ' + shown + ' of ' + projects.length + ' projects in ' + label;
+      if (index === 0) {
+        liveStatus.textContent = 'Showing all ' + shown + ' projects';
+      } else if (shown === 0) {
+        liveStatus.textContent = 'No projects match ' + label;
+      } else {
+        liveStatus.textContent = 'Showing ' + shown + ' of ' + projects.length + ' projects in ' + label;
+      }
     }
   });
 

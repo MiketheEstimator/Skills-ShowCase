@@ -320,6 +320,18 @@
         "scenario-model"
       ],
       "qa_gate_id": "QA_GATE_SCENARIO_MODEL"
+    },
+    {
+      "skill_id": "SKILL_DATA_SQL",
+      "canonical_name": "SQL and SQLite Workflow",
+      "category": "data_serialization",
+      "description": "Author relational SQL schemas and offline SQLite databases with foreign key constraints, indexes, transactions and parameterized access.",
+      "playbook_ref": "./spells/playbooks/SKILL_DATABASE_SQLITE_GENERAL.md",
+      "artifact_types": [
+        "sql",
+        "sqlite"
+      ],
+      "qa_gate_id": "QA_GATE_DATABASE_INTEGRITY"
     }
   ]
 }

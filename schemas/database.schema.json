@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/database.schema.json",
+  "title": "Database SQL Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "dialect",
+    "table_count",
+    "foreign_keys_enabled",
+    "parameterized_queries_only",
+    "integrity_check_passed"
+  ],
+  "properties": {
+    "artifact_type": { "type": "string", "enum": ["sql", "sqlite"] },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.(sql|sqlite|db)$" },
+    "mime_type": {
+      "type": "string",
+      "enum": ["application/sql", "application/vnd.sqlite3", "text/plain"]
+    },
+    "dialect": {
+      "type": "string",
+      "enum": ["sqlite", "postgresql", "ansi-sql"]
+    },
+    "table_count": { "type": "integer", "minimum": 1 },
+    "foreign_keys_enabled": { "type": "boolean", "const": true },
+    "parameterized_queries_only": { "type": "boolean", "const": true },
+    "integrity_check_passed": { "type": "boolean", "const": true },
+    "wal_mode": { "type": "boolean" },
+    "migration_transactional": { "type": "boolean" },
+    "indexes_verified": { "type": "boolean" },
+    "seed_row_count": { "type": "integer", "minimum": 0 },
+    "checksum_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+  }
+}

@@ -8,6 +8,7 @@
   <meta property="og:title" content="SWARMITE EXP-002 — Exact Bayesian Causal Discovery Observatory" />
   <meta property="og:description" content="Explore 122 queued experiments, matched cost-budget benchmarks, S-series diagnostics, and a simplified interactive 5-node simulator." />
   <meta property="og:type" content="website" />
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml" />
   <style>
     :root {
       --paper: #f7f4ee;
@@ -808,6 +809,36 @@
         scroll-behavior: auto !important;
         transition-duration: 0.001ms !important;
         animation-duration: 0.001ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .card, .kpi-card, .controls-bar, .btn, .chip-btn, .tab-btn, .finding-item, .atlas-row {
+        border: 1px solid CanvasText;
+      }
+      .tab-btn[aria-selected="true"], .chip-btn[aria-pressed="true"], .btn-primary {
+        outline: 2px solid Highlight;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+      }
+      .skip-link, .topbar, .controls-bar, .sim-controls, #resetFilters, #toggleFindings {
+        display: none !important;
+      }
+      .card, .kpi-card, .finding-item, .atlas-row {
+        background: #fff;
+        color: #111;
+        box-shadow: none;
+        border-color: #999;
+        break-inside: avoid;
+      }
+      a {
+        color: #111;
+        text-decoration: underline;
       }
     }
   </style>
@@ -1906,6 +1937,7 @@
         tabs.forEach((tab, idx) => {
           tab.addEventListener("click", () => activateTab(tab));
           tab.addEventListener("keydown", (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
               e.preventDefault();
               const next = e.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
@@ -1962,11 +1994,15 @@
         });
 
         document.addEventListener("keydown", (e) => {
-          if (e.key === "/" && document.activeElement !== searchEl && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          const active = document.activeElement;
+          const isEditing = active && (active.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(active.tagName || ""));
+          if (e.key === "/" && active !== searchEl && !isEditing) {
             e.preventDefault();
             searchEl.focus();
           } else if (e.key === "Escape") {
-            resetFilters();
+            const hasActiveFilter = Boolean(state.searchQuery) || state.epochFilter !== "all" || state.statusFilter !== "all";
+            if (hasActiveFilter) resetFilters();
           }
         });
 
