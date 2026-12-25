@@ -305,6 +305,7 @@ const ctx = {
   policyTerms,
   qaChecks: qaGates.qa_checks,
   routingNodes: router.routing_table.map(n => n.node),
+  routingTable: router.routing_table,
   existingSkillIds: registry.skills.map(s => s.skill_id),
   existingSheetIds: sheetsIndex.skill_sheets.map(s => s.sheet_id),
 };
@@ -315,6 +316,19 @@ for (const [key, preset] of Object.entries(author.PRESETS)) {
   assert.equal(bundle.validation.valid, true, `Preset ${key} failed: ${JSON.stringify(bundle.validation.errors)}`);
   assert.equal(bundle.validation.policyLoaded, true);
   assert.equal(bundle.validation.policyViolations.length, 0);
+  const existingNode = router.routing_table.find(n => n.node === preset.router_node);
+  if (existingNode) {
+    for (const sid of existingNode.target_skill_ids) {
+      assert(bundle.entries.routerNodeEntry.target_skill_ids.includes(sid), `Preset ${key} dropped existing target ${sid}`);
+    }
+    assert(bundle.entries.routerNodeEntry.target_skill_ids.includes(preset.skill_id));
+    for (const trigger of existingNode.intent_triggers) {
+      assert(bundle.entries.routerNodeEntry.intent_triggers.includes(trigger), `Preset ${key} dropped trigger ${trigger}`);
+    }
+    assert.equal(bundle.entries.routerNodeEntry.playbook_ref, existingNode.playbook_ref);
+    assert.equal(bundle.entries.routerNodeEntry.confidence_threshold, existingNode.confidence_threshold);
+    assert(bundle.tabs.router.path.includes('merged replacement'));
+  }
   assert(fs.existsSync(path.join('spells/playbooks', preset.playbook_filename)), `Missing preset playbook ${preset.playbook_filename}`);
   assert(fs.existsSync(path.join('schemas', preset.schema_filename)), `Missing preset schema ${preset.schema_filename}`);
   for (const section of ['## Metadata', '## Intent Profile', '## Execution Contract', '## Failure Policy']) {
@@ -345,6 +359,17 @@ assert(badRes.fieldErrors.focus_code);
 assert(badRes.fieldErrors.confidence_threshold);
 assert(badRes.fieldErrors.policy);
 assert(badRes.policyViolations.length >= 2);
+
+const badSchemaPolicy = author.validateDraft(
+  { ...author.PRESETS.sqlite, schema_filename: `${policyTerms.forbidden[1]}.schema.json` },
+  ctx
+);
+assert.equal(badSchemaPolicy.valid, false);
+assert(badSchemaPolicy.fieldErrors.policy);
+assert(badSchemaPolicy.policyViolations.includes(policyTerms.forbidden[1]));
+
+const noTableRes = author.validateDraft(author.PRESETS.sqlite, { ...ctx, routingTable: [] });
+assert(noTableRes.warnings.some(w => w.includes('load maps/router_rules.json')));
 
 console.log(JSON.stringify(generated));
 """

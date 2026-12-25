@@ -224,10 +224,13 @@
       warnings.push(`QA gate ${qaGateId} is new — add its error code and resolution entry to ontology/qa_gates.json.`);
     }
 
+    const hasRoutingTable = Array.isArray(context.routingTable) && context.routingTable.some(n => n && n.node === routerNode);
     if (!/^[A-Z0-9_]+$/.test(routerNode)) {
       fieldErrors.router_node = 'Use uppercase snake case matching ^[A-Z0-9_]+$.';
     } else if (!existingNodes.has(routerNode)) {
       warnings.push(`Router node ${routerNode} is new — append the generated node object to maps/router_rules.json routing_table.`);
+    } else if (!hasRoutingTable) {
+      warnings.push(`Router node ${routerNode} exists — load maps/router_rules.json to export a merged replacement instead of a partial node.`);
     }
 
     if (!primaryIntents.length) {
@@ -249,6 +252,7 @@
       description,
       artifactTypes.join(' '),
       playbookFilename,
+      schemaFilename,
       sheetId,
       focusCode,
       qaGateId,
@@ -383,15 +387,28 @@
       focus_code: d.focus_code,
     };
 
-    const routerNodeEntry = {
-      node: d.router_node,
-      intent_triggers: d.primary_intents,
-      output_types: d.artifact_types,
-      transformation_types: d.transformation_types,
-      target_skill_ids: [d.skill_id],
-      playbook_ref: d.playbook_ref,
-      confidence_threshold: d.confidence_threshold,
-    };
+    const mergeUnique = (base, additions) => Array.from(new Set([...(Array.isArray(base) ? base : []), ...(Array.isArray(additions) ? additions : [])]));
+    const existingNode = Array.isArray(context.routingTable)
+      ? context.routingTable.find(n => n && n.node === d.router_node)
+      : null;
+    const routerNodeEntry = existingNode
+      ? {
+          ...existingNode,
+          node: d.router_node,
+          intent_triggers: mergeUnique(existingNode.intent_triggers, d.primary_intents),
+          output_types: mergeUnique(existingNode.output_types, d.artifact_types),
+          transformation_types: mergeUnique(existingNode.transformation_types, d.transformation_types),
+          target_skill_ids: mergeUnique(existingNode.target_skill_ids, [d.skill_id]),
+        }
+      : {
+          node: d.router_node,
+          intent_triggers: d.primary_intents,
+          output_types: d.artifact_types,
+          transformation_types: d.transformation_types,
+          target_skill_ids: [d.skill_id],
+          playbook_ref: d.playbook_ref,
+          confidence_threshold: d.confidence_threshold,
+        };
 
     const tabs = {
       playbook: {
@@ -425,7 +442,9 @@
       router: {
         filename: `${d.router_node.toLowerCase()}.router.json`,
         label: 'Router node JSON',
-        path: './maps/router_rules.json',
+        path: existingNode
+          ? './maps/router_rules.json (merged replacement)'
+          : './maps/router_rules.json (append new node)',
         mime: 'application/json',
         content: JSON.stringify(routerNodeEntry, null, 2) + '\n',
       },
@@ -503,6 +522,7 @@
       categories: [...DEFAULT_CATEGORIES],
       qaChecks: { ...DEFAULT_GATES },
       routingNodes: [...DEFAULT_ROUTING_NODES],
+      routingTable: [],
       existingSkillIds: [],
       existingSheetIds: [],
       policyTerms: null,
@@ -927,6 +947,7 @@
         return true;
       }
       if (Array.isArray(parsed.routing_table)) {
+        state.context.routingTable = parsed.routing_table;
         state.context.routingNodes = parsed.routing_table.map(n => n.node).filter(Boolean);
         return true;
       }
