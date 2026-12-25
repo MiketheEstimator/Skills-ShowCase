@@ -1335,11 +1335,16 @@
         const summary = summarizeRuns(rs);
         const delta = ROLES.reduce((s, r) => s + (weights[r] - startW[r]), 0) / ROLES.length;
 
+        const sameInitialWeights = Boolean(
+          lastResults && lastResults.config && lastResults.config.initial_weights
+          && ROLES.every((r) => lastResults.config.initial_weights[r] === startW[r])
+        );
         const sameComparisonConfig = lastResults && lastResults.comparison && lastResults.config
           && lastResults.config.worlds === cfg.worlds
           && lastResults.config.budget === cfg.budget
           && lastResults.config.variables === cfg.variables
-          && lastResults.config.seed === cfg.seed;
+          && lastResults.config.seed === cfg.seed
+          && sameInitialWeights;
 
         lastResults = {
           timestamp: new Date().toISOString(),

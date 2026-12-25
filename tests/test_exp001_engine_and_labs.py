@@ -370,5 +370,12 @@ assert.equal(prevented, false);
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
+    def test_exp001_comparison_invalidated_when_initial_weights_change(self) -> None:
+        html = (ROOT / "experiments/swarmite-exp001/index.html").read_text(encoding="utf-8")
+        self.assertIn("sameInitialWeights", html)
+        self.assertIn("lastResults.config.initial_weights[r] === startW[r]", html)
+        self.assertIn("&& sameInitialWeights;", html)
+
+
 if __name__ == "__main__":
     unittest.main()
