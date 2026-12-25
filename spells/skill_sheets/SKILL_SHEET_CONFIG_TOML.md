@@ -1,21 +1,17 @@
-# SKILL_SHEET_CONFIG_TOML
+# Config Toml
 
-## Track
-data_serialization
+`SKILL_SHEET_CONFIG_TOML` · `DATA-STRUCT-005` · `data_serialization`
 
-## Intent
-Reusable showcase workflow for validated TOML configuration artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_CONFIG_TOML_VALIDATE.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [TOML configuration playbook](../playbooks/SKILL_CONFIG_TOML_VALIDATE.md).
+Use explicit table headers, lowercase booleans, unambiguous string quoting, and ISO-8601 date/time literals for package or build metadata.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`DATA-STRUCT-005`
+Parse with a strict TOML parser (such as Python `tomllib`), reject duplicate keys or redeclared tables, and confirm required fields are present.
+
+## Deliver
+
+Return a `toml` artifact only after the [payload contract](../../schemas/config.schema.json) and `QA_GATE_SCHEMA_COMPLIANCE` pass.
+On `ERR_SCHEMA_001` stop. Validate against schema and remove non-contract fields.

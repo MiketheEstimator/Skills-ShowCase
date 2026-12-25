@@ -1,21 +1,17 @@
-# SKILL_SHEET_CODE_DOCKER
+# Code Docker
 
-## Track
-code_generation
+`SKILL_SHEET_CODE_DOCKER` · `CODE-PIPE-003` · `code_generation`
 
-## Intent
-Reusable showcase workflow for code generation artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_CODE_DOCKER_PACKAGE.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Container packaging playbook](../playbooks/SKILL_CODE_DOCKER_PACKAGE.md).
+Pin base image tags, disable interactive package prompts, use multi-stage builds where practical, set a non-root runtime user, and include clean metadata labels.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`CODE-PIPE-003`
+Verify COPY paths and health checks, remove temporary caches and secret values from layers, and confirm reproducible build and entrypoint definitions.
+
+## Deliver
+
+Return a `docker` or `compose` artifact only after the [payload contract](../../schemas/container.schema.json) and `QA_GATE_CODE_QUALITY` pass.
+On `ERR_CODE_001` stop. Run syntax checks and remove placeholder tokens.

@@ -1,21 +1,17 @@
-# SKILL_SHEET_TRANSFORM_XML
+# Transform Xml
 
-## Track
-transformation_pipelines
+`SKILL_SHEET_TRANSFORM_XML` · `TRANSFORM-002` · `transformation_pipelines`
 
-## Intent
-Reusable showcase workflow for transformation pipelines artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_STRUCTURED_XML_EXPORT.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [XML transformation playbook](../playbooks/SKILL_STRUCTURED_XML_EXPORT.md).
+Write an explicit XML declaration with UTF-8 encoding, declare namespaces cleanly, escape reserved characters, and serialize with consistent indentation.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`TRANSFORM-002`
+Re-parse with a strict XML parser to confirm well-formedness, verify namespace prefixes and element counts, and record checksum or structural parity.
+
+## Deliver
+
+Return a `xml` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_TRANSFORMATION_INTEGRITY` pass.
+On `ERR_TRANSFORM_001` stop. Verify source-to-target schema mapping, UTF-8 encoding, and output checksums.

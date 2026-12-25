@@ -1,21 +1,17 @@
-# SKILL_SHEET_SCHEMA_JSON
+# Schema Json
 
-## Track
-schema_design
+`SKILL_SHEET_SCHEMA_JSON` · `SCHEMA-PIPE-002` · `schema_design`
 
-## Intent
-Reusable showcase workflow for schema design artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [JSON Schema validation playbook](../playbooks/SKILL_VALIDATED_JSON_EXPORT.md).
+Model explicit property types, required fields, bounds (`minLength`, `minimum`, `minItems`), and closed objects so invalid payloads fail deterministically.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`SCHEMA-PIPE-002`
+Exercise positive and negative test instances, confirm integer/number and boolean distinctions, and verify error paths pinpoint offending fields.
+
+## Deliver
+
+Return a `json` artifact only after the [payload contract](../../schemas/json.schema.json) and `QA_GATE_SCHEMA_COMPLIANCE` pass.
+On `ERR_SCHEMA_001` stop. Validate against schema and remove non-contract fields.
