@@ -41,15 +41,19 @@ ARTIFACT_SCHEMA_MAP = {
     "puml": "diagram.schema.json",
     "py": "code.schema.json",
     "python": "code.schema.json",
+    "qa-gate": "validation_report.schema.json",
     "scenario-model": "scenario_model.schema.json",
     "sh": "code.schema.json",
     "specification": "specification.schema.json",
     "svg": "media.schema.json",
     "toml": "config.schema.json",
+    "validation-report": "validation_report.schema.json",
     "webm": "media.schema.json",
     "xlsx": "xlsx.schema.json",
+    "xml": "xml.schema.json",
     "yaml": "config.schema.json",
     "yml": "config.schema.json",
+    "zip": "archive.schema.json",
 }
 
 # fromisoformat also accepts dates, naive times and offsets such as +01:60.
