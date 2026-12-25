@@ -358,5 +358,13 @@ assert.equal(liveStatus.textContent, 'No projects match EmptyGroup');
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
+    def test_database_js_uses_lexical_contracts_and_fails_closed(self) -> None:
+        js = (ROOT / "labs/database.js").read_text(encoding="utf-8")
+        self.assertIn("function validateContract(envelope)", js)
+        self.assertIn("typeof Contracts === 'object'", js)
+        self.assertIn("Contract validator unavailable.", js)
+        self.assertNotIn("window.Contracts.validate(envelope, bundle) : []", js)
+
+
 if __name__ == "__main__":
     unittest.main()
