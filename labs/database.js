@@ -888,6 +888,15 @@ if __name__ == "__main__":
       });
     }
 
+    function validateContract(envelope) {
+      const validator = (typeof Contracts === 'object' && Contracts && typeof Contracts.validate === 'function')
+        ? Contracts
+        : (typeof window !== 'undefined' && window.Contracts && typeof window.Contracts.validate === 'function'
+            ? window.Contracts
+            : null);
+      return validator ? validator.validate(envelope, bundle) : ['Contract validator unavailable.'];
+    }
+
     function render() {
       const analysis = analyzeSql(state.sql, { dialect: state.dialect });
       const payload = buildMetadataPayload(analysis, {
@@ -897,7 +906,7 @@ if __name__ == "__main__":
         checksumSha256: state.checksum
       });
       const envelope = buildEnvelope(payload, analysis, bundle.version);
-      const schemaErrors = window.Contracts ? window.Contracts.validate(envelope, bundle) : [];
+      const schemaErrors = validateContract(envelope);
 
       gateBanner.className = `notice gate-banner${analysis.passedRequired && !schemaErrors.length ? '' : ' fail'}`;
       gateBanner.textContent = '';
@@ -997,7 +1006,7 @@ if __name__ == "__main__":
         checksumSha256: state.checksum
       });
       const envelope = buildEnvelope(payload, analysis, bundle.version);
-      const errors = window.Contracts ? window.Contracts.validate(envelope, bundle) : [];
+      const errors = validateContract(envelope);
       if (!analysis.passedRequired || errors.length) {
         announce(`Export blocked. ${errors[0] || 'ERR_DB_001: Required checks failed.'}`);
         return;
