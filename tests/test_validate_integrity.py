@@ -303,6 +303,48 @@ class TestValidateIntegrity(unittest.TestCase):
             self.assertTrue(any("invalid regex pattern '[unclosed'" in e for e in errors))
             self.assertTrue(any("invalid patternProperties regex '(unclosed'" in e for e in errors))
 
+    def test_ignores_instance_valued_pattern_fields_in_schemas(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_minimal_repo(root)
+            (root / "schemas" / "instance_data.schema.json").write_text(
+                json.dumps(
+                    {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "title": "InstanceData",
+                        "type": "object",
+                        "default": {"pattern": "["},
+                        "examples": [{"pattern": "("}],
+                        "const": {"pattern": "["},
+                        "enum": [{"pattern": "["}],
+                        "properties": {
+                            "valid_nested": {
+                                "type": "object",
+                                "default": {"patternProperties": {"[": {}}},
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(vi.validate_integrity(root), [])
+
+            (root / "schemas" / "bad_defs.schema.json").write_text(
+                json.dumps(
+                    {
+                        "$schema": "https://json-schema.org/draft/2020-12/schema",
+                        "title": "BadDefs",
+                        "type": "object",
+                        "$defs": {"token": {"type": "string", "pattern": "[bad"}},
+                        "allOf": [{"items": {"type": "string", "pattern": "(oops"}}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            errors = vi.validate_integrity(root)
+            self.assertTrue(any("invalid regex pattern '[bad'" in e for e in errors))
+            self.assertTrue(any("invalid regex pattern '(oops'" in e for e in errors))
+
     def test_scans_nested_assets_for_forbidden_terms(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

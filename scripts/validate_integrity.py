@@ -198,28 +198,60 @@ def validate_skill_sheets(errors: list[str], root: Path = ROOT) -> None:
                 )
 
 
+SCHEMA_DICT_KEYWORDS = ("properties", "dependentSchemas", "definitions", "$defs")
+SCHEMA_SINGLE_KEYWORDS = (
+    "additionalProperties",
+    "additionalItems",
+    "contains",
+    "propertyNames",
+    "not",
+    "if",
+    "then",
+    "else",
+    "unevaluatedProperties",
+    "unevaluatedItems",
+    "contentSchema",
+)
+SCHEMA_LIST_KEYWORDS = ("allOf", "anyOf", "oneOf", "prefixItems")
+
+
 def _validate_schema_patterns(node: object, label: str, errors: list[str]) -> None:
-    if isinstance(node, dict):
-        pattern = node.get("pattern")
-        if isinstance(pattern, str):
+    if not isinstance(node, dict):
+        return
+    pattern = node.get("pattern")
+    if isinstance(pattern, str):
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            errors.append(f"{label}: invalid regex pattern {pattern!r} ({exc})")
+    pattern_props = node.get("patternProperties")
+    if isinstance(pattern_props, dict):
+        for key, sub in pattern_props.items():
             try:
-                re.compile(pattern)
+                re.compile(key)
             except re.error as exc:
-                errors.append(f"{label}: invalid regex pattern {pattern!r} ({exc})")
-        pattern_props = node.get("patternProperties")
-        if isinstance(pattern_props, dict):
-            for key, sub in pattern_props.items():
-                try:
-                    re.compile(key)
-                except re.error as exc:
-                    errors.append(f"{label}: invalid patternProperties regex {key!r} ({exc})")
-                _validate_schema_patterns(sub, f"{label}.patternProperties[{key}]", errors)
-        for key, value in node.items():
-            if key != "patternProperties":
-                _validate_schema_patterns(value, f"{label}.{key}", errors)
-    elif isinstance(node, list):
-        for idx, item in enumerate(node):
-            _validate_schema_patterns(item, f"{label}[{idx}]", errors)
+                errors.append(f"{label}: invalid patternProperties regex {key!r} ({exc})")
+            _validate_schema_patterns(sub, f"{label}.patternProperties[{key}]", errors)
+    for key in SCHEMA_DICT_KEYWORDS:
+        sub_map = node.get(key)
+        if isinstance(sub_map, dict):
+            for prop_name, sub_schema in sub_map.items():
+                _validate_schema_patterns(sub_schema, f"{label}.{key}.{prop_name}", errors)
+    for key in SCHEMA_SINGLE_KEYWORDS:
+        sub_schema = node.get(key)
+        if isinstance(sub_schema, dict):
+            _validate_schema_patterns(sub_schema, f"{label}.{key}", errors)
+    items = node.get("items")
+    if isinstance(items, dict):
+        _validate_schema_patterns(items, f"{label}.items", errors)
+    elif isinstance(items, list):
+        for idx, sub_schema in enumerate(items):
+            _validate_schema_patterns(sub_schema, f"{label}.items[{idx}]", errors)
+    for key in SCHEMA_LIST_KEYWORDS:
+        sub_list = node.get(key)
+        if isinstance(sub_list, list):
+            for idx, sub_schema in enumerate(sub_list):
+                _validate_schema_patterns(sub_schema, f"{label}.{key}[{idx}]", errors)
 
 
 def validate_schemas(errors: list[str], root: Path = ROOT) -> None:
