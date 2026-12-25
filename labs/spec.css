@@ -40,6 +40,35 @@
 #spec li { padding-left: 5px }
 #spec li::marker { color: var(--accent); font: 12px var(--mono) }
 #spec .preview > .actions { margin-top: auto }
+#spec .spec-md-preview {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+}
+#spec .spec-md-preview summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 560;
+}
+#spec .spec-md-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+#spec .spec-md-preview pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  background: #0c1015;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 280px;
+  font: 12.5px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 800px) {
   #spec #preview-link { display: inline }
 }

@@ -6,12 +6,12 @@ The [artifact envelope](artifact_envelope.schema.json) describes the producing s
 | --- | --- |
 | Interactive labs | [evidence review](evidence_review.schema.json), [specification](specification.schema.json), [scenario comparison](scenario_model.schema.json) |
 | Documents | [DOCX](docx.schema.json), [PDF](pdf.schema.json), [Markdown](markdown.schema.json), [HTML](html.schema.json) |
-| Structured records | [JSON](json.schema.json), [CSV](csv.schema.json), [XLSX](xlsx.schema.json), [config (YAML/TOML/INI)](config.schema.json) |
+| Structured records | [JSON](json.schema.json), [CSV](csv.schema.json), [XLSX](xlsx.schema.json), [XML](xml.schema.json), [config (YAML/TOML/INI)](config.schema.json) |
 | Visual outputs | [slides](pptx.schema.json), [diagrams](diagram.schema.json), [media (images, GIF, video)](media.schema.json) |
-| Programming | [code](code.schema.json), [containers](container.schema.json), [notebooks](notebook.schema.json), [prompt contracts](prompt_contract.schema.json) |
+| Programming | [code](code.schema.json), [containers](container.schema.json), [archives (ZIP)](archive.schema.json), [notebooks](notebook.schema.json), [prompt contracts](prompt_contract.schema.json) |
 | Design & authoring | [JSON Schema](json_schema.schema.json), [OpenAPI](openapi.schema.json), [skill template](skill_template.schema.json) |
 | Session & gates | [QA gate payload](qa_gate.schema.json), [session state](session_state.schema.json), [correction log](correction_log.schema.json) |
-| Governance | [registry](skill_registry.schema.json), [routing](router_rules.schema.json), [skill sheets](skill_sheets_index.schema.json), [QA gates](qa_gates.schema.json) |
+| Governance | [registry](skill_registry.schema.json), [routing](router_rules.schema.json), [skill sheets](skill_sheets_index.schema.json), [QA gates](qa_gates.schema.json), [validation reports](validation_report.schema.json) |
 
 The lab contracts contain the result of a simulation, review or compilation. Document, configuration, container, notebook and media contracts describe metadata. They do not inspect the binary file. The skill atlas download describes references and is outside the artifact contracts.
 

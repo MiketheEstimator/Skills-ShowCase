@@ -33,15 +33,21 @@ window.renderAtlas = function renderAtlas(data) {
     .map(id => byId.get(id)).filter(Boolean);
   const gateOrder = unique(ordered.map(skill => skill.qa_gate_id));
   const routesFor = skill => rules.filter(rule => rule.target_skill_ids.includes(skill.skill_id));
+  const sheetsFor = skill => sheets.filter(sheet => sheet.primary_playbook_ref === skill.playbook_ref);
   function matches(skill, query) {
     const terms = [
-      skill.skill_id, skill.canonical_name, skillName(skill), skill.category, skill.qa_gate_id,
-      gateName(skill.qa_gate_id), ...(checks[skill.qa_gate_id] || []).map(check => check.error_code),
+      skill.skill_id, skill.canonical_name, skillName(skill), skill.category, skill.description || '',
+      skill.qa_gate_id, gateName(skill.qa_gate_id),
+      ...(checks[skill.qa_gate_id] || []).flatMap(check => [check.error_code, check.description || '', check.resolution || '']),
       ...skill.artifact_types.flatMap(type => [type, ...(data.aliases?.[type] || [])]),
-      ...routesFor(skill).flatMap(rule => [ruleName(rule), rule.node])
+      ...routesFor(skill).flatMap(rule => [ruleName(rule), rule.node]),
+      ...sheetsFor(skill).flatMap(sheet => [sheet.sheet_id || '', sheet.focus_code || '', sheet.canonical_name || ''])
     ];
-    return terms.some(term => term.toLowerCase().includes(query));
+    return terms.some(term => String(term).toLowerCase().includes(query));
   }
+  const matchesRuleTrigger = (skill, query) => routesFor(skill).some(rule =>
+    (rule.intent_triggers || []).some(trigger => String(trigger).toLowerCase().includes(query))
+  );
 
   root.innerHTML = `
     <div class="atlas-tools">
@@ -49,7 +55,7 @@ window.renderAtlas = function renderAtlas(data) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
         </svg>
-        <input type="search" placeholder="Find a skill, format or gate" aria-label="Find a skill, format or gate" autocomplete="off">
+        <input type="search" placeholder="Find a skill, format, trigger or gate" aria-label="Find a skill, format, trigger or gate" autocomplete="off">
       </label>
       <span class="atlas-count" role="status"></span>
       <button type="button" class="atlas-export">
@@ -121,7 +127,8 @@ window.renderAtlas = function renderAtlas(data) {
 
   function rebuild() {
     const query = search.value.trim().toLowerCase();
-    const visible = ordered.filter(skill => !query || matches(skill, query));
+    const direct = ordered.filter(skill => !query || matches(skill, query));
+    const visible = !query || direct.length ? direct : ordered.filter(skill => matchesRuleTrigger(skill, query));
     $('.atlas-stage').hidden = !visible.length;
     $('.atlas-stage').classList.toggle('atlas-compact', visible.length < 9);
     $('.atlas-empty').hidden = !!visible.length;
@@ -268,7 +275,7 @@ window.renderAtlas = function renderAtlas(data) {
       rule ? ruleName(rule) : 'No assigned rule', skill.canonical_name, gateName(gate)
     ].join(' → ');
     const caption = (col, name) => element('span', null,
-      columns[col].active?.querySelector('.atlas-index').textContent + '  ' + name);
+      (columns[col].active?.querySelector('.atlas-index')?.textContent ?? '') + '  ' + name);
     $('.atlas-legend').replaceChildren(
       rule ? caption(0, ruleName(rule)) : element('span', null, 'No assigned rule'),
       caption(2, gateName(gate))
@@ -283,7 +290,7 @@ window.renderAtlas = function renderAtlas(data) {
   search.oninput = rebuild;
   search.onkeydown = event => {
     if (event.key === 'Enter' && !save.disabled) columns[1].active.focus();
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && search.value) {
       event.preventDefault();
       reset();
     }

@@ -52,10 +52,13 @@ ARTIFACT_SCHEMA_MAP = {
     "specification": "specification.schema.json",
     "svg": "media.schema.json",
     "toml": "config.schema.json",
+    "validation-report": "validation_report.schema.json",
     "webm": "media.schema.json",
     "xlsx": "xlsx.schema.json",
+    "xml": "xml.schema.json",
     "yaml": "config.schema.json",
     "yml": "config.schema.json",
+    "zip": "archive.schema.json",
 }
 
 # fromisoformat also accepts dates, naive times and offsets such as +01:60.
@@ -146,7 +149,10 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
     ):
         errors.append(f"{path}: expected const {schema['const']!r}, got {instance!r}")
 
-    if "enum" in schema and instance not in schema["enum"]:
+    if "enum" in schema and not any(
+        instance == opt and isinstance(instance, bool) == isinstance(opt, bool)
+        for opt in schema["enum"]
+    ):
         errors.append(f"{path}: value {instance!r} is not in enum {schema['enum']!r}")
 
     if isinstance(instance, str):

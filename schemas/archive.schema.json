@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showcase.local/schemas/archive.schema.json",
+  "title": "Archive Artifact Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "file_name",
+    "mime_type",
+    "entry_count",
+    "checksum_algorithm",
+    "manifest_included",
+    "path_traversal_checked"
+  ],
+  "properties": {
+    "artifact_type": { "const": "zip" },
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "file_name": { "type": "string", "pattern": "^[^\\/]+\\.zip$" },
+    "mime_type": { "const": "application/zip" },
+    "entry_count": { "type": "integer", "minimum": 0 },
+    "checksum_algorithm": { "type": "string", "enum": ["sha256", "sha512"] },
+    "manifest_included": { "type": "boolean", "const": true },
+    "path_traversal_checked": { "type": "boolean", "const": true },
+    "compressed_bytes": { "type": "integer", "minimum": 0 },
+    "uncompressed_bytes": { "type": "integer", "minimum": 0 }
+  }
+}
