@@ -1,21 +1,17 @@
-# SKILL_SHEET_SKILL_AUTHORING
+# Skill Authoring
 
-## Track
-skill_authoring
+`SKILL_SHEET_SKILL_AUTHORING` · `AUTHOR-001` · `skill_authoring`
 
-## Intent
-Reusable showcase workflow for skill authoring artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Skill authoring template playbook](../playbooks/SKILL_SKILL_AUTHORING_TEMPLATE.md).
+Copy `SKILL_TEMPLATE.md`, populate metadata, intent profile, execution contract, and failure policy sections, and choose normalized canonical identifiers.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`AUTHOR-001`
+Align the playbook reference, `skill_registry.json`, `spells/skill_cards.json`, `maps/router_rules.json`, `ontology/qa_gates.json`, and `spells/skill_sheets/index.json`.
+
+## Deliver
+
+Return a `md` or `skill-template` artifact only after the [registry contract](../../schemas/skill_registry.schema.json) and [sheet index contract](../../schemas/skill_sheets_index.schema.json) and `QA_GATE_SKILL_AUTHORING` pass.
+On `ERR_AUTHOR_001` stop. Populate all SKILL_TEMPLATE.md sections and align registry, sheet, and router identifiers.

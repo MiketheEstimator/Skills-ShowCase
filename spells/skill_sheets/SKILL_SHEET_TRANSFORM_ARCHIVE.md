@@ -1,21 +1,17 @@
-# SKILL_SHEET_TRANSFORM_ARCHIVE
+# Transform Archive
 
-## Track
-transformation_pipelines
+`SKILL_SHEET_TRANSFORM_ARCHIVE` · `TRANSFORM-003` · `transformation_pipelines`
 
-## Intent
-Reusable showcase workflow for transformation pipelines artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_ZIP_ARCHIVE.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [ZIP archive packaging playbook](../playbooks/SKILL_ZIP_ARCHIVE.md).
+Stage only intended files with normalized relative paths (no traversal segments), document archive contents, and preserve deterministic directory layout.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`TRANSFORM-003`
+Run archive integrity testing, verify member list and uncompressed sizes match expectations, and record UTF-8 filename handling and checksums.
+
+## Deliver
+
+Return a `zip` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_TRANSFORMATION_INTEGRITY` pass.
+On `ERR_TRANSFORM_001` stop. Verify source-to-target schema mapping, UTF-8 encoding, and output checksums.

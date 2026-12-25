@@ -1,21 +1,17 @@
-# SKILL_SHEET_TRANSFORM_HTML
+# Transform Html
 
-## Track
-transformation_pipelines
+`SKILL_SHEET_TRANSFORM_HTML` · `TRANSFORM-001` · `transformation_pipelines`
 
-## Intent
-Reusable showcase workflow for transformation pipelines artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_RENDERED_HTML_DOCUMENT.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [HTML transformation playbook](../playbooks/SKILL_RENDERED_HTML_DOCUMENT.md).
+Produce self-contained, UTF-8 encoded HTML with preserved semantic structure, safe escaped text content, and deterministic inline or relative resource links.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`TRANSFORM-001`
+Verify converted headings, tables, links, and encoding survive the transformation intact with no truncated sections or broken references.
+
+## Deliver
+
+Return a `html` artifact only after the [payload contract](../../schemas/html.schema.json) and `QA_GATE_TRANSFORMATION_INTEGRITY` pass.
+On `ERR_TRANSFORM_001` stop. Verify source-to-target schema mapping, UTF-8 encoding, and output checksums.

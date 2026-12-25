@@ -1,21 +1,17 @@
-# SKILL_SHEET_CONFIG_YAML
+# Config Yaml
 
-## Track
-data_serialization
+`SKILL_SHEET_CONFIG_YAML` · `DATA-STRUCT-004` · `data_serialization`
 
-## Intent
-Reusable showcase workflow for validated YAML configuration artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_CONFIG_YAML_VALIDATE.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [YAML configuration playbook](../playbooks/SKILL_CONFIG_YAML_VALIDATE.md).
+Indent exclusively with 2 spaces (never tabs), quote ambiguous scalar strings (such as version tags or booleans), and organize top-level keys predictably.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`DATA-STRUCT-004`
+Parse cleanly with a strict safe loader, reject duplicate mapping keys, and confirm every required field matches the target contract.
+
+## Deliver
+
+Return a `yaml` or `yml` artifact only after the [payload contract](../../schemas/config.schema.json) and `QA_GATE_SCHEMA_COMPLIANCE` pass.
+On `ERR_SCHEMA_001` stop. Validate against schema and remove non-contract fields.
