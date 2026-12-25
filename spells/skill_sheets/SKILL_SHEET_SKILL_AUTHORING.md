@@ -13,5 +13,5 @@ Align the playbook reference, `skill_registry.json`, `spells/skill_cards.json`, 
 
 ## Deliver
 
-Return a `md` or `skill-template` artifact only after the [registry contract](../../schemas/skill_registry.schema.json) and [sheet index contract](../../schemas/skill_sheets_index.schema.json) and `QA_GATE_SKILL_AUTHORING` pass.
+Return a `md` or `skill-template` artifact only after the [skill template contract](../../schemas/skill_template.schema.json), [registry contract](../../schemas/skill_registry.schema.json), [sheet index contract](../../schemas/skill_sheets_index.schema.json), and `QA_GATE_SKILL_AUTHORING` pass.
 On `ERR_AUTHOR_001` stop. Populate all SKILL_TEMPLATE.md sections and align registry, sheet, and router identifiers.

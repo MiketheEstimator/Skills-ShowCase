@@ -146,8 +146,17 @@ for (const item of items) {
             "qa-gate",
             "QA_GATE_SHOWCASE_CONTAMINATION",
             {
-                **valid_report["payload"],
                 "artifact_type": "qa-gate",
+                "schema_version": "1.0.0",
+                "qa_gate_id": "QA_GATE_SHOWCASE_CONTAMINATION",
+                "fail_closed": True,
+                "checks": [
+                    {
+                        "error_code": "ERR_POLICY_001",
+                        "description": "Public-facing output passed policy scan.",
+                        "resolution": "Remove forbidden terminology and rerun scan.",
+                    }
+                ],
             },
         )
         bad_report = make_envelope(
@@ -168,7 +177,7 @@ for (const item of items) {
                 (valid_zip, True, "archive.schema.json"),
                 (bad_zip, False, "archive.schema.json"),
                 (valid_report, True, "validation_report.schema.json"),
-                (valid_gate, True, "validation_report.schema.json"),
+                (valid_gate, True, "qa_gate.schema.json"),
                 (bad_report, False, "validation_report.schema.json"),
             ]
         )
