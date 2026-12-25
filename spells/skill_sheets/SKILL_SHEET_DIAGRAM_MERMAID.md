@@ -1,21 +1,17 @@
-# SKILL_SHEET_DIAGRAM_MERMAID
+# Diagram Mermaid
 
-## Track
-diagrams
+`SKILL_SHEET_DIAGRAM_MERMAID` · `DIAG-PIPE-001` · `diagrams`
 
-## Intent
-Reusable showcase workflow for diagrams artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Mermaid diagram playbook](../playbooks/SKILL_DIAGRAM_MERMAID_AUTOGEN.md).
+Declare the diagram type and direction explicitly, use stable node identifiers, quote labels containing punctuation, and group related nodes in subgraphs when helpful.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`DIAG-PIPE-001`
+Check balanced delimiters, verify every referenced node and edge connects cleanly, and confirm rendered syntax matches the intended graph topology.
+
+## Deliver
+
+Return a `mmd` artifact only after the [payload contract](../../schemas/diagram.schema.json) and `QA_GATE_DIAGRAM_VALIDITY` pass.
+On `ERR_DIAGRAM_001` stop. Validate syntax and ensure required nodes/edges exist.

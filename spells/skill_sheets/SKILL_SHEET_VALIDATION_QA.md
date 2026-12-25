@@ -1,21 +1,17 @@
-# SKILL_SHEET_VALIDATION_QA
+# Validation Qa
 
-## Track
-validation_qa
+`SKILL_SHEET_VALIDATION_QA` · `VALIDATE-001` · `validation_qa`
 
-## Intent
-Reusable showcase workflow for validation qa artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_VALIDATION_QA_GENERAL.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Validation and QA audit playbook](../playbooks/SKILL_VALIDATION_QA_GENERAL.md).
+Evaluate the candidate artifact against its declared schema contract, referenced QA gates, and the public-language integrity policy before approving release.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`VALIDATE-001`
+Record every failed rule with its error code, confirm forbidden contamination terms are absent and required showcase terms remain present, and fail closed on violations.
+
+## Deliver
+
+Return a `validation-report` or `qa-gate` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_SHOWCASE_CONTAMINATION` pass.
+On `ERR_POLICY_001` stop. Replace contaminated language with domain-neutral showcase framing.

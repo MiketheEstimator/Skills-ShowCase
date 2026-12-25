@@ -1,21 +1,17 @@
-# SKILL_SHEET_DATA_JSON
+# Data Json
 
-## Track
-data_serialization
+`SKILL_SHEET_DATA_JSON` · `DATA-STRUCT-001` · `data_serialization`
 
-## Intent
-Reusable showcase workflow for data serialization artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_VALIDATED_JSON_EXPORT.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [Validated JSON export playbook](../playbooks/SKILL_VALIDATED_JSON_EXPORT.md).
+Serialize records with UTF-8 encoding, stable key ordering, explicit schema version, and deterministic formatting (pretty for review or compact for transfer).
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`DATA-STRUCT-001`
+Parse the output strictly (no trailing commas or NaN/Infinity tokens), validate against the target contract, and reconcile record counts with the source.
+
+## Deliver
+
+Return a `json` artifact only after the [payload contract](../../schemas/json.schema.json) and `QA_GATE_SCHEMA_COMPLIANCE` pass.
+On `ERR_SCHEMA_001` stop. Validate against schema and remove non-contract fields.

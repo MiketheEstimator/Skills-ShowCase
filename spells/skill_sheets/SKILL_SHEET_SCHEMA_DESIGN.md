@@ -1,21 +1,17 @@
-# SKILL_SHEET_SCHEMA_DESIGN
+# Schema Design
 
-## Track
-schema_design
+`SKILL_SHEET_SCHEMA_DESIGN` · `SCHEMA-PIPE-001` · `schema_design`
 
-## Intent
-Reusable showcase workflow for schema design artifacts.
+## Run
 
-## Primary References
-- Playbook: `./spells/playbooks/SKILL_OPENAPI_SPEC.md`
-- Registry: `./skill_registry.json`
-- QA gates: `./ontology/qa_gates.json`
+Follow the [OpenAPI and JSON Schema design playbook](../playbooks/SKILL_OPENAPI_SPEC.md).
+Define top-level contract metadata (`$schema` or `openapi`), info/server blocks, reusable component definitions, explicit types, and strict `additionalProperties` rules.
 
-## Execution Contract
-1. Resolve intent and route to selected skill.
-2. Execute transformation using declared playbook.
-3. Validate against schema and QA gate.
-4. Return artifact with validation status.
+## Verify
 
-## Focus Code
-`SCHEMA-PIPE-001`
+Validate required keys, enum constraints, regex patterns, and security scheme references against both valid and intentionally malformed sample payloads.
+
+## Deliver
+
+Return a `json-schema` or `openapi` artifact only after the [envelope contract](../../schemas/artifact_envelope.schema.json) and `QA_GATE_SCHEMA_COMPLIANCE` pass.
+On `ERR_SCHEMA_001` stop. Validate against schema and remove non-contract fields.
