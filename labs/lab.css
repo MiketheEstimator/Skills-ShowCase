@@ -56,7 +56,8 @@ select,input[type=range]{cursor:pointer}
 .intro .eyebrow{display:block;margin-bottom:14px}
 .base{margin-top:52px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap;padding-block:18px}
 .base a{text-decoration:none}
-#download-status:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17242a;border:1px solid var(--accent);border-radius:10px;padding:14px 20px;max-width:500px;width:max-content;max-inline-size:90vw;box-shadow:0 8px 50px #0009;z-index:20}
+#download-status:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17242a;color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:14px 20px;max-width:500px;width:max-content;max-inline-size:90vw;box-shadow:0 8px 50px #0009;z-index:20}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .skip-link{position:fixed;top:-100px;padding:10px 16px;background:var(--panel);z-index:50}
 .skip-link:focus{top:8px;left:12px}
 @media(max-width:800px){
@@ -71,3 +72,14 @@ select,input[type=range]{cursor:pointer}
  input:not([type=checkbox],[type=radio],[type=range]),textarea,select{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){
+ button,.button,.panel,.tag,.notice{border:1px solid CanvasText}
+ button[aria-pressed=true],button.primary,.button.primary{outline:2px solid Highlight}
+}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#111}
+ .panel,.notice{background:#fff;border-color:#999}
+ a{color:#111}
+ .skip-link,#download-status{display:none!important}
+}
