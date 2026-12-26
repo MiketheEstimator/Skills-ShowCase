@@ -54,17 +54,20 @@ EXTERNAL_SCHEMES = ("http://", "https://", "mailto:", "data:", "blob:", "javascr
 
 
 class _HtmlLinkParser(HTMLParser):
-    """Collect document IDs and local href/src references from an HTML file."""
+    """Collect document IDs (including duplicates) and local href/src references from an HTML file."""
 
     def __init__(self) -> None:
         super().__init__()
         self.ids: set[str] = set()
+        self.id_order: list[str] = []
         self.refs: list[tuple[str, str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr_map = {k: v for k, v in attrs if v is not None}
         if "id" in attr_map and attr_map["id"]:
-            self.ids.add(attr_map["id"])
+            el_id = attr_map["id"]
+            self.ids.add(el_id)
+            self.id_order.append(el_id)
         for attr in ("href", "src"):
             val = attr_map.get(attr)
             if val:
@@ -111,7 +114,7 @@ def _iter_public_scope_files(root: Path) -> list[Path]:
     for folder in ("assets", "labs"):
         d = root / folder
         if d.is_dir():
-            for path in sorted(d.iterdir()):
+            for path in sorted(d.rglob("*")):
                 if path.is_file() and path.suffix in {".html", ".css", ".js", ".svg"}:
                     files.append(path)
     sheets_dir = root / "spells" / "skill_sheets"
@@ -139,7 +142,7 @@ def audit_public_leaks(
 
 
 def audit_html_links(root: Path, errors: list[str]) -> int:
-    """Validate local href/src references and same-document #fragment IDs in HTML pages."""
+    """Validate local href/src references, duplicate IDs, and same/cross-page #fragment IDs in HTML pages."""
     pages: list[Path] = []
     for candidate in (root / "index.html",):
         if candidate.is_file():
@@ -152,10 +155,24 @@ def audit_html_links(root: Path, errors: list[str]) -> int:
         pages.extend(sorted(exp_dir.glob("*/index.html")))
 
     resolved_root = root.resolve()
-    ref_count = 0
+    parsed_pages: dict[Path, _HtmlLinkParser] = {}
     for page in pages:
         parser = _HtmlLinkParser()
         parser.feed(page.read_text(encoding="utf-8"))
+        resolved_page = page.resolve()
+        parsed_pages[resolved_page] = parser
+        rel = _rel(page, root)
+        seen_ids: set[str] = set()
+        reported_dups: set[str] = set()
+        for el_id in parser.id_order:
+            if el_id in seen_ids and el_id not in reported_dups:
+                errors.append(f"html_dup_id: {rel} contains duplicate id='{el_id}'")
+                reported_dups.add(el_id)
+            seen_ids.add(el_id)
+
+    ref_count = 0
+    for page in pages:
+        parser = parsed_pages[page.resolve()]
         rel = _rel(page, root)
         for _tag, attr, raw in parser.refs:
             if raw.lower().startswith(EXTERNAL_SCHEMES):
@@ -167,7 +184,8 @@ def audit_html_links(root: Path, errors: list[str]) -> int:
                 if frag and frag not in parser.ids:
                     errors.append(f"html_link: {rel} {attr}='{raw}' targets missing id '{frag}'")
                 continue
-            path_part = unquote(raw.split("#", 1)[0].split("?", 1)[0])
+            before_frag, sep, raw_frag = raw.partition("#")
+            path_part = unquote(before_frag.split("?", 1)[0])
             if not path_part:
                 continue
             target = (page.parent / path_part).resolve()
@@ -175,6 +193,12 @@ def audit_html_links(root: Path, errors: list[str]) -> int:
                 errors.append(f"html_link: {rel} {attr}='{raw}' escapes repository root")
             elif not target.exists():
                 errors.append(f"html_link: {rel} {attr}='{raw}' target not found")
+            elif sep and raw_frag and target in parsed_pages:
+                frag = unquote(raw_frag.split("/", 1)[0])
+                if frag and frag not in parsed_pages[target].ids:
+                    errors.append(
+                        f"html_link: {rel} {attr}='{raw}' targets missing id '{frag}' in {_rel(target, root)}"
+                    )
     return ref_count
 
 

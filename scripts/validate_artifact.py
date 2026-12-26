@@ -87,6 +87,19 @@ def _is_number(value: Any) -> bool:
     return isinstance(value, float) and math.isfinite(value)
 
 
+def _canonical_json_value(value: Any) -> Any:
+    """Normalize finite integral floats (including -0.0) while preserving booleans distinctly."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return [_canonical_json_value(item) for item in value]
+    if isinstance(value, dict):
+        return {k: _canonical_json_value(v) for k, v in value.items()}
+    return value
+
+
 _TYPE_CHECKERS = {
     "object": lambda v: isinstance(v, dict),
     "array": lambda v: isinstance(v, list),
@@ -184,7 +197,7 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
         if "maxItems" in schema and len(instance) > schema["maxItems"]:
             errors.append(f"{path}: length {len(instance)} > maxItems {schema['maxItems']}")
         if schema.get("uniqueItems"):
-            encoded = [json.dumps(item, sort_keys=True) for item in instance]
+            encoded = [json.dumps(_canonical_json_value(item), sort_keys=True) for item in instance]
             if len(encoded) != len(set(encoded)):
                 errors.append(f"{path}: array items must be unique")
         item_schema = schema.get("items")

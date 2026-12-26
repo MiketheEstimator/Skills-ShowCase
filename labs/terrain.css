@@ -175,3 +175,50 @@
   #terrain .rail-mode {width: 100%}
   #terrain .rail-mode button {flex: auto}
 }
+@media (forced-colors: active) {
+  #terrain .rail-plot,
+  #terrain .rail-mode,
+  #terrain #rail-metrics {
+    border: 1px solid CanvasText;
+  }
+  #terrain .rail-mode button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+@media print {
+  #terrain .rail-board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "plot" "metrics";
+  }
+  #terrain .rail-controls,
+  #terrain #rail-play,
+  #terrain .rail-comparison .actions {
+    display: none !important;
+  }
+  #terrain .rail-plot {
+    background: #fff;
+    color: #111;
+    border-radius: 14px 14px 0 0;
+  }
+  #terrain .rail-grid path {
+    stroke: #999;
+  }
+  #terrain .rail-grid text,
+  #terrain #rail-metrics .mono,
+  #terrain td {
+    fill: #333;
+    color: #333;
+  }
+  #terrain #rail-height,
+  #terrain #rail-depth,
+  #terrain td:nth-child(2),
+  #terrain summary {
+    color: #111;
+  }
+  #terrain .rail-legend span::before {
+    background: #111;
+  }
+  #terrain .rail-legend span + span::before {
+    background: #555;
+  }
+}

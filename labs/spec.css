@@ -80,3 +80,33 @@
   #spec .preview > .actions > button { flex: auto; padding-inline: 10px }
   #spec dl { gap: 6px 12px }
 }
+@media (forced-colors: active) {
+  #spec #conflicts,
+  #spec .spec-md-preview pre {
+    border: 1px solid CanvasText;
+  }
+  #spec .examples [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+@media print {
+  #spec .examples,
+  #spec .preview > .actions,
+  #spec .spec-md-tools,
+  #spec #preview-link {
+    display: none !important;
+  }
+  #spec .spec-md-preview pre {
+    background: #fff;
+    color: #111;
+    border-color: #999;
+    max-height: none;
+  }
+  #spec #conflicts {
+    border-color: #333;
+  }
+  #spec #conflicts h3,
+  #spec li::marker {
+    color: #111;
+  }
+}
