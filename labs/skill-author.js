@@ -54,22 +54,22 @@
       fidelity_level: 'strict',
       confidence_threshold: 0.84,
     },
-    ini: {
-      skill_id: 'SKILL_CONFIG_INI',
-      canonical_name: 'INI Configuration Workflow',
-      category: 'data_serialization',
-      description: 'Author and validate structured INI configuration files with explicit sections, typed values, and duplicate-key detection.',
-      artifact_types: 'ini, cfg',
-      playbook_filename: 'SKILL_CONFIG_INI_GENERAL.md',
-      schema_filename: 'config.schema.json',
-      sheet_id: 'SKILL_SHEET_CONFIG_INI',
-      focus_code: 'DATA-STRUCT-007',
-      qa_gate_id: 'QA_GATE_SCHEMA_COMPLIANCE',
-      router_node: 'TABULAR_AND_SERIALIZED_DATA',
-      primary_intents: 'author ini config, validate cfg file, normalize config sections',
-      transformation_types: 'author, normalize, validate',
+    latex: {
+      skill_id: 'SKILL_DOC_LATEX',
+      canonical_name: 'LaTeX Typesetting Workflow',
+      category: 'documents',
+      description: 'Author and validate structured LaTeX manuscripts with balanced environments, cross-references, and reproducible PDF metadata.',
+      artifact_types: 'tex, latex',
+      playbook_filename: 'SKILL_DOC_LATEX_PRECISION.md',
+      schema_filename: 'pdf.schema.json',
+      sheet_id: 'SKILL_SHEET_DOCUMENT_LATEX',
+      focus_code: 'DOC-TRANSFORM-004',
+      qa_gate_id: 'QA_GATE_PDF_USABILITY',
+      router_node: 'DOCUMENT_OUTPUTS',
+      primary_intents: 'author latex document, typeset tex file, validate academic paper',
+      transformation_types: 'author, convert, validate',
       fidelity_level: 'strict',
-      confidence_threshold: 0.84,
+      confidence_threshold: 0.82,
     },
     tsv: {
       skill_id: 'SKILL_DATA_TSV',
@@ -546,7 +546,9 @@
   function buildUI() {
     root.textContent = '';
 
-    const presetButtons = Object.entries(PRESETS).map(([key, p]) => {
+    const presetKeys = Object.keys(PRESETS);
+    const presetButtons = presetKeys.map((key, idx) => {
+      const p = PRESETS[key];
       const btn = el('button', {
         type: 'button',
         class: 'sa-preset',
@@ -561,6 +563,18 @@
         updatePresetButtons();
         renderOutputs();
         announce(`Loaded ${p.canonical_name} starter preset.`);
+      });
+      btn.addEventListener('keydown', e => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        let next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % presetButtons.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + presetButtons.length) % presetButtons.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = presetButtons.length - 1;
+        if (next === null) return;
+        e.preventDefault();
+        presetButtons[next].click();
+        if (typeof presetButtons[next].focus === 'function') presetButtons[next].focus();
       });
       return btn;
     });
@@ -722,17 +736,49 @@
     const dlBtn = el('button', { type: 'button', id: 'sa-dl-btn', class: 'primary', text: 'Download file' });
     const dlBundleBtn = el('button', { type: 'button', id: 'sa-bundle-btn', text: 'Download bundle JSON' });
 
+    function fallbackCopy(content, filename) {
+      if (
+        typeof document.createElement !== 'function' ||
+        !document.body ||
+        typeof document.body.append !== 'function' ||
+        typeof document.execCommand !== 'function'
+      ) {
+        announce('Clipboard unavailable. Select text in the preview to copy.');
+        return false;
+      }
+      const area = document.createElement('textarea');
+      area.value = content;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      if (typeof area.select === 'function') area.select();
+      let ok = false;
+      try {
+        ok = Boolean(document.execCommand('copy'));
+      } catch (_err) {
+        ok = false;
+      }
+      if (typeof area.remove === 'function') area.remove();
+      announce(
+        ok
+          ? `Copied ${filename} to clipboard.`
+          : 'Clipboard unavailable. Select text in the preview to copy.'
+      );
+      return ok;
+    }
+
     copyBtn.addEventListener('click', () => {
       const bundle = generateBundle(state.draft, state.context);
       const tab = bundle.tabs[state.activeTab];
       if (!tab) return;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(tab.content).then(
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(tab.content)).then(
           () => announce(`Copied ${tab.filename} to clipboard.`),
-          () => announce('Clipboard unavailable. Select text in the preview to copy.')
+          () => fallbackCopy(tab.content, tab.filename)
         );
       } else {
-        announce('Clipboard unavailable. Select text in the preview to copy.');
+        fallbackCopy(tab.content, tab.filename);
       }
     });
 

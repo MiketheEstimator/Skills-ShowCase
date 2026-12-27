@@ -332,6 +332,17 @@
         "sqlite"
       ],
       "qa_gate_id": "QA_GATE_DATABASE_INTEGRITY"
+    },
+    {
+      "skill_id": "SKILL_CONFIG_INI",
+      "canonical_name": "INI Configuration Workflow",
+      "category": "data_serialization",
+      "description": "Strict section-based INI configuration authoring and validation workflow with duplicate-key detection and secret redaction.",
+      "playbook_ref": "./spells/playbooks/SKILL_CONFIG_INI_GENERAL.md",
+      "artifact_types": [
+        "ini"
+      ],
+      "qa_gate_id": "QA_GATE_SCHEMA_COMPLIANCE"
     }
   ]
 }
