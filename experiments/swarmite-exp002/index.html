@@ -527,9 +527,60 @@
 
     .sim-metrics {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .sim-compare-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .sim-compare-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .sim-compare-head h3 {
+      margin: 0;
+    }
+
+    .sim-compare-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .sim-compare-table tr.is-active-policy {
+      background: var(--accent-soft);
+    }
+
+    .sim-best-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border: 1px solid rgba(12, 98, 85, 0.28);
+      vertical-align: middle;
+    }
+
+    .sim-load-btn {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 12px;
     }
 
     .mini-stat {
@@ -636,6 +687,11 @@
 
     .atlas-row[aria-current="true"] {
       background: var(--accent-soft);
+    }
+
+    .atlas-row:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
     }
 
     .atlas-id {
@@ -814,7 +870,7 @@
     }
 
     @media (forced-colors: active) {
-      .card, .kpi-card, .controls-bar, .btn, .chip-btn, .tab-btn, .finding-item, .atlas-row {
+      .card, .kpi-card, .controls-bar, .btn, .chip-btn, .tab-btn, .finding-item, .atlas-row, .sim-compare-scroll, .sim-best-tag {
         border: 1px solid CanvasText;
       }
       .tab-btn[aria-selected="true"], .chip-btn[aria-pressed="true"], .btn-primary {
@@ -827,10 +883,10 @@
         background: #fff;
         color: #111;
       }
-      .skip-link, .topbar, .controls-bar, .sim-controls, #resetFilters, #toggleFindings {
+      .skip-link, .topbar, .controls-bar, .sim-controls, .sim-load-btn, .sim-compare-table th:last-child, .sim-compare-table td:last-child, #resetFilters, #toggleFindings {
         display: none !important;
       }
-      .card, .kpi-card, .finding-item, .atlas-row {
+      .card, .kpi-card, .finding-item, .atlas-row, .sim-compare-scroll {
         background: #fff;
         color: #111;
         box-shadow: none;
@@ -1061,7 +1117,9 @@
             </div>
             <button class="btn btn-primary" id="simRunBtn" type="button">Run Full Episode</button>
             <button class="btn" id="simStepBtn" type="button">Step +1 Intervention</button>
+            <button class="btn" id="simCompareBtn" type="button">Compare All 5 Policies</button>
             <button class="btn" id="simResetBtn" type="button">Reset World</button>
+            <button class="btn" id="simCopyBtn" type="button">Copy Trace JSON</button>
             <button class="btn" id="simDownloadBtn" type="button">Export Trace JSON</button>
           </div>
 
@@ -1069,6 +1127,10 @@
             <div class="mini-stat">
               <div class="k">Edge F1</div>
               <div class="v" id="simF1">0.000</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">Brier Score</div>
+              <div class="v" id="simBrier">0.250</div>
             </div>
             <div class="mini-stat">
               <div class="k">Info / Cost</div>
@@ -1089,17 +1151,43 @@
             <div>
               <h3>5-Node Causal DAG Recovery Topology</h3>
               <div class="svg-frame" id="simDagSvg"></div>
-              <p class="sr-status">A belief of 50% or more counts as an edge. All ten start at 50%.</p>
+              <p class="sr-status">A belief of 50% or more counts as an edge. All ten start at 50%. Lower Brier score indicates better calibration.</p>
               <div class="legend-row">
                 <span class="legend-item"><span class="legend-swatch" style="background:#0c6255"></span>Recovered True Edge</span>
                 <span class="legend-item"><span class="legend-swatch" style="border-top:3px dashed #a43620"></span>Missed True Edge</span>
                 <span class="legend-item"><span class="legend-swatch" style="border-top:3px dotted #8f530e"></span>False Positive Belief</span>
+                <span class="legend-item"><span class="legend-swatch" style="width:12px;height:12px;border-radius:999px;border:2px solid #0c6255;background:#fffdf9"></span>Visited Node</span>
               </div>
             </div>
             <div>
               <h3>Edge F1 &amp; Posterior Entropy over Cost Spent</h3>
               <div class="svg-frame" id="simTraceSvg"></div>
               <p class="sr-status" id="simStatusLine" aria-live="polite">World initialized at seed 2026. Click Run Full Episode or Step +1 Intervention.</p>
+            </div>
+          </div>
+
+          <div class="sim-compare-wrap" id="simCompareWrap" hidden>
+            <div class="sim-compare-head">
+              <h3>Matched 5-Policy Comparison</h3>
+              <p class="sr-status" id="simCompareMeta" aria-live="polite" style="margin:0"></p>
+            </div>
+            <div class="sim-compare-scroll">
+              <table class="sim-compare-table">
+                <caption class="sr-status" style="caption-side:top;text-align:left;padding:8px 10px;margin:0">Outcomes across all five policies on the same seeded DAG, noise regime, and cost budget.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Policy</th>
+                    <th scope="col" class="num">Edge F1</th>
+                    <th scope="col" class="num">Brier ↓</th>
+                    <th scope="col" class="num">Info / Cost</th>
+                    <th scope="col" class="num">Accuracy</th>
+                    <th scope="col" class="num">Cost Used</th>
+                    <th scope="col" class="num">Steps</th>
+                    <th scope="col">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="simCompareBody"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1516,14 +1604,15 @@
         return 1 / (1 + Math.exp(-x));
       }
 
-      function initSimWorld() {
-        const seedField = document.getElementById("simSeed");
-        const budgetField = document.getElementById("simBudget");
-        if (!seedField.reportValidity() || !budgetField.reportValidity()) return false;
-        const seed = seedField.valueAsNumber;
-        const budget = budgetField.valueAsNumber;
-        const regime = document.getElementById("simRegime").value;
-        const policy = document.getElementById("simPolicy").value;
+      const SIM_POLICIES = [
+        { id: "infogain", label: "INFOGAIN (Entropy / Cost)" },
+        { id: "mixed", label: "Mixed (Novelty Bonus)" },
+        { id: "weaktie", label: "WEAKTIE (Borderline Margin)" },
+        { id: "cheapest", label: "CHEAPEST (Low-Cost First)" },
+        { id: "random", label: "RANDOM (Uniform Control)" }
+      ];
+
+      function createSimWorld(seed, budget, regime, policy) {
         const rng = makePrng(seed);
 
         const n = 5;
@@ -1554,7 +1643,7 @@
         const visits = [0, 0, 0, 0, 0];
         const initEntropy = Object.values(beliefs).reduce((s, p) => s + binEntropy(p), 0);
 
-        state.sim = {
+        const sim = {
           seed,
           budget,
           regime,
@@ -1573,17 +1662,32 @@
           initEntropy,
           history: []
         };
-        const initial = computeSimMetrics(state.sim);
-        state.sim.history.push({ step: 0, spent: 0, f1: initial.f1, entropy: initEntropy, node: null });
+        const initial = computeSimMetrics(sim);
+        sim.history.push({ step: 0, spent: 0, f1: initial.f1, brier: initial.brier, entropy: initEntropy, node: null });
+        return sim;
+      }
+
+      function initSimWorld() {
+        const seedField = document.getElementById("simSeed");
+        const budgetField = document.getElementById("simBudget");
+        if (!seedField.reportValidity() || !budgetField.reportValidity()) return false;
+        const seed = seedField.valueAsNumber;
+        const budget = budgetField.valueAsNumber;
+        const regime = document.getElementById("simRegime").value;
+        const policy = document.getElementById("simPolicy").value;
+        state.sim = createSimWorld(seed, budget, regime, policy);
         renderSim();
         return true;
       }
 
       function computeSimMetrics(sim) {
-        let tp = 0, fp = 0, fn = 0, correct = 0, total = 0;
+        let tp = 0, fp = 0, fn = 0, correct = 0, total = 0, brierSum = 0;
         for (const k of Object.keys(sim.beliefs)) {
-          const pred = sim.beliefs[k] >= 0.5;
+          const p = sim.beliefs[k];
+          const pred = p >= 0.5;
           const act = Boolean(sim.truth[k]);
+          const y = act ? 1 : 0;
+          brierSum += (p - y) * (p - y);
           if (pred === act) correct++;
           if (pred && act) tp++;
           else if (pred && !act) fp++;
@@ -1594,8 +1698,9 @@
         const rec = tp + fn > 0 ? tp / (tp + fn) : 0;
         const f1 = prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0;
         const acc = total > 0 ? correct / total : 0;
+        const brier = total > 0 ? brierSum / total : 0;
         const infoCost = sim.spent > 0 ? sim.infoGain / sim.spent : 0;
-        return { f1, acc, infoCost, tp, fp, fn };
+        return { f1, brier, acc, infoCost, tp, fp, fn };
       }
 
       function chooseSimNode(sim) {
@@ -1644,8 +1749,7 @@
         return bestNode;
       }
 
-      function stepSimOnce() {
-        const sim = state.sim;
+      function stepSim(sim) {
         if (!sim) return false;
         const node = chooseSimNode(sim);
         if (node === null) return false;
@@ -1674,16 +1778,36 @@
           step: sim.history.length,
           spent: sim.spent,
           f1: m.f1,
+          brier: m.brier,
           entropy: afterH,
           node
         });
         return true;
       }
 
+      function stepSimOnce() {
+        return stepSim(state.sim);
+      }
+
+      function buildTracePayload(sim) {
+        return {
+          experiment: "SWARMITE-EXP002-SIM",
+          seed: sim.seed,
+          policy: sim.policy,
+          regime: sim.regime,
+          budget: sim.budget,
+          metrics: computeSimMetrics(sim),
+          spent: sim.spent,
+          visits: sim.visits.slice(),
+          history: sim.history
+        };
+      }
+
       function renderSim() {
         const sim = state.sim;
         const m = computeSimMetrics(sim);
         document.getElementById("simF1").textContent = m.f1.toFixed(3);
+        document.getElementById("simBrier").textContent = m.brier.toFixed(3);
         document.getElementById("simInfoCost").textContent = m.infoCost.toFixed(3);
         document.getElementById("simAcc").textContent = `${(m.acc * 100).toFixed(1)}%`;
         document.getElementById("simSpent").textContent = `${sim.spent.toFixed(1)} / ${sim.budget.toFixed(1)}`;
@@ -1734,9 +1858,11 @@
 
         coords.forEach((pt, idx) => {
           const v = sim.visits[idx];
-          dagSvg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="21" fill="#fffdf9" stroke="${v > 0 ? "#0c6255" : "#16202a"}" stroke-width="${v > 0 ? 2.5 : 1.5}" />`;
-          dagSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 1).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" fill="#16202a">X${idx}</text>`;
-          dagSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 12).toFixed(1)}" text-anchor="middle" font-size="9.5" font-family="ui-monospace, monospace" fill="#4a5565">c=${sim.nodeCosts[idx].toFixed(1)}</text>`;
+          const subLabel = v > 0 ? `c=${sim.nodeCosts[idx].toFixed(1)}·${v}v` : `c=${sim.nodeCosts[idx].toFixed(1)}`;
+          dagSvg += `<g><title>Node X${idx}: cost ${sim.nodeCosts[idx].toFixed(1)}, ${v} intervention${v === 1 ? "" : "s"}</title>`;
+          dagSvg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="24" fill="#fffdf9" stroke="${v > 0 ? "#0c6255" : "#16202a"}" stroke-width="${v > 0 ? 2.5 : 1.5}" />`;
+          dagSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 2).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" fill="#16202a">X${idx}</text>`;
+          dagSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 11).toFixed(1)}" text-anchor="middle" font-size="8.8" font-family="ui-monospace, monospace" fill="#4a5565">${subLabel}</text></g>`;
         });
         dagSvg += `</svg>`;
         document.getElementById("simDagSvg").innerHTML = dagSvg;
@@ -1793,9 +1919,73 @@
         const status = document.getElementById("simStatusLine");
         status.textContent =
           last.node === null
-            ? `Seed ${sim.seed} ready under ${sim.policy.toUpperCase()} (${sim.regime}).`
-            : `Step ${last.step}: intervened on X${last.node} (total cost ${sim.spent.toFixed(1)}/${sim.budget.toFixed(1)}). F1=${m.f1.toFixed(3)}, TP=${m.tp}, FP=${m.fp}, FN=${m.fn}.`;
+            ? `Seed ${sim.seed} ready under ${sim.policy.toUpperCase()} (${sim.regime}). Brier=${m.brier.toFixed(3)}.`
+            : `Step ${last.step}: intervened on X${last.node} (total cost ${sim.spent.toFixed(1)}/${sim.budget.toFixed(1)}). F1=${m.f1.toFixed(3)}, Brier=${m.brier.toFixed(3)}, TP=${m.tp}, FP=${m.fp}, FN=${m.fn}.`;
         if (complete) status.textContent += " Episode complete. No intervention fits the remaining budget.";
+        syncComparisonHighlight();
+      }
+
+      function syncComparisonHighlight() {
+        const body = document.getElementById("simCompareBody");
+        if (!body || !state.sim) return;
+        body.querySelectorAll("tr[data-policy]").forEach((row) => {
+          row.classList.toggle("is-active-policy", row.getAttribute("data-policy") === state.sim.policy);
+        });
+      }
+
+      function renderPolicyComparison() {
+        const seedField = document.getElementById("simSeed");
+        const budgetField = document.getElementById("simBudget");
+        if (!seedField.reportValidity() || !budgetField.reportValidity()) return false;
+        const seed = seedField.valueAsNumber;
+        const budget = budgetField.valueAsNumber;
+        const regime = document.getElementById("simRegime").value;
+
+        const runs = SIM_POLICIES.map(({ id, label }) => {
+          const sim = createSimWorld(seed, budget, regime, id);
+          while (stepSim(sim)) {}
+          return { id, label, sim, metrics: computeSimMetrics(sim) };
+        });
+
+        const bestF1 = Math.max(...runs.map((r) => r.metrics.f1));
+        const bestBrier = Math.min(...runs.map((r) => r.metrics.brier));
+        const bestInfoCost = Math.max(...runs.map((r) => r.metrics.infoCost));
+        const eps = 1e-9;
+
+        const body = document.getElementById("simCompareBody");
+        body.innerHTML = runs.map((r) => {
+          const isCurrent = state.sim && state.sim.policy === r.id;
+          const f1Tag = r.metrics.f1 >= bestF1 - eps ? `<span class="sim-best-tag">Best</span>` : "";
+          const brierTag = r.metrics.brier <= bestBrier + eps ? `<span class="sim-best-tag">Best</span>` : "";
+          const infoTag = r.metrics.infoCost >= bestInfoCost - eps ? `<span class="sim-best-tag">Best</span>` : "";
+          return `
+            <tr data-policy="${escapeHtml(r.id)}" class="${isCurrent ? "is-active-policy" : ""}">
+              <td>${escapeHtml(r.label)}</td>
+              <td class="num">${r.metrics.f1.toFixed(3)}${f1Tag}</td>
+              <td class="num">${r.metrics.brier.toFixed(3)}${brierTag}</td>
+              <td class="num">${r.metrics.infoCost.toFixed(3)}${infoTag}</td>
+              <td class="num">${(r.metrics.acc * 100).toFixed(1)}%</td>
+              <td class="num">${r.sim.spent.toFixed(1)} / ${budget.toFixed(1)}</td>
+              <td class="num">${r.sim.history.length - 1}</td>
+              <td><button type="button" class="btn sim-load-btn" data-load-policy="${escapeHtml(r.id)}">Load</button></td>
+            </tr>
+          `;
+        }).join("");
+
+        body.querySelectorAll("[data-load-policy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const policyId = btn.getAttribute("data-load-policy");
+            document.getElementById("simPolicy").value = policyId;
+            if (!initSimWorld()) return;
+            while (stepSimOnce()) {}
+            renderSim();
+          });
+        });
+
+        document.getElementById("simCompareMeta").textContent =
+          `Seed ${seed} · ${regime} · budget ${budget.toFixed(1)}`;
+        document.getElementById("simCompareWrap").hidden = false;
+        return true;
       }
 
       function getFilteredQueue() {
@@ -1842,20 +2032,23 @@
         }).join("");
 
         listEl.querySelectorAll(".atlas-row").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.selectedId = btn.getAttribute("data-id");
-            listEl.querySelector('[aria-current="true"]')?.setAttribute("aria-current", "false");
-            btn.setAttribute("aria-current", "true");
-            renderInspector();
-            if (window.matchMedia("(max-width: 980px)").matches) {
-              const inspector = document.getElementById("atlasInspector");
-              inspector.focus({ preventScroll: true });
-              inspector.scrollIntoView({ block: "start" });
-            }
-          });
+          btn.addEventListener("click", () => selectAtlasRow(btn, listEl, true));
         });
 
         renderInspector();
+      }
+
+      function selectAtlasRow(btn, listEl, moveToInspector) {
+        if (!btn || !listEl) return;
+        state.selectedId = btn.getAttribute("data-id");
+        listEl.querySelector('[aria-current="true"]')?.setAttribute("aria-current", "false");
+        btn.setAttribute("aria-current", "true");
+        renderInspector();
+        if (moveToInspector && window.matchMedia("(max-width: 980px)").matches) {
+          const inspector = document.getElementById("atlasInspector");
+          inspector.focus({ preventScroll: true });
+          inspector.scrollIntoView({ block: "start" });
+        }
       }
 
       function artifactLink(path) {
@@ -2021,8 +2214,60 @@
           }
         });
 
+        const atlasListEl = document.getElementById("atlasList");
+        atlasListEl.addEventListener("keydown", (e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          const rows = Array.from(atlasListEl.querySelectorAll(".atlas-row"));
+          if (!rows.length) return;
+          const idx = rows.indexOf(document.activeElement);
+          if (idx === -1) return;
+          let next = null;
+          if (e.key === "ArrowDown") next = Math.min(rows.length - 1, idx + 1);
+          else if (e.key === "ArrowUp") next = Math.max(0, idx - 1);
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = rows.length - 1;
+          if (next === null) return;
+          e.preventDefault();
+          rows[next].focus();
+          selectAtlasRow(rows[next], atlasListEl, false);
+        });
+
+        function copyTextFallback(text) {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          if (typeof area.select === "function") area.select();
+          let ok = false;
+          try {
+            ok = Boolean(document.execCommand && document.execCommand("copy"));
+          } catch (_err) {
+            ok = false;
+          }
+          area.remove();
+          return ok;
+        }
+
+        function announceSimStatus(text) {
+          const status = document.getElementById("simStatusLine");
+          if (status) status.textContent = text;
+        }
+
+        function setSimActionState(valid) {
+          ["simRunBtn", "simCompareBtn", "simCopyBtn", "simDownloadBtn"].forEach((id) => {
+            document.getElementById(id).disabled = !valid;
+          });
+          if (!valid) document.getElementById("simStepBtn").disabled = true;
+        }
+
         document.getElementById("simRunBtn").addEventListener("click", () => {
-          if (!initSimWorld()) return;
+          if (!initSimWorld()) {
+            setSimActionState(false);
+            return;
+          }
+          setSimActionState(true);
           while (stepSimOnce()) {}
           renderSim();
         });
@@ -2031,34 +2276,62 @@
           stepSimOnce();
           renderSim();
         });
-        document.getElementById("simResetBtn").addEventListener("click", initSimWorld);
+        document.getElementById("simCompareBtn").addEventListener("click", () => {
+          const ok = renderPolicyComparison();
+          setSimActionState(ok);
+          if (ok) {
+            announceSimStatus(
+              `Compared all 5 policies on seed ${document.getElementById("simSeed").valueAsNumber} (${document.getElementById("simRegime").value}, budget ${document.getElementById("simBudget").valueAsNumber.toFixed(1)}).`
+            );
+          }
+        });
+        document.getElementById("simResetBtn").addEventListener("click", () => {
+          const valid = initSimWorld();
+          setSimActionState(valid);
+        });
         // A trace always has a single seed, budget, regime and policy.
         ["simPolicy", "simRegime", "simSeed", "simBudget"].forEach((id) => {
           document.getElementById(id).addEventListener("change", () => {
             const valid = initSimWorld();
-            document.getElementById("simDownloadBtn").disabled = !valid;
-            if (!valid) document.getElementById("simStepBtn").disabled = true;
+            setSimActionState(valid);
+            if (!valid) {
+              document.getElementById("simCompareWrap").hidden = true;
+            } else if (id !== "simPolicy" && !document.getElementById("simCompareWrap").hidden) {
+              renderPolicyComparison();
+            }
           });
+        });
+        document.getElementById("simCopyBtn").addEventListener("click", async () => {
+          if (!state.sim) return;
+          const text = JSON.stringify(buildTracePayload(state.sim), null, 2) + "\n";
+          let ok = false;
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            try {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            } catch (_err) {
+              ok = copyTextFallback(text);
+            }
+          } else {
+            ok = copyTextFallback(text);
+          }
+          announceSimStatus(ok ? "Copied simulation trace JSON to clipboard." : "Clipboard unavailable. Use Export Trace JSON instead.");
         });
         document.getElementById("simDownloadBtn").addEventListener("click", () => {
           if (!state.sim) return;
-          const payload = {
-            experiment: "SWARMITE-EXP002-SIM",
-            seed: state.sim.seed,
-            policy: state.sim.policy,
-            regime: state.sim.regime,
-            budget: state.sim.budget,
-            metrics: computeSimMetrics(state.sim),
-            spent: state.sim.spent,
-            history: state.sim.history
-          };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const payload = buildTracePayload(state.sim);
+          const filename = `swarmite-exp002-seed-${state.sim.seed}-${state.sim.policy}.json`;
+          const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
           link.href = url;
-          link.download = `swarmite-exp002-seed-${state.sim.seed}-${state.sim.policy}.json`;
+          link.download = filename;
+          link.rel = "noopener";
+          document.body.appendChild(link);
           link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          announceSimStatus(`Exported ${filename}.`);
         });
       }
 
