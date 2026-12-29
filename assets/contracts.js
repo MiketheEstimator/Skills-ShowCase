@@ -24,11 +24,16 @@ const Contracts = (() => {
   function inspect(value, schema, path, errors) {
     const reject = message => errors.push(path + ' — ' + message);
     if (!schema) return reject('Missing schema.');
-    if (schema.type && ![schema.type].flat().some(t => types[t](value))) {
+    if (schema.type && ![schema.type].flat().some(t => Object.hasOwn(types, t) && types[t](value))) {
       return reject('Expected ' + [schema.type].flat().join(' or ') + '.');
     }
-    if ('const' in schema && value !== schema.const) reject('Expected ' + JSON.stringify(schema.const) + '.');
-    if (schema.enum && !schema.enum.includes(value)) reject('Choose one of ' + schema.enum.join(', ') + '.');
+    if (Object.hasOwn(schema, 'const') && canonical(value) !== canonical(schema.const)) {
+      reject('Expected ' + JSON.stringify(schema.const) + '.');
+    }
+    if (schema.enum && !schema.enum.some(opt => canonical(value) === canonical(opt))) {
+      const options = schema.enum.map(opt => (typeof opt === 'string' ? opt : JSON.stringify(opt)));
+      reject('Choose one of ' + options.join(', ') + '.');
+    }
     if (types.string(value)) {
       const size = Array.from(value).length;
       if (size < schema.minLength || size > schema.maxLength) reject('Invalid string length.');
@@ -57,13 +62,20 @@ const Contracts = (() => {
 
   function validate(doc, data) {
     const errors = [];
-    inspect(doc, data.schemas['artifact_envelope.schema.json'], '$', errors);
+    const schemas = data && types.object(data.schemas) ? data.schemas : {};
+    const formats = data && types.object(data.formats) ? data.formats : {};
+    const skills = data && data.registry && Array.isArray(data.registry.skills) ? data.registry.skills : [];
+    const checks = data && data.qa_gates && types.object(data.qa_gates.qa_checks) ? data.qa_gates.qa_checks : {};
+    const envelopeSchema = Object.hasOwn(schemas, 'artifact_envelope.schema.json') ? schemas['artifact_envelope.schema.json'] : null;
+    inspect(doc, envelopeSchema, '$', errors);
     if (!types.object(doc)) return errors;
-    const skill = data.registry.skills.find(s => s.skill_id === doc.skill_id);
+    const skill = skills.find(s => s && s.skill_id === doc.skill_id);
     if (!skill) errors.push('Unknown skill ID.');
-    else if (!skill.artifact_types.includes(doc.artifact_type)) errors.push('Skill does not produce this artifact type.');
+    else if (!Array.isArray(skill.artifact_types) || !skill.artifact_types.includes(doc.artifact_type)) {
+      errors.push('Skill does not produce this artifact type.');
+    }
     const gates = Array.isArray(doc.validation?.qa_gates_checked) ? doc.validation.qa_gates_checked : [];
-    if (gates.some(g => !Object.hasOwn(data.qa_gates.qa_checks, g))) errors.push('Unknown QA gate.');
+    if (gates.some(g => typeof g !== 'string' || !Object.hasOwn(checks, g))) errors.push('Unknown QA gate.');
     if (doc.validation?.status === 'pass' && skill && !gates.includes(skill.qa_gate_id)) {
       errors.push('Missing required QA gate for a passing result.');
     }
@@ -71,9 +83,9 @@ const Contracts = (() => {
       errors.push('Invalid payload type.');
     } else if (types.object(doc.payload) && typeof doc.payload.artifact_type === 'string') {
       if (doc.payload.artifact_type !== doc.artifact_type) errors.push('Payload and envelope artifact types differ.');
-      const schema = data.formats[doc.payload.artifact_type];
-      if (typeof schema !== 'string') errors.push('No registered payload schema.');
-      else inspect(doc.payload, data.schemas[schema], '$.payload', errors);
+      const schemaName = Object.hasOwn(formats, doc.payload.artifact_type) ? formats[doc.payload.artifact_type] : null;
+      if (typeof schemaName !== 'string' || !Object.hasOwn(schemas, schemaName)) errors.push('No registered payload schema.');
+      else inspect(doc.payload, schemas[schemaName], '$.payload', errors);
     } else if (doc.validation?.status === 'pass') {
       errors.push('A passing result needs a typed payload so it can be checked.');
     }
