@@ -414,6 +414,12 @@ global.document = {
 const author = require('./labs/skill-author.js');
 assert.equal(Object.hasOwn(author.PRESETS, 'ini'), false, 'Promoted ini preset should be removed');
 assert.equal(author.PRESETS.latex.skill_id, 'SKILL_DOC_LATEX');
+assert.equal(author.PRESETS.latex.schema_filename, 'pdf.schema.json');
+const pdfSchema = JSON.parse(require('node:fs').readFileSync('./schemas/pdf.schema.json', 'utf8'));
+const latexBundle = author.generateBundle(author.PRESETS.latex, {});
+assert.equal(latexBundle.validation.valid, true, 'LaTeX preset must pass draft validation');
+assert.deepEqual(latexBundle.entries.registryEntry.artifact_types, [pdfSchema.properties.artifact_type.const]);
+assert.ok(latexBundle.tabs.sheet.content.includes('ERR_PDF_001'));
 
 registerTree(root);
 const presetBtns = root.querySelectorAll('.sa-preset');
