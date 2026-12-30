@@ -19,7 +19,7 @@
 #atlas .atlas-tools label svg { position: absolute; left: 13px; top: 13px; color: var(--muted) }
 #atlas .atlas-tools input { padding-left: 40px; height: 44px; font-weight: 420 }
 #atlas .atlas-count { color: var(--muted); font: 12px var(--mono) }
-#atlas .atlas-export { margin-left: auto }
+#atlas .atlas-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto }
 #atlas .atlas-empty { padding: 52px 20px; text-align: center }
 #atlas .atlas-empty button { margin-top: 18px }
 #atlas .atlas-stage { display: grid; grid-template-columns: minmax(0, 1fr) 31%; align-items: stretch }
@@ -189,7 +189,7 @@
 @container (max-width: 670px) {
   #atlas .atlas-tools { gap: 10px; padding: 14px }
   #atlas .atlas-tools label { width: 100% }
-  #atlas .atlas-export { font-size: 13px; padding: 7px 10px; min-height: 36px }
+  #atlas .atlas-actions button { font-size: 13px; padding: 7px 10px; min-height: 36px }
   #atlas .atlas-map { --columns: 24% 1fr 30% 1fr 24%; padding: 0 14px }
   #atlas .atlas-graph { min-height: max(130px, calc(var(--rows) * 34px)) }
   #atlas .atlas-inspector { grid-template-columns: minmax(0, 1fr); padding: 0 18px }

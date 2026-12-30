@@ -58,12 +58,20 @@ window.renderAtlas = function renderAtlas(data) {
         <input type="search" placeholder="Find a skill, format, trigger or gate" aria-label="Find a skill, format, trigger or gate" autocomplete="off">
       </label>
       <span class="atlas-count" role="status"></span>
-      <button type="button" class="atlas-export">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
-        </svg>
-        Download path
-      </button>
+      <div class="atlas-actions">
+        <button type="button" class="atlas-copy">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy path
+        </button>
+        <button type="button" class="atlas-export">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+          </svg>
+          Download path
+        </button>
+      </div>
     </div>
     <div class="atlas-empty" hidden>
       <p>No matching skills. Try a format like PDF or a gate like code quality.</p>
@@ -89,6 +97,7 @@ window.renderAtlas = function renderAtlas(data) {
   const search = $('input');
   const graph = $('.atlas-graph');
   const inspector = $('.atlas-inspector');
+  const copy = $('.atlas-copy');
   const save = $('.atlas-export');
   const count = $('.atlas-count');
   let selected = byId.get('SKILL_DIAGRAM_MERMAID') || ordered[0];
@@ -132,6 +141,7 @@ window.renderAtlas = function renderAtlas(data) {
     $('.atlas-stage').hidden = !visible.length;
     $('.atlas-stage').classList.toggle('atlas-compact', visible.length < 9);
     $('.atlas-empty').hidden = !!visible.length;
+    copy.disabled = !visible.length;
     save.disabled = !visible.length;
     count.textContent = `${visible.length} of ${skills.length} skills`;
     if (!visible.length) return;
@@ -297,11 +307,65 @@ window.renderAtlas = function renderAtlas(data) {
   };
   $('.atlas-empty button').onclick = reset;
   $('.atlas-hint button').onclick = () => inspector.focus();
+  function fallbackCopy(content, label) {
+    const status = $('.atlas-announcement');
+    if (
+      typeof document.createElement !== 'function' ||
+      !document.body ||
+      typeof document.body.append !== 'function' ||
+      typeof document.execCommand !== 'function'
+    ) {
+      status.textContent = 'Clipboard unavailable. Download the JSON file instead.';
+      return false;
+    }
+    const area = document.createElement('textarea');
+    area.value = content;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    if (typeof area.select === 'function') area.select();
+    let ok = false;
+    try {
+      ok = Boolean(document.execCommand('copy'));
+    } catch {
+      ok = false;
+    }
+    if (typeof area.remove === 'function') area.remove();
+    status.textContent = ok
+      ? label + ' copied to clipboard.'
+      : 'Clipboard unavailable. Download the JSON file instead.';
+    return ok;
+  }
+
+  copy.onclick = () => {
+    if (!path) return;
+    const text = JSON.stringify(path, null, 2) + '\n';
+    const label = selected.skill_id + ' routing path';
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(text)).then(
+        () => { $('.atlas-announcement').textContent = label + ' copied to clipboard.'; },
+        () => fallbackCopy(text, label)
+      );
+      return;
+    }
+    fallbackCopy(text, label);
+  };
   save.onclick = () => {
+    if (!path) return;
+    const filename = selected.skill_id.toLowerCase() + '_path.json';
     const url = URL.createObjectURL(new Blob([JSON.stringify(path, null, 2) + '\n'], {type:'application/json'}));
     const a = link('', url);
-    a.download = selected.skill_id.toLowerCase() + '_path.json';
-    a.click();
+    a.download = filename;
+    a.rel = 'noopener';
+    if (document.body && typeof document.body.append === 'function') {
+      document.body.append(a);
+      a.click();
+      if (typeof a.remove === 'function') a.remove();
+    } else {
+      a.click();
+    }
+    $('.atlas-announcement').textContent = 'Downloaded ' + filename + '.';
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
   rebuild();

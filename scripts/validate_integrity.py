@@ -49,8 +49,21 @@ def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+SKILL_ID_RE = re.compile(r"^SKILL_[A-Z0-9_]+$")
+SHEET_ID_RE = re.compile(r"^SKILL_SHEET_[A-Z][A-Z0-9_]*$")
+QA_GATE_ID_RE = re.compile(r"^QA_GATE_[A-Z0-9_]+$")
+ERROR_CODE_RE = re.compile(r"^ERR_[A-Z0-9_]+$")
+
+
 def check_exists(label: str, rel: str, errors: list[str], root: Path = ROOT) -> None:
-    if not rel or not (root / rel).exists():
+    if not rel or not isinstance(rel, str):
+        errors.append(f"{label}: missing path '{rel}'")
+        return
+    target = (root / rel).resolve()
+    if not target.is_relative_to(root.resolve()):
+        errors.append(f"{label}: path escapes repository root '{rel}'")
+        return
+    if not target.exists():
         errors.append(f"{label}: missing path '{rel}'")
 
 
@@ -94,6 +107,8 @@ def validate_registry(errors: list[str], root: Path = ROOT) -> set[str]:
         if not sid:
             errors.append(f"skills[{i}]: missing skill_id")
             continue
+        if not isinstance(sid, str) or not SKILL_ID_RE.match(sid):
+            errors.append(f"skills[{i}]: invalid skill_id format '{sid}'")
         if sid in ids:
             errors.append(f"skills[{i}]: duplicate skill_id '{sid}'")
         ids.add(sid)
@@ -104,12 +119,15 @@ def validate_registry(errors: list[str], root: Path = ROOT) -> set[str]:
         if declared_categories and category and category not in declared_categories:
             errors.append(f"skills[{i}] ({sid}): unknown category '{category}'")
         artifact_types = skill.get("artifact_types")
-        if "artifact_types" in skill and (
-            not isinstance(artifact_types, list)
-            or not artifact_types
-            or any(not isinstance(item, str) or not item.strip() for item in artifact_types)
-        ):
-            errors.append(f"skills[{i}] ({sid}): artifact_types must be a non-empty list of strings")
+        if "artifact_types" in skill:
+            if (
+                not isinstance(artifact_types, list)
+                or not artifact_types
+                or any(not isinstance(item, str) or not item.strip() for item in artifact_types)
+            ):
+                errors.append(f"skills[{i}] ({sid}): artifact_types must be a non-empty list of strings")
+            elif len(set(artifact_types)) != len(artifact_types):
+                errors.append(f"skills[{i}] ({sid}): duplicate entry in artifact_types")
         check_exists(f"skills[{i}] ({sid}).playbook_ref", skill.get("playbook_ref", ""), errors, root=root)
 
     skill_cards_path = root / "spells/skill_cards.json"
@@ -155,9 +173,30 @@ def validate_router(skill_ids: set[str], errors: list[str], root: Path = ROOT) -
 
 
 def validate_qa(errors: list[str], root: Path = ROOT) -> set[str]:
-    qa = load_json(root / "ontology/qa_gates.json").get("qa_checks", {})
+    qa_doc = load_json(root / "ontology/qa_gates.json")
+    qa = qa_doc.get("qa_checks", {})
+    if not isinstance(qa, dict):
+        errors.append("qa_checks: must be an object")
+        return set()
     if "QA_GATE_SHOWCASE_CONTAMINATION" not in qa:
         errors.append("qa_checks: missing QA_GATE_SHOWCASE_CONTAMINATION")
+    for gate_id, checks in qa.items():
+        if not isinstance(gate_id, str) or not QA_GATE_ID_RE.match(gate_id):
+            errors.append(f"qa_checks: invalid gate ID format '{gate_id}'")
+        if not isinstance(checks, list) or not checks:
+            errors.append(f"qa_checks.{gate_id}: must be a non-empty list of rule objects")
+            continue
+        for idx, rule in enumerate(checks, start=1):
+            if not isinstance(rule, dict):
+                errors.append(f"qa_checks.{gate_id}[{idx}]: must be an object")
+                continue
+            code = rule.get("error_code")
+            if not isinstance(code, str) or not ERROR_CODE_RE.match(code):
+                errors.append(f"qa_checks.{gate_id}[{idx}]: invalid error_code '{code}'")
+            for field in ("description", "resolution"):
+                val = rule.get(field)
+                if not isinstance(val, str) or not val.strip():
+                    errors.append(f"qa_checks.{gate_id}[{idx}]: missing or empty '{field}'")
     return set(qa.keys())
 
 
@@ -173,6 +212,8 @@ def validate_skill_sheets(errors: list[str], root: Path = ROOT) -> None:
         ref = sheet.get("sheet_ref", "")
         if not sid:
             errors.append(f"skill_sheets[{i}]: missing sheet_id")
+        elif not isinstance(sid, str) or not SHEET_ID_RE.match(sid):
+            errors.append(f"skill_sheets[{i}]: invalid sheet_id format '{sid}'")
         elif sid in seen:
             errors.append(f"skill_sheets[{i}]: duplicate sheet_id '{sid}'")
         seen.add(sid)
