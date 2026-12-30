@@ -491,14 +491,32 @@
     return 'Comma (,)';
   }
 
+  const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+  function filterTableRows(rows, query, inferTypes = true) {
+    const list = Array.isArray(rows) ? rows : [];
+    const needle = String(query ?? '').trim().toLowerCase();
+    if (!needle) return list;
+    return list.filter(entry => {
+      const vals = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.values) ? entry.values : []);
+      return vals.some(raw => {
+        if (String(raw ?? '').toLowerCase().includes(needle)) return true;
+        const typed = inferValue(raw, inferTypes);
+        return String(typed).toLowerCase().includes(needle);
+      });
+    });
+  }
+
   const exportedApi = {
     SAMPLES,
+    MAX_FILE_BYTES,
     stripBom,
     normalizeLineEndings,
     detectDelimiter,
     parseDelimited,
     inferValue,
     inspectTable,
+    filterTableRows,
     toJsonRecords,
     serializeDelimited,
     normalizeFileName,
@@ -530,13 +548,13 @@
       <button type="button" id="tx-reset" class="quiet">Reset</button>
     </div>
     <div class="lab-grid">
-      <section class="panel stack" aria-labelledby="tx-input-heading">
+      <section class="panel stack tx-dropzone" id="tx-source-panel" aria-labelledby="tx-input-heading">
         <div class="row tx-head">
           <h2 id="tx-input-heading">Source table</h2>
           <span class="tag" id="tx-delim-badge">Comma (,)</span>
         </div>
         <div class="row tx-file-row">
-          <label for="tx-file">Load CSV or TSV file</label>
+          <label for="tx-file">Load or drop CSV/TSV file</label>
           <input id="tx-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
         </div>
         <div class="tx-controls">
@@ -585,6 +603,12 @@
         </div>
 
         <div id="tx-panel-table" role="tabpanel" aria-labelledby="tx-tab-table">
+          <div class="tx-filter-bar">
+            <label for="tx-row-filter" class="sr-only">Filter table rows</label>
+            <input id="tx-row-filter" type="search" placeholder="Filter rows across all columns (Esc to clear)" autocomplete="off">
+            <button type="button" id="tx-row-filter-clear" class="quiet" hidden>Clear</button>
+            <span id="tx-row-filter-status" class="tx-filter-status muted" role="status" aria-live="polite"></span>
+          </div>
           <div class="tx-table-wrap" tabindex="0" aria-label="Parsed table preview">
             <table id="tx-table"></table>
           </div>
@@ -607,12 +631,15 @@
             <div class="tx-contract-card">
               <div class="row tx-head"><h3>CSV metadata</h3><span class="tag" id="tx-csv-badge">—</span></div>
               <div class="tx-checksum" id="tx-csv-note"></div>
-              <pre id="tx-csv-json" class="tx-code"></pre>
+              <pre id="tx-csv-json" class="tx-code" tabindex="0" aria-label="CSV metadata contract JSON"></pre>
             </div>
             <div class="tx-contract-card">
               <div class="row tx-head"><h3>JSON metadata</h3><span class="tag" id="tx-json-badge">—</span></div>
-              <div class="tx-checksum">SHA-256: <code id="tx-sha256">—</code></div>
-              <pre id="tx-json-meta" class="tx-code"></pre>
+              <div class="row tx-sha-row">
+                <div class="tx-checksum">SHA-256: <code id="tx-sha256">—</code></div>
+                <button type="button" id="tx-copy-sha" class="tx-mini-btn" disabled>Copy hash</button>
+              </div>
+              <pre id="tx-json-meta" class="tx-code" tabindex="0" aria-label="JSON metadata contract JSON"></pre>
             </div>
           </div>
         </div>
@@ -678,12 +705,28 @@
 
   function renderTablePreview(table, inferTypes) {
     const tbl = el('table');
+    const query = el('row-filter').value;
+    const clearBtn = el('row-filter-clear');
+    const statusEl = el('row-filter-status');
+    clearBtn.hidden = !query;
+
     if (!table.headers.length) {
       tbl.innerHTML = '<tbody><tr><td class="muted">No columns detected.</td></tr></tbody>';
+      statusEl.textContent = '';
       return;
     }
-    const head = '<thead><tr>' + table.headers.map(h => `<th>${escapeHtml(h || '(empty)')}</th>`).join('') + '</tr></thead>';
-    const bodyRows = table.rows.slice(0, 100).map(entry => {
+
+    const filteredRows = filterTableRows(table.rows, query, inferTypes);
+    const hasFilter = query.trim().length > 0;
+    if (hasFilter) {
+      statusEl.textContent = `${filteredRows.length} of ${table.rows.length} row${table.rows.length === 1 ? '' : 's'}`;
+    } else {
+      statusEl.textContent = table.rows.length ? `${table.rows.length} row${table.rows.length === 1 ? '' : 's'}` : '';
+    }
+
+    const caption = `<caption class="sr-only">Parsed tabular preview (${filteredRows.length} of ${table.rows.length} rows shown)</caption>`;
+    const head = '<thead><tr>' + table.headers.map(h => `<th scope="col">${escapeHtml(h || '(empty)')}</th>`).join('') + '</tr></thead>';
+    const bodyRows = filteredRows.slice(0, 100).map(entry => {
       const cells = table.headers.map((_, idx) => {
         if (idx >= entry.values.length) return '<td class="danger">(missing)</td>';
         const val = inferValue(entry.values[idx], inferTypes);
@@ -696,11 +739,13 @@
     }).join('');
     const emptyNotice = table.rows.length === 0
       ? `<tr><td colspan="${table.headers.length}" class="muted">Header-only input (0 data records).</td></tr>`
+      : filteredRows.length === 0
+        ? `<tr><td colspan="${table.headers.length}" class="muted">No rows match "${escapeHtml(query.trim())}". Press Escape or Clear to show all rows.</td></tr>`
+        : '';
+    const extraNotice = filteredRows.length > 100
+      ? `<tr><td colspan="${table.headers.length}" class="muted">Showing first 100 of ${filteredRows.length} matching rows.</td></tr>`
       : '';
-    const extraNotice = table.rows.length > 100
-      ? `<tr><td colspan="${table.headers.length}" class="muted">Showing first 100 of ${table.rows.length} rows.</td></tr>`
-      : '';
-    tbl.innerHTML = head + '<tbody>' + bodyRows + emptyNotice + extraNotice + '</tbody>';
+    tbl.innerHTML = caption + head + '<tbody>' + bodyRows + emptyNotice + extraNotice + '</tbody>';
   }
 
   function currentOutputText() {
@@ -786,9 +831,30 @@
 
     const disabled = !table.valid;
     el('copy').disabled = disabled;
+    el('copy-sha').disabled = disabled || !checksum;
     el('download').disabled = disabled;
     el('export-csv').disabled = disabled || csvErrors.length > 0;
     el('export-json').disabled = disabled || jsonErrors.length > 0;
+  }
+
+  function loadLocalFile(file) {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      window.Lab.message(`File exceeds ${Math.round(MAX_FILE_BYTES / (1024 * 1024))} MB browser preview limit.`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      el('filename').value = file.name;
+      el('delimiter').value = 'auto';
+      el('source').value = String(reader.result || '');
+      el('row-filter').value = '';
+      sampleButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+      render();
+      window.Lab.message(`Loaded ${file.name}.`);
+    };
+    reader.onerror = () => window.Lab.message('Could not read the selected file.');
+    reader.readAsText(file, 'utf-8');
   }
 
   function loadSample(index) {
@@ -800,6 +866,7 @@
     el('infer').checked = sample.inferTypes;
     el('source').value = sample.text;
     el('format').value = 'json';
+    el('row-filter').value = '';
     render();
   }
 
@@ -818,25 +885,49 @@
       render();
     });
   }
+  el('row-filter').addEventListener('input', () => {
+    if (state) renderTablePreview(state.table, el('infer').checked);
+  });
+  el('row-filter').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && el('row-filter').value) {
+      e.preventDefault();
+      el('row-filter').value = '';
+      if (state) renderTablePreview(state.table, el('infer').checked);
+    }
+  });
+  el('row-filter-clear').addEventListener('click', () => {
+    el('row-filter').value = '';
+    if (state) renderTablePreview(state.table, el('infer').checked);
+    el('row-filter').focus();
+  });
   el('file').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      el('filename').value = file.name;
-      el('delimiter').value = 'auto';
-      el('source').value = String(reader.result || '');
-      sampleButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
-      render();
-      window.Lab.message(`Loaded ${file.name}.`);
-    };
-    reader.onerror = () => window.Lab.message('Could not read the selected file.');
-    reader.readAsText(file, 'utf-8');
+    loadLocalFile(file);
   });
+
+  const dropzone = el('source-panel');
+  if (dropzone) {
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropzone.classList.add('is-dragover');
+    });
+    dropzone.addEventListener('dragleave', e => {
+      if (!dropzone.contains(e.relatedTarget)) dropzone.classList.remove('is-dragover');
+    });
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('is-dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      loadLocalFile(file);
+    });
+  }
 
   el('copy').addEventListener('click', () => {
     const out = currentOutputText();
     if (out.text) window.Lab.copyText(out.text, out.ext.toUpperCase() + ' output');
+  });
+  el('copy-sha').addEventListener('click', () => {
+    if (state && state.checksum) window.Lab.copyText(state.checksum, 'SHA-256 digest');
   });
   el('download').addEventListener('click', () => {
     const out = currentOutputText();

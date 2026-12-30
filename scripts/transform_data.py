@@ -332,7 +332,7 @@ def normalize_file_name(name: str, ext: str) -> str:
 
 
 def format_json_records(records: list[dict[str, Any]]) -> str:
-    return json.dumps(records, indent=2, ensure_ascii=False, separators=(",", ": ")) + "\n"
+    return json.dumps(records, indent=2, ensure_ascii=False, separators=(",", ": "), allow_nan=False) + "\n"
 
 
 def compute_sha256_hex(text: str) -> str:
@@ -414,16 +414,26 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser.add_argument("--allow-policy-terms", action="store_true", help="Skip INTEGRITY_POLICY.md forbidden-term gate.")
     args = parser.parse_args(argv)
 
-    if args.input == "-":
-        raw_text = sys.stdin.read()
-        default_name = "stdin.csv"
-    else:
-        path = Path(args.input)
-        if not path.is_file():
-            print(f"Input file not found: {path}", file=sys.stderr)
-            return 1
-        raw_text = path.read_text(encoding="utf-8")
-        default_name = path.name
+    try:
+        if args.input == "-":
+            raw_text = sys.stdin.read()
+            default_name = "stdin.csv"
+        else:
+            path = Path(args.input)
+            if not path.is_file():
+                print(
+                    json.dumps({"status": "fail", "errors": [f"Input file not found: {path}"]}, indent=2),
+                    file=sys.stderr,
+                )
+                return 1
+            raw_text = path.read_text(encoding="utf-8")
+            default_name = path.name
+    except (UnicodeDecodeError, OSError) as exc:
+        print(
+            json.dumps({"status": "fail", "errors": [f"Failed to read UTF-8 input: {exc}"]}, indent=2),
+            file=sys.stderr,
+        )
+        return 1
 
     if not args.allow_policy_terms:
         violations = scan_policy_violations(raw_text, root=root)
