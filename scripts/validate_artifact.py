@@ -87,6 +87,32 @@ def _is_number(value: Any) -> bool:
     return isinstance(value, float) and math.isfinite(value)
 
 
+def _canonical_json_value(value: Any) -> Any:
+    """Normalize finite integral floats (including -0.0) while preserving booleans distinctly."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return [_canonical_json_value(item) for item in value]
+    if isinstance(value, dict):
+        return {k: _canonical_json_value(v) for k, v in value.items()}
+    return value
+
+
+def _json_equal(left: Any, right: Any) -> bool:
+    """Compare two JSON values recursively, keeping booleans distinct from numbers."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return isinstance(left, bool) and isinstance(right, bool) and left is right
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(_json_equal(a, b) for a, b in zip(left, right))
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(_json_equal(left[k], right[k]) for k in left)
+    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+        return math.isfinite(left) and math.isfinite(right) and left == right
+    return type(left) is type(right) and left == right
+
+
 _TYPE_CHECKERS = {
     "object": lambda v: isinstance(v, dict),
     "array": lambda v: isinstance(v, list),
@@ -145,16 +171,11 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
         errors.append(f"{path}: expected type {expected_type!r}, got {type(instance).__name__}")
         return errors
 
-    # Python compares False == 0 and True == 1. JSON booleans are distinct.
-    if "const" in schema and (
-        instance != schema["const"] or isinstance(instance, bool) != isinstance(schema["const"], bool)
-    ):
+    # Python compares False == 0 and True == 1 recursively. JSON booleans are distinct.
+    if "const" in schema and not _json_equal(instance, schema["const"]):
         errors.append(f"{path}: expected const {schema['const']!r}, got {instance!r}")
 
-    if "enum" in schema and not any(
-        instance == opt and isinstance(instance, bool) == isinstance(opt, bool)
-        for opt in schema["enum"]
-    ):
+    if "enum" in schema and not any(_json_equal(instance, opt) for opt in schema["enum"]):
         errors.append(f"{path}: value {instance!r} is not in enum {schema['enum']!r}")
 
     if isinstance(instance, str):
@@ -184,7 +205,7 @@ def validate_instance(instance: Any, schema: dict[str, Any], path: str = "$") ->
         if "maxItems" in schema and len(instance) > schema["maxItems"]:
             errors.append(f"{path}: length {len(instance)} > maxItems {schema['maxItems']}")
         if schema.get("uniqueItems"):
-            encoded = [json.dumps(item, sort_keys=True) for item in instance]
+            encoded = [json.dumps(_canonical_json_value(item), sort_keys=True) for item in instance]
             if len(encoded) != len(set(encoded)):
                 errors.append(f"{path}: array items must be unique")
         item_schema = schema.get("items")

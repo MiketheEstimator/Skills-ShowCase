@@ -500,6 +500,46 @@
         transition: none !important;
       }
     }
+    @media (forced-colors: active) {
+      .card, .panel, .controls-panel, .table-wrap, svg#dagSvg, .log, .bench-note {
+        border: 1px solid CanvasText;
+      }
+      .tab-btn[aria-selected="true"],
+      .tab-btn[aria-pressed="true"],
+      button.primary {
+        outline: 2px solid Highlight;
+      }
+    }
+    @media print {
+      .skip-link,
+      .site-header,
+      .btn-row,
+      .shortcut-hint,
+      #splitToggleWrap {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF;
+        color: #111111;
+      }
+      main {
+        padding: 0;
+      }
+      .panel, .card, .controls-panel, .bench-note, .log, svg#dagSvg {
+        background: #FFFFFF;
+        border-color: #999999;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .log {
+        max-height: none;
+        overflow: visible;
+      }
+      a {
+        color: #111111;
+        text-decoration: underline;
+      }
+    }
   </style>
 </head>
 <body>
@@ -563,7 +603,9 @@
         <button id="compareAll" type="button">Compare All Policies</button>
         <button id="reset" type="button">Reset Learned Policy</button>
         <button id="download" type="button" disabled>Download JSON</button>
+        <button id="copyJson" type="button" disabled>Copy JSON</button>
       </div>
+      <span id="actionStatus" class="sr-only" role="status" aria-live="polite"></span>
       <p class="tiny" style="margin-bottom:0">Use the same seed to compare strategies on the same worlds. Reset the learned policy before repeating an adaptive run from scratch. <span class="shortcut-hint">Shortcut: <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> to run.</span></p>
     </section>
 
@@ -1287,6 +1329,12 @@
       const runButton = document.getElementById('run');
       const compareButton = document.getElementById('compareAll');
       const downloadButton = document.getElementById('download');
+      const copyJsonButton = document.getElementById('copyJson');
+      const actionStatusEl = document.getElementById('actionStatus');
+
+      function announceAction(message) {
+        if (actionStatusEl) actionStatusEl.textContent = message;
+      }
 
       function readConfig() {
         for (const input of [worldsEl, budgetEl, varsEl, seedEl]) {
@@ -1353,6 +1401,8 @@
           weights: { ...weights },
           ...(sameComparisonConfig ? { comparison: lastResults.comparison } : {})
         };
+        downloadButton.disabled = false;
+        copyJsonButton.disabled = false;
 
         updateSummaryCards(summary, (delta >= 0 ? '+' : '') + delta.toFixed(3));
         logEl.textContent = JSON.stringify(lastResults, null, 2);
@@ -1409,6 +1459,8 @@
           weights: { ...weights },
           comparison
         };
+        downloadButton.disabled = false;
+        copyJsonButton.disabled = false;
 
         updateSummaryCards(activeRow, '0.000');
         renderComparison(cfg, comparison);
@@ -1428,6 +1480,7 @@
         weights = { ...DEFAULT_WEIGHTS };
         try { window.localStorage.removeItem(STORAGE_KEY); } catch (_err) {}
         renderBars();
+        announceAction('Learned policy reset to default weights.');
         logEl.textContent = 'Learned policy reset.' + (lastResults ? '\nLast run\n' + JSON.stringify(lastResults, null, 2) : '');
       });
       downloadButton.addEventListener('click', () => {
@@ -1439,8 +1492,39 @@
         const a = document.createElement('a');
         a.href = url;
         a.download = 'swarmite-exp001-results.json';
+        document.body.append(a);
         a.click();
+        a.remove();
+        announceAction('Downloaded swarmite-exp001-results.json.');
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      copyJsonButton.addEventListener('click', () => {
+        if (!lastResults) {
+          announceAction('Run an experiment first before copying JSON results.');
+          return;
+        }
+        const payloadText = JSON.stringify(lastResults, null, 2);
+        const fallbackCopy = () => {
+          const area = document.createElement('textarea');
+          area.value = payloadText;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.append(area);
+          area.select();
+          let ok = false;
+          try { ok = Boolean(document.execCommand('copy')); } catch (_err) { ok = false; }
+          area.remove();
+          announceAction(ok ? 'Copied JSON results to clipboard.' : 'Clipboard unavailable. Select JSON from Latest run telemetry.');
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(payloadText).then(
+            () => announceAction('Copied JSON results to clipboard.'),
+            fallbackCopy
+          );
+        } else {
+          fallbackCopy();
+        }
       });
 
       const benchTabList = Array.from(document.querySelectorAll('#benchTabs .tab-btn'));

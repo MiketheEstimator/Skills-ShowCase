@@ -523,7 +523,7 @@ COMMIT;`
   function normalizeFileName(rawName, artifactType) {
     const cleaned = String(rawName || '')
       .trim()
-      .replace(/[\\/]+/g, '')
+      .replace(/[\\/'"\r\n\t]+/g, '')
       .replace(/\s+/g, '_');
     const fallback = artifactType === 'sqlite' ? 'schema.sqlite' : 'schema.sql';
     if (!cleaned) return fallback;
@@ -587,12 +587,14 @@ COMMIT;`
   function buildPythonHelper(fileName, dialect) {
     const dbName = normalizeFileName(fileName, 'sqlite').replace(/\.sql$/i, '.sqlite');
     const sqlName = normalizeFileName(fileName, 'sql').replace(/\.(sqlite|db)$/i, '.sql');
+    const dbLiteral = JSON.stringify(dbName);
+    const sqlLiteral = JSON.stringify(sqlName);
     if (dialect !== 'sqlite') {
       return `# Parameterized access note for ${dialect}
 # Run ${sqlName} inside a transaction with your database driver.
 # Always bind parameters (e.g. %s or $1) instead of string formatting.
 
-SQL_SCRIPT = "${sqlName}"
+SQL_SCRIPT = ${sqlLiteral}
 print(f"Apply {SQL_SCRIPT} using a transactional client session.")
 `;
     }
@@ -600,8 +602,8 @@ print(f"Apply {SQL_SCRIPT} using a transactional client session.")
 from pathlib import Path
 import sqlite3
 
-DB_PATH = Path("${dbName}")
-SQL_PATH = Path("${sqlName}")
+DB_PATH = Path(${dbLiteral})
+SQL_PATH = Path(${sqlLiteral})
 
 
 def init_and_verify(db_path: Path = DB_PATH, sql_path: Path = SQL_PATH) -> None:
@@ -832,6 +834,7 @@ if __name__ == "__main__":
     });
 
     const downloadSqlBtn = el('button', { type: 'button', textContent: 'Download .sql' });
+    const copyOutputBtn = el('button', { type: 'button', textContent: 'Copy output' });
     const exportEnvelopeBtn = el('button', { type: 'button', className: 'primary', textContent: 'Export validated JSON' });
 
     const outputPanel = el('section', { className: 'panel stack', 'aria-labelledby': 'output-heading' }, [
@@ -843,7 +846,7 @@ if __name__ == "__main__":
       summaryStrip,
       tablist,
       tabPanel,
-      el('div', { className: 'actions' }, [exportEnvelopeBtn, downloadSqlBtn])
+      el('div', { className: 'actions' }, [exportEnvelopeBtn, downloadSqlBtn, copyOutputBtn])
     ]);
 
     root.append(presetsBar, el('div', { className: 'lab-grid' }, [editorPanel, outputPanel]));
@@ -989,11 +992,45 @@ if __name__ == "__main__":
       render();
     });
 
+    function getActiveCopySpec() {
+      const analysis = analyzeSql(state.sql, { dialect: state.dialect });
+      const payload = buildMetadataPayload(analysis, {
+        fileName: state.fileName,
+        artifactType: state.artifactType,
+        dialect: state.dialect,
+        checksumSha256: state.checksum
+      });
+      const envelope = buildEnvelope(payload, analysis, bundle.version);
+      if (state.activeTab === 'checks') {
+        const lines = analysis.checks.map(check => {
+          const tag = check.passed ? 'PASS' : (check.severity === 'required' ? 'FAIL' : 'WARN');
+          return `[${tag}] ${check.label}: ${check.detail}`;
+        });
+        return { label: 'QA checks summary', text: lines.join('\n') };
+      }
+      if (state.activeTab === 'python') {
+        return { label: 'Python helper', text: buildPythonHelper(state.fileName, state.dialect) };
+      }
+      if (state.activeTab === 'payload') {
+        return { label: 'Metadata JSON', text: JSON.stringify(payload, null, 2) };
+      }
+      return { label: 'Artifact envelope', text: JSON.stringify(envelope, null, 2) };
+    }
+
     downloadSqlBtn.addEventListener('click', () => {
       const outName = normalizeFileName(state.fileName, 'sql').replace(/\.(sqlite|db)$/i, '.sql');
       if (window.Lab && typeof window.Lab.download === 'function') {
         window.Lab.download(outName, state.sql.trim() + '\n', 'application/sql');
         announce(`Downloaded ${outName}.`);
+      }
+    });
+
+    copyOutputBtn.addEventListener('click', () => {
+      const { label, text } = getActiveCopySpec();
+      if (window.Lab && typeof window.Lab.copyText === 'function') {
+        window.Lab.copyText(text, label);
+      } else {
+        announce('Clipboard unavailable. Select and copy manually.');
       }
     });
 
