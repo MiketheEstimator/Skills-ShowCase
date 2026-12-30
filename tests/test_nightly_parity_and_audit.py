@@ -136,6 +136,18 @@ class UniqueItemsParityTests(unittest.TestCase):
                 f"Python uniqueItems mismatch for {instance!r}: errors={errors}",
             )
 
+    def test_python_const_and_enum_nested_boolean_parity(self) -> None:
+        const_schema = {"const": {"flag": 1, "items": [0]}}
+        self.assertEqual(va.validate_instance({"flag": 1.0, "items": [-0.0]}, const_schema), [])
+        self.assertTrue(va.validate_instance({"flag": True, "items": [0]}, const_schema))
+        self.assertTrue(va.validate_instance({"flag": 1, "items": [False]}, const_schema))
+
+        enum_schema = {"enum": [{"ok": True}, [1]]}
+        self.assertEqual(va.validate_instance({"ok": True}, enum_schema), [])
+        self.assertEqual(va.validate_instance([1.0], enum_schema), [])
+        self.assertTrue(va.validate_instance({"ok": 1}, enum_schema))
+        self.assertTrue(va.validate_instance([True], enum_schema))
+
     @unittest.skipUnless(shutil.which("node"), "Node is required for JS validator parity tests")
     def test_python_and_js_unique_items_parity(self) -> None:
         cases = [
