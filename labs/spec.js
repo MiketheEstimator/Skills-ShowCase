@@ -176,9 +176,14 @@
           <button type="button" id="spec-md">${download} Markdown</button>
         </div>
         <details class="spec-md-preview">
-          <summary>Preview compiled Markdown</summary>
+          <summary>Preview compiled outputs</summary>
           <div class="spec-md-tools">
+            <div class="row" role="group" aria-label="Preview format">
+              <button type="button" id="spec-preview-md" aria-pressed="true">Markdown</button>
+              <button type="button" id="spec-preview-json" aria-pressed="false">JSON</button>
+            </div>
             <button type="button" id="spec-copy-md">Copy Markdown</button>
+            <button type="button" id="spec-copy-json">Copy JSON</button>
             <span id="spec-copy-status" class="muted" role="status" aria-live="polite"></span>
           </div>
           <pre><code id="spec-md-code"></code></pre>
@@ -192,16 +197,55 @@
   const jsonButton = byId('spec-json');
   const mdButton = byId('spec-md');
   const copyMdButton = byId('spec-copy-md');
+  const copyJsonButton = byId('spec-copy-json');
+  const previewMdButton = byId('spec-preview-md');
+  const previewJsonButton = byId('spec-preview-json');
   const copyStatus = byId('spec-copy-status');
   const mdCode = byId('spec-md-code');
   let copyTimer = null;
   let example = 0;
+  let previewMode = 'md';
   const current = () => compile(Object.fromEntries(new FormData(form)));
+
+  function buildJsonText(payload) {
+    const built = window.Lab && typeof window.Lab.buildEnvelope === 'function'
+      ? window.Lab.buildEnvelope(payload)
+      : { doc: payload, errors: [] };
+    if (!built.doc) return JSON.stringify(payload, null, 2) + '\n';
+    return JSON.stringify(built.doc, null, 2) + '\n';
+  }
 
   function showCopyStatus(message) {
     copyStatus.textContent = message;
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 3600);
+  }
+
+  async function copyOutput(text, label, fallbackHint) {
+    if (window.Lab && typeof window.Lab.copyText === 'function') {
+      const ok = await window.Lab.copyText(text, label);
+      showCopyStatus(ok ? `Copied ${label}.` : fallbackHint);
+      return;
+    }
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      showCopyStatus(`Copied ${label}.`);
+    } catch (_err) {
+      showCopyStatus(fallbackHint);
+    }
+  }
+
+  function updatePreview(payload, ready) {
+    previewMdButton.setAttribute('aria-pressed', String(previewMode === 'md'));
+    previewJsonButton.setAttribute('aria-pressed', String(previewMode === 'json'));
+    if (!ready) {
+      mdCode.textContent = previewMode === 'json'
+        ? 'Resolve conflicts and complete required fields to preview the JSON envelope.'
+        : 'Resolve conflicts and complete required fields to preview compiled Markdown.';
+      return;
+    }
+    mdCode.textContent = previewMode === 'json' ? buildJsonText(payload) : markdown(payload);
   }
 
   function render() {
@@ -254,10 +298,8 @@
       li.textContent = item || 'Complete the brief to generate this check.';
       return li;
     }));
-    mdCode.textContent = ready
-      ? markdown(payload)
-      : 'Resolve conflicts and complete required fields to preview compiled Markdown.';
-    jsonButton.disabled = mdButton.disabled = copyMdButton.disabled = !ready;
+    updatePreview(payload, ready);
+    jsonButton.disabled = mdButton.disabled = copyMdButton.disabled = copyJsonButton.disabled = !ready;
   }
 
   function load(index) {
@@ -271,6 +313,16 @@
 
   presets.forEach((button, index) => { button.onclick = () => load(index); });
   byId('spec-reset').onclick = () => load(example);
+  previewMdButton.onclick = () => {
+    previewMode = 'md';
+    const { payload, ready } = current();
+    updatePreview(payload, ready);
+  };
+  previewJsonButton.onclick = () => {
+    previewMode = 'json';
+    const { payload, ready } = current();
+    updatePreview(payload, ready);
+  };
   form.onsubmit = event => event.preventDefault();
   form.oninput = render;
   jsonButton.onclick = () => {
@@ -282,17 +334,15 @@
     if (!ready) return;
     window.Lab.download('specification.md', markdown(payload), 'text/markdown;charset=utf-8');
   };
-  copyMdButton.onclick = async () => {
+  copyMdButton.onclick = () => {
     const { payload, ready } = current();
     if (!ready) return;
-    const text = markdown(payload);
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(text);
-      showCopyStatus('Copied Markdown.');
-    } catch (_err) {
-      showCopyStatus('Clipboard unavailable. Use the Markdown download button.');
-    }
+    copyOutput(markdown(payload), 'Markdown', 'Clipboard unavailable. Use the Markdown download button.');
+  };
+  copyJsonButton.onclick = () => {
+    const { payload, ready } = current();
+    if (!ready) return;
+    copyOutput(buildJsonText(payload), 'JSON envelope', 'Clipboard unavailable. Use the Export JSON button.');
   };
   load(0);
 })();

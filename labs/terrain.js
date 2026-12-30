@@ -77,8 +77,23 @@
     return `${pct > 0 ? '+' : '−'}${label}%`;
   }
 
+  function summarizeComparison(current, baseline) {
+    const pct = (a, b) => {
+      const formatted = formatPercentDelta(a, b);
+      return formatted ? ` (${formatted})` : '';
+    };
+    return [
+      'Rail–Terrain Studio comparison (harmonic-rail-v1)',
+      `Current:  ${current.speed} km/h · ${current.smoothing} m smoothing · ${current.relief}% relief`,
+      `Baseline: ${baseline.speed} km/h · ${baseline.smoothing} m smoothing · ${baseline.relief}% relief`,
+      `Peak vertical acceleration: ${current.peakAcceleration.toFixed(3)} m/s² vs ${baseline.peakAcceleration.toFixed(3)} m/s²${pct(current.peakAcceleration, baseline.peakAcceleration)}`,
+      `Steepest grade: ${current.peakGrade.toFixed(2)}% vs ${baseline.peakGrade.toFixed(2)}%${pct(current.peakGrade, baseline.peakGrade)}`,
+      `Cut + fill: ${Math.round(current.earthwork).toLocaleString('en-US')} m³ vs ${Math.round(baseline.earthwork).toLocaleString('en-US')} m³${pct(current.earthwork, baseline.earthwork)}`,
+    ].join('\n');
+  }
+
   if (typeof document === 'undefined') {
-    module.exports = { simulate, payload, csv, formatPercentDelta };
+    module.exports = { simulate, payload, csv, formatPercentDelta, summarizeComparison };
     return;
   }
 
@@ -139,6 +154,7 @@
         <button type="button" id="rail-pin">Set current as baseline</button>
       </div>
       <div class="actions">
+        <button type="button" id="rail-copy">Copy summary</button>
         <button type="button" id="rail-csv">Download CSV</button>
         <button type="button" id="rail-json" class="primary">Export JSON</button>
       </div>
@@ -219,12 +235,17 @@
   }
 
   function inspect(metres) {
+    if (!Number.isFinite(metres)) return;
+    const marker = find('marker');
+    const groundDot = find('ground');
+    const trackDot = find('track');
+    if (!marker || !groundDot || !trackDot) return;
     station = Math.min(length, Math.max(0, Math.round(metres / step) * step));
     const { ground, track, acceleration: a } = current.samples[station / step];
     const b = baseline.samples[station / step].acceleration;
-    find('marker').setAttribute('transform', 'translate(' + X(station) + ' 0)');
-    find('ground').setAttribute('cy', Y(acceleration ? b : ground));
-    find('track').setAttribute('cy', Y(acceleration ? a : track));
+    marker.setAttribute('transform', 'translate(' + X(station) + ' 0)');
+    groundDot.setAttribute('cy', Y(acceleration ? b : ground));
+    trackDot.setAttribute('cy', Y(acceleration ? a : track));
     const offset = track - ground;
     const depth = Math.abs(offset) < 0.05 ? 'At grade' :
       (offset > 0 ? 'Fill ' : 'Cut ') + Math.abs(offset).toFixed(1) + ' m';
@@ -238,6 +259,7 @@
       : `${km}, ground ${ground.toFixed(1)} m, track ${track.toFixed(1)} m, ${depth}`);
   }
 
+  let stepTimer = null;
   function setPlayback(playing) {
     const button = find('play');
     button.title = playing ? 'Pause route preview' : 'Play route preview';
@@ -245,8 +267,20 @@
     button.innerHTML = `<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
       <path fill="currentColor" d="${playing ? 'M3 2h4v12H3z M9 2h4v12H9z' : 'M3 1L15 8L3 15Z'}"/></svg>`;
     if (frame !== null) cancelAnimationFrame(frame);
+    if (stepTimer !== null) clearInterval(stepTimer);
     frame = null;
+    stepTimer = null;
     if (!playing) return;
+    const reduceMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      if (station === length) inspect(0);
+      stepTimer = setInterval(() => {
+        inspect(station + 500);
+        if (station === length) setPlayback(false);
+      }, 250);
+      return;
+    }
     const start = performance.now();
     const origin = station === length ? 0 : station;
     // Compress trip time by a factor of 12. The marker follows the speed setting.
@@ -308,17 +342,24 @@
     update();
   }
 
+  function isPlaying() {
+    return frame !== null || stepTimer !== null;
+  }
+
   function point(event) {
-    if (frame !== null) setPlayback(false);
+    if (!(plotWidth > 0)) return;
+    if (isPlaying()) setPlayback(false);
     inspect((event.clientX - chart.getBoundingClientRect().left - left) * length / plotWidth);
   }
 
   chart.addEventListener('pointerdown', event => {
-    chart.setPointerCapture(event.pointerId);
+    if (typeof chart.setPointerCapture === 'function' && event.pointerId !== undefined) {
+      try { chart.setPointerCapture(event.pointerId); } catch (_err) { /* ignore synthetic pointer events */ }
+    }
     point(event);
   });
   chart.addEventListener('pointermove', event => {
-    if (event.buttons || (event.pointerType === 'mouse' && frame === null)) point(event);
+    if (event.buttons || (event.pointerType === 'mouse' && !isPlaying())) point(event);
   });
   chart.addEventListener('keydown', event => {
     const next = {
@@ -331,7 +372,7 @@
       inspect(next[event.key]);
     }
   });
-  find('play').addEventListener('click', () => setPlayback(frame === null));
+  find('play').addEventListener('click', () => setPlayback(!isPlaying()));
   for (const mode of ['elevation', 'acceleration']) {
     find(mode).addEventListener('click', () => {
       acceleration = mode === 'acceleration';
@@ -343,6 +384,11 @@
   for (const [key] of settings) find(key).addEventListener('input', update);
   find('reset').addEventListener('click', reset);
   find('pin').addEventListener('click', () => { baseline = current; compare(); draw(); });
+  find('copy').addEventListener('click', () => {
+    if (window.Lab && typeof window.Lab.copyText === 'function') {
+      window.Lab.copyText(summarizeComparison(current, baseline), 'Summary');
+    }
+  });
   find('json').addEventListener('click', () => window.Lab.exportArtifact(payload(current, baseline)));
   find('csv').addEventListener('click', () => window.Lab.download('rail-profile.csv', csv(current, baseline), 'text/csv;charset=utf-8'));
   reset();

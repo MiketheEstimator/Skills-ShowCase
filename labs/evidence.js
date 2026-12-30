@@ -85,6 +85,15 @@
       return '';
     }
 
+    fieldErrors() {
+      const stale = this.draft.revision !== this.current.revision;
+      const locator = stale || this.draft.locator !== section;
+      const quote = stale || this.draft.quote !== this.current.quote;
+      const limitInvalid = !Number.isInteger(this.draft.limit) || this.draft.limit < 1;
+      const limit = stale || limitInvalid || this.draft.limit !== this.current.limit;
+      return { stale, locator, quote, limit };
+    }
+
     check() {
       this.record(this.error() ? 'mismatch' : 'matched');
     }
@@ -168,11 +177,11 @@
         <div class="ev-fields">
           <div>
             <label for="ev-limit">Guests per session</label>
-            <input type="number" min="1" step="1" id="ev-limit" inputmode="numeric" />
+            <input type="number" min="1" step="1" id="ev-limit" inputmode="numeric" aria-describedby="ev-feedback" />
           </div>
           <div>
             <label for="ev-section">Source section</label>
-            <select id="ev-section">
+            <select id="ev-section" aria-describedby="ev-feedback">
               <option value="2.1">§2.1</option>
               <option value="2.2">§2.2</option>
               <option value="2.3">§2.3</option>
@@ -184,7 +193,8 @@
             <label for="ev-quote">Exact quote</label>
             <button type="button" id="ev-restage" class="quiet">Use current values</button>
           </div>
-          <textarea id="ev-quote" rows="2" spellcheck="false"></textarea>
+          <textarea id="ev-quote" rows="2" spellcheck="false" aria-describedby="ev-quote-meta ev-feedback"></textarea>
+          <span id="ev-quote-meta" class="muted"></span>
         </div>
         <p id="ev-feedback" role="status" aria-live="polite"></p>
         <div class="actions">
@@ -198,10 +208,15 @@
         <div class="row"><h2 id="ev-release">Release plan</h2><span id="ev-ready" class="tag"></span></div>
         <div class="actions">
           <button type="button" id="ev-reset" class="quiet">Reset</button>
+          <button type="button" id="ev-copy" disabled>Copy JSON</button>
           <button type="button" class="primary" id="ev-export" disabled>Export JSON</button>
         </div>
       </div>
       <div id="ev-chain"></div>
+      <details class="ev-preview">
+        <summary>Preview approved JSON envelope</summary>
+        <pre><code id="ev-json-code"></code></pre>
+      </details>
       <details>
         <summary>Review history <span id="ev-count"></span></summary>
         <ol id="ev-history"></ol>
@@ -209,6 +224,28 @@
     </section>`;
 
   let ledger = new Ledger();
+  let cachedEnvelope = null;
+
+  function resolveEnvelopeText() {
+    const payload = ledger.artifact();
+    if (!payload) {
+      cachedEnvelope = null;
+      return '';
+    }
+    if (cachedEnvelope && cachedEnvelope.revision === ledger.current.revision && cachedEnvelope.historyLength === ledger.history.length) {
+      return cachedEnvelope.text;
+    }
+    const built = window.Lab && typeof window.Lab.buildEnvelope === 'function'
+      ? window.Lab.buildEnvelope(payload)
+      : { doc: payload, errors: [] };
+    if (!built.doc) {
+      cachedEnvelope = null;
+      return '';
+    }
+    const text = JSON.stringify(built.doc, null, 2) + '\n';
+    cachedEnvelope = { revision: ledger.current.revision, historyLength: ledger.history.length, text };
+    return text;
+  }
 
   function showDraft() {
     get('section').value = ledger.draft.locator;
@@ -243,6 +280,7 @@
     const stale = draft.revision !== current.revision;
     const checked = state === 'matched';
     const failed = stale || state === 'mismatch';
+    const fieldFlags = ledger.fieldErrors();
     get('original').textContent = current.quote;
     get('status').textContent = 'Issued · Rev ' + current.revision;
     get('version').textContent = (stale ? 'Stale' : 'Citing') + ' · Rev ' + draft.revision;
@@ -251,6 +289,24 @@
     get('changed').textContent = revised
       ? `Revision B replaces A. The limit fell from ${limits.A} to ${limits.B} guests.`
       : 'Simulate a change to the guest limit.';
+
+    get('limit').setAttribute('aria-invalid', String(failed && fieldFlags.limit));
+    get('section').setAttribute('aria-invalid', String(failed && fieldFlags.locator));
+    get('quote').setAttribute('aria-invalid', String(failed && fieldFlags.quote));
+
+    const quoteMeta = get('quote-meta');
+    const quoteChars = Array.from(String(draft.quote ?? '')).length;
+    const sourceChars = Array.from(current.quote).length;
+    if (draft.quote === current.quote && !stale) {
+      quoteMeta.className = 'success';
+      quoteMeta.textContent = `${quoteChars} / ${sourceChars} chars · Matches §${section} verbatim`;
+    } else if (stale) {
+      quoteMeta.className = 'danger';
+      quoteMeta.textContent = `${quoteChars} / ${sourceChars} chars · Stale draft from Rev ${draft.revision}`;
+    } else {
+      quoteMeta.className = 'muted';
+      quoteMeta.textContent = `${quoteChars} / ${sourceChars} chars · ${quoteDiffHint(draft.quote, current.quote)}`;
+    }
 
     get('feedback').className = failed ? 'danger' : checked || ready ? 'success' : 'muted';
     get('feedback').textContent = failed ? ledger.error()
@@ -266,7 +322,12 @@
     get('approve').textContent = ready ? 'Withdraw approval' : 'Approve meaning';
     get('ready').textContent = ready ? 'Approved' : 'Preview · 2 tasks on hold';
     get('ready').className = 'tag ' + (ready ? 'success' : 'warning');
+
+    const envelopeText = ready ? resolveEnvelopeText() : '';
+    get('copy').disabled = !envelopeText;
     get('export').disabled = !ready;
+    get('json-code').textContent = envelopeText || 'Check the quote and approve meaning to preview the validated JSON envelope.';
+
     get('count').textContent = '(' + history.length + ')';
     get('history').innerHTML = history.map(({ revision, event }) => {
       const detail = event === 'issued' ? ` · §${section} “${source(revision).quote}”` : '';
@@ -282,6 +343,14 @@
         limit: get('limit').valueAsNumber
       });
       render();
+    });
+  }
+  for (const name of ['quote', 'limit']) {
+    get(name).addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !get('check').disabled) {
+        e.preventDefault();
+        get('check').click();
+      }
     });
   }
 
@@ -308,8 +377,15 @@
   };
   get('reset').onclick = () => {
     ledger = new Ledger();
+    cachedEnvelope = null;
     showDraft();
     get('revise').focus();
+  };
+  get('copy').onclick = () => {
+    const text = resolveEnvelopeText();
+    if (text && window.Lab && typeof window.Lab.copyText === 'function') {
+      window.Lab.copyText(text, 'JSON envelope');
+    }
   };
   get('export').onclick = () => {
     const payload = ledger.artifact();
