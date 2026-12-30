@@ -112,12 +112,110 @@
       return;
     }
 
-    const colors={spec:'255,160,77',evidence:'83,166,255',atlas:'179,128,255',transform:'214,227,122',workbench:'234,107,145',observatory:'64,213,234'};
+    const colors={spec:'255,160,77',evidence:'83,166,255',atlas:'179,128,255',transform:'214,227,122',workbench:'234,107,145',observatory:'64,213,234',cathedral:'240,207,142',constant:'154,196,248'};
     const rgb=colors[kind];
     const c=a=>'rgba('+rgb+','+a+')';
     grid(rgb);
     light(476,267,393,c(.23));
-    if(kind==='transform'){
+    if(kind==='cathedral'){
+      // Gothic pointed arch, rose window tracery, and warm candlelight glow.
+      ctx.fillStyle='#0a080b';
+      ctx.fillRect(0,0,w,h);
+      light(480,220,390,'rgba(240,207,142,.18)');
+      light(480,435,230,'rgba(201,138,74,.22)');
+      // Subtle stone masonry lines
+      for(let y=40;y<h;y+=48) line([[0,y],[w,y]],'rgba(200,155,78,.06)',1);
+      // Flanking lancet arches
+      for(const cx of [255,705]){
+        ctx.beginPath();
+        ctx.moveTo(cx-68,495);
+        ctx.lineTo(cx-68,265);
+        ctx.quadraticCurveTo(cx-68,175,cx,130);
+        ctx.quadraticCurveTo(cx+68,175,cx+68,265);
+        ctx.lineTo(cx+68,495);
+        ctx.strokeStyle=c(.42); ctx.lineWidth=2.2; ctx.stroke();
+        line([[cx,152],[cx,490]],c(.22),1.2);
+        line([[cx-46,275],[cx-46,490]],c(.22),1);
+        line([[cx+46,275],[cx+46,490]],c(.22),1);
+        light(cx,408,72,'rgba(255,196,105,.24)');
+        // Candle flame silhouette
+        dot(cx,412,5.5,'#ffcf76'); dot(cx,409,2.6,'#fff8dc');
+        line([[cx,418],[cx,456]],'#c2b493',3);
+      }
+      // Central grand pointed arch
+      ctx.beginPath();
+      ctx.moveTo(340,510);
+      ctx.lineTo(340,248);
+      ctx.quadraticCurveTo(340,108,480,42);
+      ctx.quadraticCurveTo(620,108,620,248);
+      ctx.lineTo(620,510);
+      ctx.fillStyle='#0d090e'; ctx.fill();
+      ctx.strokeStyle=c(.88); ctx.lineWidth=3.5; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(362,510);
+      ctx.lineTo(362,256);
+      ctx.quadraticCurveTo(362,130,480,72);
+      ctx.quadraticCurveTo(598,130,598,256);
+      ctx.lineTo(598,510);
+      ctx.strokeStyle=c(.45); ctx.lineWidth=1.6; ctx.stroke();
+      // Rose window inside central arch
+      const ry=216;
+      light(480,ry,142,'rgba(240,207,142,.26)');
+      ctx.beginPath(); ctx.arc(480,ry,84,0,2*PI); ctx.strokeStyle=c(.85); ctx.lineWidth=3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(480,ry,66,0,2*PI); ctx.strokeStyle=c(.48); ctx.lineWidth=1.4; ctx.stroke();
+      ctx.beginPath(); ctx.arc(480,ry,22,0,2*PI); ctx.strokeStyle=c(.82); ctx.lineWidth=2; ctx.stroke();
+      for(let i=0;i<12;i++){
+        const a=i*PI/6;
+        line([[480+cos(a)*22,ry+sin(a)*22],[480+cos(a)*84,ry+sin(a)*84]],c(.62),1.5);
+        dot(480+cos(a)*54,ry+sin(a)*54,7,'rgba(181,68,58,.42)');
+        dot(480+cos(a)*75,ry+sin(a)*75,3.2,'#f6e7c0');
+      }
+      dot(480,ry,9,'#f0cf8e'); dot(480,ry,4,'#fff8e6');
+      // Center nave candles
+      for(const [cx,cy] of [[440,425],[480,404],[520,425]]){
+        light(cx,cy-12,56,'rgba(255,190,96,.32)');
+        line([[cx,cy],[cx,495]],'#d6c7a8',4);
+        dot(cx,cy-8,5,'#ffbc58'); dot(cx,cy-11,2.4,'#fff9e0');
+      }
+    } else if(kind==='constant'){
+      // Reference gauge block, precision ticks, and subtle drifting calibration curve.
+      for(let x=90;x<=870;x+=30){
+        const major=x%90===0;
+        line([[x,major?386:396],[x,major?414:404]],c(major?.7:.28),major?1.5:1);
+      }
+      line([[90,400],[870,400]],c(.38),1.4);
+      // Nominal reference line (dashed)
+      ctx.setLineDash([7,8]);
+      line([[80,256],[880,256]],'rgba(255,255,255,.48)',1.5);
+      ctx.setLineDash([]);
+      // Slowly drifting measured trace
+      const drift=[];
+      for(let i=0;i<=180;i++){
+        const t=i/180, x=80+t*800;
+        const y=256+sin(t*PI*4)*48*exp(-pow(t-.52,2)*3.8)-pow(t,2.2)*56+sin(t*PI*14)*4;
+        drift.push([x,y]);
+      }
+      ctx.shadowColor='rgba(154,196,248,.65)'; ctx.shadowBlur=16;
+      line(drift,'#b8d8ff',3);
+      ctx.shadowBlur=0;
+      // Central archival gauge block (isometric brass/slate prism)
+      const cx=480, cy=256;
+      light(cx,cy,180,c(.22));
+      line([[cx-92,cy-30],[cx,cy-72],[cx+92,cy-30],[cx,cy+12],[cx-92,cy-30]],c(.9),2.2,'#192738');
+      line([[cx-92,cy-30],[cx-92,cy+22],[cx,cy+64],[cx,cy+12],[cx-92,cy-30]],c(.7),2,'#111c29');
+      line([[cx+92,cy-30],[cx+92,cy+22],[cx,cy+64],[cx,cy+12],[cx+92,cy-30]],c(.78),2,'#1d2f44');
+      // Concentric metrology reticle
+      for(const [r,al] of [[126,.22],[102,.38]]){
+        ctx.beginPath(); ctx.arc(cx,cy,r,0,2*PI); ctx.strokeStyle=c(al); ctx.lineWidth=1.2; ctx.stroke();
+      }
+      // Drift delta marker
+      const px=668, py=256+sin(.735*PI*4)*48*exp(-pow(.735-.52,2)*3.8)-pow(.735,2.2)*56;
+      line([[px,256],[px,py]],'#ffc16f',2);
+      dot(px,256,4.5,'#fff'); dot(px,py,6,'#ffc16f'); dot(px,py,3,'#fff7df');
+      ctx.font='500 13px monospace'; ctx.fillStyle='rgba(214,232,255,.82)';
+      ctx.fillText('Δ 0.0031',px+12,py+4);
+      ctx.fillText('PELL · 0001',104,108);
+    } else if(kind==='transform'){
       // Delimited table transforming into structured JSON braces and verified rows.
       const leftX=175,topY=135,rowH=44,colW=76;
       for(let r=0;r<=5;r++){

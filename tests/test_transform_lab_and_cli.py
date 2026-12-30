@@ -343,4 +343,4 @@ assert.equal(status.textContent, 'Export blocked. Contract validator unavailable
         index_html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="labs/transform.html"', index_html)
         self.assertIn('data-art="transform"', index_html)
-        self.assertIsNotNone(re.search(r"<h2>Project library <span>7</span></h2>", index_html))
+        self.assertIsNotNone(re.search(r"<h2>Project library <span>9</span></h2>", index_html))

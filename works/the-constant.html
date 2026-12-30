@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Constant · Michael Collopy</title>
+  <meta name="author" content="Michael Collopy">
+  <meta name="description" content="The Constant, a literary hard science-fiction novel by Michael Collopy. Read the synopsis, browse the four-part manuscript structure, preview the PDF, or download the full 293-page edition.">
+  <meta name="theme-color" content="#0b0e12">
+  <meta property="og:title" content="The Constant · Michael Collopy">
+  <meta property="og:description" content="A literary hard-SF novel (~88,000 words, 293 pages) framed through the Pell Station pre-drift archive.">
+  <meta property="og:type" content="book">
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../labs/lab.css">
+  <style>
+    .work-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+    .work-actions{margin-top:24px}
+    .byline{color:#9ac4f8;font-size:clamp(1.05rem,1.6vw,1.25rem);font-weight:560;letter-spacing:-.015em;margin-top:10px}
+    .parts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+    .part-card{background:#0c1015;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+    .part-card .num{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#9ac4f8}
+    .part-card h3{margin:6px 0 4px;font-size:1.02rem;letter-spacing:.04em}
+    .part-card p{font:500 12.5px/1.4 var(--mono);color:var(--muted)}
+    .pdf-panel{padding:0;overflow:hidden}
+    .pdf-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0f141b}
+    .pdf-frame{display:block;width:100%;height:min(78vh,860px);border:0;background:#1a1f26}
+    .pdf-fallback{padding:28px 22px;color:var(--muted)}
+    @media(max-width:800px){
+      .parts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .pdf-frame{height:min(68vh,620px)}
+    }
+    @media(max-width:480px){
+      .parts-grid{grid-template-columns:minmax(0,1fr)}
+    }
+    @media(forced-colors:active){
+      .part-card{border:1px solid CanvasText}
+    }
+    @media print{
+      .pdf-panel,.work-actions,.mast{display:none!important}
+      .part-card{background:#fff;border-color:#999}
+      .byline,.part-card .num{color:#111}
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="mast">
+    <div class="container">
+      <a class="logo" href="../index.html#showcase"><img src="../assets/mark.svg" alt="">2IT Skills</a>
+      <a class="back" href="../index.html#showcase">← Back to showcase</a>
+    </div>
+  </header>
+  <main id="main-content" class="container" tabindex="-1">
+    <section class="intro" aria-labelledby="work-title">
+      <span class="eyebrow" style="color:#9ac4f8">Original work · Novel</span>
+      <h1 id="work-title">THE CONSTANT</h1>
+      <p class="byline">by Michael Collopy</p>
+      <p>Framed through the pre-drift archive of Pell Station, this literary hard science-fiction novel begins with a routine maintenance disposition on a gauge block—a reference standard of known length. Over night shifts and thirty-one years of margin notes, metrology technician Marley Ryne uncovers use-dependent drift inside the standard anchoring the national coupling field, tracing a careful chain of custodianship where every hand did its duty.</p>
+      <div class="work-meta" aria-label="Manuscript details">
+        <span class="tag">About 88,000 words</span>
+        <span class="tag">293 numbered pages</span>
+        <span class="tag">4 parts · 36 chapters · 9 interludes</span>
+        <span class="tag">Manuscript PDF</span>
+      </div>
+      <div class="actions work-actions">
+        <a class="button primary" href="the-constant.pdf" download="THE-CONSTANT-Michael-Collopy.pdf">Download PDF</a>
+        <a class="button" href="the-constant.pdf">Open full screen</a>
+        <a class="button" href="../index.html#showcase">All showcase projects</a>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="structure-heading">
+        <h2 id="structure-heading">Manuscript structure</h2>
+        <div class="parts-grid">
+          <div class="part-card">
+            <div class="num">Part One</div>
+            <h3>BREAKING</h3>
+            <p>Pages 1–72</p>
+          </div>
+          <div class="part-card">
+            <div class="num">Part Two</div>
+            <h3>COUPLING</h3>
+            <p>Pages 73–146</p>
+          </div>
+          <div class="part-card">
+            <div class="num">Part Three</div>
+            <h3>METASTABLE</h3>
+            <p>Pages 147–214</p>
+          </div>
+          <div class="part-card">
+            <div class="num">Part Four</div>
+            <h3>THE CONSTANT</h3>
+            <p>Pages 215–293</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel pdf-panel" aria-labelledby="reader-heading">
+        <div class="pdf-bar">
+          <div>
+            <h2 id="reader-heading">Read the manuscript</h2>
+            <p class="muted" style="font-size:13.5px;margin-top:2px">THE CONSTANT · A Novel by Michael Collopy (294 PDF pages including title page)</p>
+          </div>
+          <a class="button" href="the-constant.pdf" download="THE-CONSTANT-Michael-Collopy.pdf">Download copy</a>
+        </div>
+        <object data="the-constant.pdf" type="application/pdf" class="pdf-frame" aria-label="Embedded PDF reader for The Constant by Michael Collopy">
+          <div class="pdf-fallback">
+            <p>Your browser does not display embedded PDFs inline. Open or download the manuscript directly:</p>
+            <div class="actions" style="margin-top:14px">
+              <a class="button primary" href="the-constant.pdf">Open PDF</a>
+              <a class="button" href="the-constant.pdf" download="THE-CONSTANT-Michael-Collopy.pdf">Download PDF</a>
+            </div>
+          </div>
+        </object>
+      </section>
+    </div>
+  </main>
+  <footer class="container base">
+    <span>The Constant · © Michael Collopy</span>
+    <div class="row"><a href="../index.html#showcase">Showcase</a> · <a href="black-cathedral.html">Black Cathedral</a> · <a href="the-constant.pdf">Direct PDF</a></div>
+  </footer>
+</body>
+</html>
